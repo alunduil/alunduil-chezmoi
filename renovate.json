@@ -37,7 +37,7 @@
       "allowedVersions": "<3.15"
     },
     {
-      "description": "Some ghcup-hs tags, such as v0.21, have no release download.",
+      "description": "Some ghcup-hs tags, such as v0.21, have no release for mise to install from.",
       "matchManagers": ["mise"],
       "matchPackageNames": ["haskell/ghcup-hs"],
       "overrideDatasource": "github-releases"
