@@ -37,6 +37,12 @@
       "allowedVersions": "<3.15"
     },
     {
+      "description": "Some ghcup-hs tags, such as v0.21, have no release for mise to install from.",
+      "matchManagers": ["mise"],
+      "matchPackageNames": ["haskell/ghcup-hs"],
+      "overrideDatasource": "github-releases"
+    },
+    {
       "description": "CI never exercises these pins, so green CI shows only that the file parses",
       "matchFileNames": [
         "dot_config/zellij/config.kdl",
