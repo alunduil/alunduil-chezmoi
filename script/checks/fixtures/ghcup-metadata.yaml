@@ -1,0 +1,20 @@
+ghcupDownloads:
+  GHC:
+    toolDetails:
+      toolHomepage: "https://www.haskell.org/ghc/"
+      toolRepository: "https://gitlab.haskell.org/ghc/ghc"
+      toolDescription: "The Glorious Glasgow Haskell Compiler"
+      toolLicense: "BSD-3"
+    toolVersions:
+      9.12.2:
+        viArch:
+          A_64:
+            Linux_UnknownLinux:
+              unknown_versioning:
+                dlHash: b708420f792dda86898e1ac649a77d8fc7b5e03b3e8da4e813d58acf1e7c943c
+                dlSubdir: ghc-9.12.2-x86_64-unknown-linux
+                dlUri: https://downloads.haskell.org/~ghc/9.12.2/ghc-9.12.2-x86_64-rocky8-linux.tar.xz
+        viChangeLog: https://downloads.haskell.org/~ghc/9.12.2/docs/users_guide/9.12.2-notes.html
+        viReleaseDay: '2025-03-12'
+        viTags:
+          - base-4.21.0.0
