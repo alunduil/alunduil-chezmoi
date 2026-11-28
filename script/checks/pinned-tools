@@ -7,20 +7,25 @@ set -uo pipefail
 ROOT="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
 export MISE_GLOBAL_CONFIG_FILE="${MISE_GLOBAL_CONFIG_FILE:-$ROOT/dot_config/mise/config.toml}"
 
-HASKELL_FIXTURE=script/checks/fixtures/pinned-tools.hs
+FIXTURES=script/checks/fixtures
+HASKELL_FIXTURE=$FIXTURES/pinned-tools.hs
 
 # Tools that don't run as `<last segment of their mise name> --version`. An
 # empty entry skips the run. Commands run from the repository root.
-# renovate.json automerges 0.x patches for the tools it lists whose command
+# renovate.json automerges 0.x updates for the tools it lists whose command
 # here exercises real use.
 declare -A RUN_COMMANDS=(
   [act]='act --list'
   [ansible-core]='ansible-playbook --version'
+  # The release metadata ghcup downloads, trimmed to one GHC version. A ghcup
+  # that reads a new metadata schema fails until the fixture is regenerated.
+  # --url-source takes only an absolute file URL.
+  [ghcup]="ghcup --offline --url-source file://$ROOT/$FIXTURES/ghcup-metadata.yaml list"
   [github:fourmolu/fourmolu]="fourmolu --mode check $HASKELL_FIXTURE"
   [github:seachicken/gh-poi]='gh-poi --help'
   [lazygit]='lazygit -ucf dot_config/lazygit/config.yml'
   [ormolu]="ormolu --mode check $HASKELL_FIXTURE"
-  [npm:@devcontainers/cli]='devcontainer --version'
+  [npm:@devcontainers/cli]="devcontainer read-configuration --workspace-folder . --config $FIXTURES/devcontainer.json"
   [npm:@readwise/cli]='readwise --version'
   [npm:@uptimerobot/cli]='uptimerobot --version'
   # Libraries, with no command.
