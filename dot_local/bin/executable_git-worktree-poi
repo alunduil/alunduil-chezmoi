@@ -11,8 +11,9 @@ Usage: git worktree-poi [OPTIONS] [NAME...]
 
   gh-poi for local worktrees: removes worktrees whose work has already
   merged or been closed upstream, plus empty worktrees with no PR (misclicks
-  and abandoned exploration). Leaves dirty/active/in-use ones alone. Walks
-  $XDG_DATA_HOME/git-worktrees/ — the picker's worktree root.
+  and abandoned exploration). Leaves dirty/active/in-use ones alone. A merged
+  or closed worktree whose only changes are untracked files is still removed.
+  Walks $XDG_DATA_HOME/git-worktrees/ — the picker's worktree root.
 
   In-use guard: any worktree containing a process cwd (zellij pane, editor,
   tmux, dev server, ...) is annotated `in-use` and never removed. Detection
@@ -169,6 +170,18 @@ in_use_now() {
 # writes it once.
 is_new() {
     [[ -n "$(find "$1/.git" -maxdepth 0 -mmin "-$MIN_EMPTY_AGE_MINUTES" 2>/dev/null)" ]]
+}
+
+# has_tracked_changes <wt>: succeeds if <wt> has a modified, staged, or deleted
+# tracked file.
+has_tracked_changes() {
+    [[ -n "$(git -C "$1" status --porcelain --untracked-files=no 2>/dev/null)" ]]
+}
+
+# has_untracked_files <wt>: succeeds if <wt> has a file that is neither tracked
+# nor ignored.
+has_untracked_files() {
+    [[ -n "$(git -C "$1" ls-files --others --exclude-standard --directory --no-empty-directory 2>/dev/null)" ]]
 }
 
 # github_slug <remote-url>: emit "owner/repo" from a GitHub remote URL,
@@ -342,7 +355,7 @@ batch_fetch_pr_states() {
 #           PR #N merged", ...) for keep
 classify() {
     local wt=$1
-    local rel branch pr_state pr_num pr_state_lc dirty base ahead
+    local rel branch pr_state pr_num pr_state_lc base ahead
     local upstream_reason=
     local reasons=()
 
@@ -363,9 +376,13 @@ classify() {
         pr_num=${PR_NUM_BY_WT[$wt]:-}
     fi
 
-    dirty=clean
-    [[ -n "$(git -C "$wt" status --porcelain 2>/dev/null)" ]] && dirty=dirty
-    [[ "$dirty" == dirty ]] && reasons+=("uncommitted changes")
+    # Removal trashes untracked files, so they block it only until the PR merges
+    # or closes.
+    if has_tracked_changes "$wt"; then
+        reasons+=("uncommitted changes")
+    elif has_untracked_files "$wt" && [[ "$pr_state" != MERGED && "$pr_state" != CLOSED ]]; then
+        reasons+=("untracked files")
+    fi
 
     # Upstream/ahead facts captured but not yet folded into reasons. The
     # merged-PR safe path needs them as blockers (don't prune never-pushed
@@ -464,7 +481,7 @@ colour_reason() {
         "PR #"*" closed")           printf '%s%s%s' "$RED" "$r" "$RESET" ;;
         "PR #"*" open")             printf '%s%s%s' "$YELLOW" "$r" "$RESET" ;;
         "PR state unknown")         printf '%s%s%s' "$YELLOW" "$r" "$RESET" ;;
-        "uncommitted changes" | unpushed | "no upstream")
+        "uncommitted changes" | "untracked files" | unpushed | "no upstream")
                                     printf '%s%s%s' "$YELLOW" "$r" "$RESET" ;;
         *)                          printf '%s%s%s' "$DIM" "$r" "$RESET" ;;
     esac

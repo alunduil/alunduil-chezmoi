@@ -121,6 +121,70 @@ _mkworktree() {
   assert_output --partial "PR #99 merged"
 }
 
+# --- classify: untracked files ---
+
+@test "classify: merged PR with only untracked files is removed" {
+  _mkworktree
+  echo scratch >"$WT/notes.txt"
+  run bash -c '
+    source "$1"
+    PR_STATE_BY_WT[$2]=MERGED
+    PR_NUM_BY_WT[$2]=99
+    IN_USE_CWDS=()
+    classify "$2"
+  ' _ "$POI" "$WT"
+  assert_success
+  assert_line --index 0 --regexp $'^remove\t'
+}
+
+@test "classify: merged PR with a modified tracked file is kept" {
+  _mkworktree
+  echo v1 >"$WT/tracked.txt"
+  git -C "$WT" add tracked.txt
+  git -C "$WT" -c user.email=t@t -c user.name=t commit -q -m tracked
+  git -C "$WT" push --quiet
+  echo v2 >"$WT/tracked.txt"
+  run bash -c '
+    source "$1"
+    PR_STATE_BY_WT[$2]=MERGED
+    PR_NUM_BY_WT[$2]=99
+    IN_USE_CWDS=()
+    classify "$2"
+  ' _ "$POI" "$WT"
+  assert_success
+  assert_line --index 0 --regexp $'^keep\t'
+  assert_output --partial "uncommitted changes"
+}
+
+@test "classify: open PR with only untracked files is kept" {
+  _mkworktree
+  echo scratch >"$WT/notes.txt"
+  run bash -c '
+    source "$1"
+    PR_STATE_BY_WT[$2]=OPEN
+    PR_NUM_BY_WT[$2]=99
+    IN_USE_CWDS=()
+    classify "$2"
+  ' _ "$POI" "$WT"
+  assert_success
+  assert_line --index 0 --regexp $'^keep\t'
+  assert_output --partial "untracked files"
+}
+
+@test "classify: empty worktree with untracked files is kept" {
+  _mkworktree
+  touch -d '61 minutes ago' "$WT/.git"
+  echo scratch >"$WT/notes.txt"
+  run bash -c '
+    source "$1"
+    IN_USE_CWDS=()
+    classify "$2"
+  ' _ "$POI" "$WT"
+  assert_success
+  assert_line --index 0 --regexp $'^keep\t'
+  assert_output --partial "untracked files"
+}
+
 # --- classify: empty worktrees age before removal ---
 
 @test "classify: empty worktree created seconds ago is kept as new" {

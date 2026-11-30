@@ -170,6 +170,7 @@ run_gc "npm cache" npm cache verify
 run_gc "cargo registry" cargo-cache --autoclean
 run_gc "rust toolchains" --needs rustup prune_rust_toolchains
 run_gc "pnpm store" pnpm store prune
+run_gc "uv cache" uv cache prune
 run_gc "prek cache" prek cache gc
 run_gc "pre-commit cache" pre-commit gc
 run_gc "mise versions" mise prune --yes

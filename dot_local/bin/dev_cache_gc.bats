@@ -45,7 +45,7 @@ run_dev_cache_gc() {
 }
 
 @test "runs each tool's native GC with the expected flags" {
-  stub_tools ghcup npm cargo-cache pnpm prek pre-commit mise
+  stub_tools ghcup npm cargo-cache pnpm uv prek pre-commit mise
   run_dev_cache_gc
   [ "$status" -eq 0 ]
   grep -qx "ghcup	gc -c -t" "$GC_LOG"
@@ -53,6 +53,7 @@ run_dev_cache_gc() {
   grep -qx "npm	cache verify" "$GC_LOG"
   grep -qx "cargo-cache	--autoclean" "$GC_LOG"
   grep -qx "pnpm	store prune" "$GC_LOG"
+  grep -qx "uv	cache prune" "$GC_LOG"
   grep -qx "prek	cache gc" "$GC_LOG"
   grep -qx "pre-commit	gc" "$GC_LOG"
   grep -qx "mise	prune --yes" "$GC_LOG"
