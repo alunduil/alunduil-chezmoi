@@ -11,7 +11,8 @@ Usage: git worktree-poi [OPTIONS] [NAME...]
 
   gh-poi for local worktrees: removes worktrees whose work has already
   merged or been closed upstream, plus empty worktrees with no PR (misclicks
-  and abandoned exploration). Leaves dirty/active/in-use ones alone. Walks
+  and abandoned exploration). Leaves dirty/active/in-use ones alone, except
+  that untracked files alone don't keep a merged or closed one. Walks
   $XDG_DATA_HOME/git-worktrees/ — the picker's worktree root.
 
   In-use guard: any worktree containing a process cwd (zellij pane, editor,
@@ -342,7 +343,7 @@ batch_fetch_pr_states() {
 #           PR #N merged", ...) for keep
 classify() {
     local wt=$1
-    local rel branch pr_state pr_num pr_state_lc dirty base ahead
+    local rel branch pr_state pr_num pr_state_lc base ahead
     local upstream_reason=
     local reasons=()
 
@@ -363,9 +364,13 @@ classify() {
         pr_num=${PR_NUM_BY_WT[$wt]:-}
     fi
 
-    dirty=clean
-    [[ -n "$(git -C "$wt" status --porcelain 2>/dev/null)" ]] && dirty=dirty
-    [[ "$dirty" == dirty ]] && reasons+=("uncommitted changes")
+    # Untracked files block removal unless the PR is merged or closed. Removal
+    # trashes them, and a finished PR leaves nothing else to come back for.
+    if [[ -n "$(git -C "$wt" status --porcelain --untracked-files=no 2>/dev/null)" ]]; then
+        reasons+=("uncommitted changes")
+    elif [[ -n "$(git -C "$wt" status --porcelain 2>/dev/null)" && "$pr_state" != MERGED && "$pr_state" != CLOSED ]]; then
+        reasons+=("untracked files")
+    fi
 
     # Upstream/ahead facts captured but not yet folded into reasons. The
     # merged-PR safe path needs them as blockers (don't prune never-pushed
@@ -464,7 +469,7 @@ colour_reason() {
         "PR #"*" closed")           printf '%s%s%s' "$RED" "$r" "$RESET" ;;
         "PR #"*" open")             printf '%s%s%s' "$YELLOW" "$r" "$RESET" ;;
         "PR state unknown")         printf '%s%s%s' "$YELLOW" "$r" "$RESET" ;;
-        "uncommitted changes" | unpushed | "no upstream")
+        "uncommitted changes" | "untracked files" | unpushed | "no upstream")
                                     printf '%s%s%s' "$YELLOW" "$r" "$RESET" ;;
         *)                          printf '%s%s%s' "$DIM" "$r" "$RESET" ;;
     esac
