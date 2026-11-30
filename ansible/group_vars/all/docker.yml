@@ -2,9 +2,8 @@
 # The `local` log driver rotates each container's log. json-file, the default,
 # grows until the prune removes the container.
 #
-# docker-prune's until=168h keeps build cache used in the past week, however
-# large. This policy caps it by size, least recently used first, and the daemon
-# applies it as builds run rather than once a day.
+# builder.gc caps build cache by size, evicting the least recently used first.
+# docker-prune's until=168h keeps any cache used in the past week, however large.
 docker_daemon_options:
   storage-driver: overlay2
   log-driver: local

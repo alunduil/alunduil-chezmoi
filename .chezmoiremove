@@ -43,5 +43,5 @@
 # The Claude edit guard under its former name.
 .claude/hooks/pre-commit-edit-guard.sh
 
-# nvm's Node versions and global packages, replaced by mise.
+# The retired nvm install, with its Node versions and global npm packages.
 .config/nvm

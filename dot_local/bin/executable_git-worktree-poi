@@ -11,9 +11,9 @@ Usage: git worktree-poi [OPTIONS] [NAME...]
 
   gh-poi for local worktrees: removes worktrees whose work has already
   merged or been closed upstream, plus empty worktrees with no PR (misclicks
-  and abandoned exploration). Leaves dirty/active/in-use ones alone, except
-  that untracked files alone don't keep a merged or closed one. Walks
-  $XDG_DATA_HOME/git-worktrees/ — the picker's worktree root.
+  and abandoned exploration). Leaves dirty/active/in-use ones alone. A merged
+  or closed worktree whose only changes are untracked files is still removed.
+  Walks $XDG_DATA_HOME/git-worktrees/ — the picker's worktree root.
 
   In-use guard: any worktree containing a process cwd (zellij pane, editor,
   tmux, dev server, ...) is annotated `in-use` and never removed. Detection
@@ -376,8 +376,8 @@ classify() {
         pr_num=${PR_NUM_BY_WT[$wt]:-}
     fi
 
-    # Untracked files block removal unless the PR is merged or closed. Removal
-    # trashes them, and a finished PR leaves nothing else to come back for.
+    # Removal trashes untracked files, so they block it only until the PR merges
+    # or closes.
     if has_tracked_changes "$wt"; then
         reasons+=("uncommitted changes")
     elif has_untracked_files "$wt" && [[ "$pr_state" != MERGED && "$pr_state" != CLOSED ]]; then
