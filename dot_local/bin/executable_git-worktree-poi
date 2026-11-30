@@ -172,6 +172,18 @@ is_new() {
     [[ -n "$(find "$1/.git" -maxdepth 0 -mmin "-$MIN_EMPTY_AGE_MINUTES" 2>/dev/null)" ]]
 }
 
+# has_tracked_changes <wt>: succeeds if <wt> has a modified, staged, or deleted
+# tracked file.
+has_tracked_changes() {
+    [[ -n "$(git -C "$1" status --porcelain --untracked-files=no 2>/dev/null)" ]]
+}
+
+# has_untracked_files <wt>: succeeds if <wt> has a file that is neither tracked
+# nor ignored.
+has_untracked_files() {
+    [[ -n "$(git -C "$1" ls-files --others --exclude-standard --directory --no-empty-directory 2>/dev/null)" ]]
+}
+
 # github_slug <remote-url>: emit "owner/repo" from a GitHub remote URL,
 # stripping any trailing .git. Returns non-zero for non-GitHub remotes so
 # the caller can fall back to UNKNOWN.
@@ -366,9 +378,9 @@ classify() {
 
     # Untracked files block removal unless the PR is merged or closed. Removal
     # trashes them, and a finished PR leaves nothing else to come back for.
-    if [[ -n "$(git -C "$wt" status --porcelain --untracked-files=no 2>/dev/null)" ]]; then
+    if has_tracked_changes "$wt"; then
         reasons+=("uncommitted changes")
-    elif [[ -n "$(git -C "$wt" status --porcelain 2>/dev/null)" && "$pr_state" != MERGED && "$pr_state" != CLOSED ]]; then
+    elif has_untracked_files "$wt" && [[ "$pr_state" != MERGED && "$pr_state" != CLOSED ]]; then
         reasons+=("untracked files")
     fi
 
