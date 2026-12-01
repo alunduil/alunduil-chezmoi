@@ -5,7 +5,7 @@ lockfile_platforms = ["linux-x64"]
 not_found_auto_install = false
 
 [tools]
-act = "0.2.98"
+act = "0.2.99"
 ansible-core = "2.22.0"
 "github:grafana/alloy" = "v1.22.0"
 # The extras install the libraries that the chroma and lastgenre plugins in

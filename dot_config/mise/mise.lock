@@ -3,15 +3,15 @@
 lockfile_version = 3
 
 [[tools.act]]
-version = "0.2.98"
+version = "0.2.99"
 backend = "aqua:nektos/act"
-specifiers = ["0.2.98"]
+specifiers = ["0.2.99"]
 
 [tools.act."platforms.linux-x64"]
-checksum = "sha256:d3344bd0810c04b000d2444030b08c90ab9fbf905bbe2c3e26298be00c620d65"
-checksum_source = "mise-versions"
-url = "https://github.com/nektos/act/releases/download/v0.2.98/act_Linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/nektos/act/releases/assets/753293522"
+checksum = "sha256:244abf6b011257ae959be907d618a8243863991020190c9107e151b545e32cdd"
+url = "https://github.com/nektos/act/releases/download/v0.2.99/act_Linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/nektos/act/releases/assets/802523673"
+provenance = "github-attestations"
 
 [[tools.ansible-core]]
 version = "2.22.0"
