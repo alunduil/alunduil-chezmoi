@@ -55,7 +55,7 @@
       "automerge": false
     },
     {
-      "description": "This action only writes issues, so no read-only check can run it",
+      "description": "It has no dry-run mode, so CI can't run it without writing an issue",
       "matchDepNames": ["peter-evans/create-issue-from-file"],
       "automerge": false
     }

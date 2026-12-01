@@ -241,8 +241,8 @@ jobs:
       - name: Run a shim from a hostile checkout
         run: bash dot_local/bin/executable_mise-isolation-probe --env-file dot_config/environment.d/mise.conf
 
-  # daily.yml prunes only on a schedule, so a breaking actions/stale has to
-  # fail here first.
+  # daily.yml runs actions/stale only on a schedule, so a breaking release
+  # has to fail here first.
   stale-pull-requests-preview:
     name: Preview stale pull request pruning
     runs-on: ubuntu-26.04
@@ -257,9 +257,8 @@ jobs:
         with:
           debug-only: 'true'
 
-  # weekly.yml checks external links only on a schedule, so a breaking
-  # lychee-action has to fail here first. --offline keeps link rot out of
-  # the pull request.
+  # weekly.yml runs lychee-action only on a schedule, so a breaking release
+  # has to fail here first. --offline keeps link rot out of the pull request.
   external-links-preview:
     name: Preview external link check
     runs-on: ubuntu-26.04
