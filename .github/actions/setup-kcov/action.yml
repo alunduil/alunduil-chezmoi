@@ -12,7 +12,7 @@ runs:
         echo "dir=$HOME/.local/kcov" >>"$GITHUB_OUTPUT"
 
     - id: cache
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.kcov.outputs.dir }}
         key: kcov-${{ steps.kcov.outputs.image }}-${{ runner.arch }}-${{ hashFiles('script/install/kcov') }}
