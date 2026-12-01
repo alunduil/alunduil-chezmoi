@@ -241,6 +241,34 @@ jobs:
       - name: Run a shim from a hostile checkout
         run: bash dot_local/bin/executable_mise-isolation-probe --env-file dot_config/environment.d/mise.conf
 
+  # daily.yml runs actions/stale only on a schedule, so a breaking release
+  # has to fail here first.
+  stale-pull-requests-preview:
+    name: Preview stale pull request pruning
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/prune-stale-pull-requests
+        with:
+          debug-only: 'true'
+
+  # weekly.yml runs lychee-action only on a schedule, so a breaking release
+  # has to fail here first. --offline keeps link rot out of the pull request.
+  external-links-preview:
+    name: Preview external link check
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: '--no-progress --offline **/*.md **/*.kdl'
+
   # Ungated: any deployed file can break a whole-tree apply.
   fresh-host:
     name: Bootstrap a fresh Debian host
