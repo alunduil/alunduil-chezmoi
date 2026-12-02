@@ -131,10 +131,10 @@ with_user_manager() { systemctl() { printf '%s\n' "$*" >>"$WORK/systemctl.log"; 
   [[ "$stderr" == *"re-run chezmoi apply (passes converge)"* ]]
 }
 
-# run_hook_migration PREK_EXIT: run the hook migration pass with prek and uv
-# stubbed to log their arguments, prek exiting PREK_EXIT.
+# run_hook_migration PREK_EXIT: run the migration pass over one clone. Stub
+# prek and uv log their calls, and prek exits PREK_EXIT.
 run_hook_migration() {
-  local pass=run_after_migrate-hooks-to-prek.sh.tmpl
+  local pass=run_after_migrate-hooks-to-prek.sh.tmpl hook
   local root="$BATS_TEST_DIRNAME/../.."
   mkdir -p "$WORK/bin" "$WORK/clone/.git/hooks"
   printf '#!/bin/sh\necho "prek $*" >>"%s/calls"\nexit %s\n' "$WORK" "$1" >"$WORK/bin/prek"
