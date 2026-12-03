@@ -146,8 +146,7 @@ run_hook_migration() {
   done
   printf '#!/bin/sh\n' >"$WORK/clone/.git/hooks/pre-push"
   sed "s|{{ .chezmoi.sourceDir }}|$root|" "$root/.chezmoiscripts/$pass" >"$WORK/pass"
-  run --separate-stderr env -i HOME="$WORK" PATH="$WORK/bin:$PATH" \
-    CHEZMOI_SOURCE_FILE=".chezmoiscripts/$pass" bash "$WORK/pass"
+  run_pass "$pass" "$WORK/pass"
 }
 
 @test "hook migration replaces each pre-commit hook, then uninstalls pre-commit" {
