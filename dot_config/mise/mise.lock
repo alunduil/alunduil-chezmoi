@@ -77,14 +77,14 @@ url = "https://github.com/grafana/gcx/releases/download/v1.9.1/gcx_1.9.1_linux_a
 url_api = "https://api.github.com/repos/grafana/gcx/releases/assets/796419518"
 
 [[tools."github:jdx/mise"]]
-version = "2026.11.15"
+version = "2026.11.16"
 backend = "github:jdx/mise"
-specifiers = ["v2026.11.15"]
+specifiers = ["v2026.11.16"]
 
 [tools."github:jdx/mise"."platforms.linux-x64"]
-checksum = "sha256:500e1207c8c26c69251ef98aff5a50498f5aee89f1d2263bd7057c8c809a8587"
-url = "https://github.com/jdx/mise/releases/download/v2026.11.15/mise-v2026.11.15-linux-x64.tar.zst"
-url_api = "https://api.github.com/repos/jdx/mise/releases/assets/808858014"
+checksum = "sha256:cc40e54a9fd319197bae2efa5dcad78162814e94de23c71de8fb8c7d755002bd"
+url = "https://github.com/jdx/mise/releases/download/v2026.11.16/mise-v2026.11.16-linux-x64.tar.zst"
+url_api = "https://api.github.com/repos/jdx/mise/releases/assets/812396872"
 provenance = "github-attestations"
 
 [[tools."github:lycheeverse/lychee"]]
