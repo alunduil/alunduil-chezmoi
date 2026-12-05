@@ -1,5 +1,8 @@
-{{- /* Crostini mounts the SMB media share under a per-share hash. */ -}}
-directory: {{ glob "/mnt/chromeos/SMB/*/Music" | first | default "~/Music" | quote }}
+{{- /* Crostini mounts the SMB media share under a per-share hash. When the
+       share is disconnected the mount point still stats but readdir fails,
+       which makes chezmoi's glob error and abort the whole apply. A shell
+       glob treats the unreadable directory as no match instead. */ -}}
+directory: {{ output "sh" "-c" "for d in /mnt/chromeos/SMB/*/Music; do [ -d \"$d\" ] && printf %s \"$d\" && break; done; true" | default "~/Music" | quote }}
 
 # Listing plugins replaces beets' default list, so musicbrainz must be named.
 plugins: musicbrainz chroma fetchart embedart lastgenre mbsync inline duplicates missing
