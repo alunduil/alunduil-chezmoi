@@ -154,15 +154,15 @@ url = "https://github.com/casey/just/releases/download/1.59.0/just-1.59.0-x86_64
 url_api = "https://api.github.com/repos/casey/just/releases/assets/642949555"
 
 [[tools.lazygit]]
-version = "0.66.3"
+version = "0.67.0"
 backend = "aqua:jesseduffield/lazygit"
-specifiers = ["0.66.3"]
+specifiers = ["0.67.0"]
 
 [tools.lazygit."platforms.linux-x64"]
-checksum = "sha256:0a23f429a95f0d09db298b3c291536d818de066aa5a85c255806f0490ff6656b"
+checksum = "sha256:0347b058ceccd067f412e6db1a40217a4161fca53663183ffe34d0ac429a3f87"
 checksum_source = "mise-versions"
-url = "https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/722268995"
+url = "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/822213003"
 
 [[tools.node]]
 version = "26.13.1"
