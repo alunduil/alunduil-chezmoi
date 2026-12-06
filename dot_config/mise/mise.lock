@@ -14,10 +14,9 @@ url_api = "https://api.github.com/repos/nektos/act/releases/assets/802523673"
 provenance = "github-attestations"
 
 [[tools.ansible-core]]
-version = "2.22.0"
+version = "2.22.1"
 backend = "pypi:ansible-core"
-specifiers = ["2.22.0"]
-uv = { path = ".mise/locks/ansible-core/2.22.0", digest = "sha256:0707560bc31e70abc08b951fa435f5df76131edf330c22070431d09c2ce0b1ca" }
+specifiers = ["2.22.1"]
 
 [[tools."cargo:cargo-cache"]]
 version = "0.8.3"
