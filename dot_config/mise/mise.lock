@@ -17,6 +17,7 @@ provenance = "github-attestations"
 version = "2.22.1"
 backend = "pypi:ansible-core"
 specifiers = ["2.22.1"]
+uv = { path = ".mise/locks/ansible-core/2.22.1", digest = "sha256:fa6f63c116020df663fd04162a347c72c8ad2e23891d0c3ea2050760002b13a2" }
 
 [[tools."cargo:cargo-cache"]]
 version = "0.8.3"
