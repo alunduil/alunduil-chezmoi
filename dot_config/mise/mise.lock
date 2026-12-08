@@ -174,10 +174,10 @@ checksum = "sha256:a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f343
 url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.gz"
 
 [[tools."npm:@devcontainers/cli"]]
-version = "0.91.0"
-aube = { path = ".mise/locks/npm-devcontainers-cli/0.91.0", digest = "sha256:95766e5b4b0ce6661ee04aa534e4a549d82b312723ca778b5e98968d398f0741" }
+version = "0.92.0"
+aube = { path = ".mise/locks/npm-devcontainers-cli/0.92.0", digest = "sha256:cbd87aaf2df779faa4f1b60f2cdbb0170589a87b4f205f5082a6bf6be96741ef" }
 backend = "npm:@devcontainers/cli"
-specifiers = ["0.91.0"]
+specifiers = ["0.92.0"]
 
 [[tools."npm:@readwise/cli"]]
 version = "0.5.11"
