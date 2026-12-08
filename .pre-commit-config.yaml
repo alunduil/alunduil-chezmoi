@@ -75,7 +75,7 @@ repos:
         # declares its language.
         language: python
         # Matches the ansible-core pin in dot_config/mise/config.toml.
-        additional_dependencies: [ansible-core==2.22.0]
+        additional_dependencies: [ansible-core==2.22.1]
 
   - repo: local
     hooks:
