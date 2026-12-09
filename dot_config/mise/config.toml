@@ -36,7 +36,7 @@ node = "26.14.0"
 # Shells out to tesseract, ghostscript, unpaper, and pngquant from apt.
 "pypi:ocrmypdf" = "17.14.2"
 ormolu = "0.9.0.0"
-pnpm = "12.26.0"
+pnpm = "12.27.0"
 prek = "0.6.0"
 python = "3.14.10"
 release-plz = "0.3.174"
