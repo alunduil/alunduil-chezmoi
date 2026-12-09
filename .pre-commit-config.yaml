@@ -86,7 +86,7 @@ repos:
         name: jactionlint
         entry: jactionlint
         language: python
-        additional_dependencies: [jactionlint==2.7.0, shellcheck-py==0.11.0.1]
+        additional_dependencies: [jactionlint==2.7.1, shellcheck-py==0.11.0.1]
         pass_filenames: false
         files: ^\.github/
 
