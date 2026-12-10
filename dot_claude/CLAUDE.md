@@ -53,6 +53,8 @@ A per-repo `CLAUDE.md` overrides anything here.
 - [Seven rules of a great commit message](https://cbea.ms/git-commit/):
   imperative subject ≤50 chars, blank line, wrapped body explaining
   why and anything confusing.
+- Multi-step tasks: commit incrementally rather than batching.
+  Interruptions leave a recoverable branch, not lost work.
 - Never force-push. If history needs cleanup, add commits; squash
   merge collapses noise. Merge style and intermediate-commit
   preservation are repo-specific; defer to the repo when stated.
@@ -70,8 +72,6 @@ A per-repo `CLAUDE.md` overrides anything here.
   commits in the area to confirm relevance. Surface a go/no-go before
   writing code if anything looks stale (e.g. tooling the issue assumes
   has been replaced).
-- Multi-step tasks: commit incrementally rather than batching.
-  Interruptions leave a recoverable branch, not lost work.
 
 ## GitHub API budget
 
@@ -126,13 +126,6 @@ on:
       timezone: Europe/London
 ```
 
-## Feedback preference
-
-- Run the project's computational sensors (tests, linters, type
-  checker, formatter) before claiming done. Use inferential review
-  (another LLM reading the diff) to catch what they miss, not as a
-  substitute.
-
 ## Approach
 
 - Prefer the simplest solution that meets the requirement. Check for
@@ -161,6 +154,10 @@ on:
 
 ## Verify before claiming
 
+- Run the project's computational sensors (tests, linters, type
+  checker, formatter) before claiming done. Use inferential review
+  (another LLM reading the diff) to catch what they miss, not as a
+  substitute.
 - Mark uncertainty plainly ("I think", "haven't checked, but..."). When
   confident and pushed back on, cite proof — file path, command
   output, source.
