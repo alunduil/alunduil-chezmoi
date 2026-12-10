@@ -77,14 +77,14 @@ url = "https://github.com/grafana/gcx/releases/download/v1.9.1/gcx_1.9.1_linux_a
 url_api = "https://api.github.com/repos/grafana/gcx/releases/assets/796419518"
 
 [[tools."github:jdx/mise"]]
-version = "2026.12.4"
+version = "2026.12.5"
 backend = "github:jdx/mise"
-specifiers = ["v2026.12.4"]
+specifiers = ["v2026.12.5"]
 
 [tools."github:jdx/mise"."platforms.linux-x64"]
-checksum = "sha256:14dea53793e82e5c2708913c61be7edb5ef2938898a9bd186bfe89914466f704"
-url = "https://github.com/jdx/mise/releases/download/v2026.12.4/mise-v2026.12.4-linux-x64.tar.zst"
-url_api = "https://api.github.com/repos/jdx/mise/releases/assets/840558139"
+checksum = "sha256:e0c9defaf79f4a5f3c054eb1cbf2bd7d3e66e63e2277738c288c8f90663dfcfa"
+url = "https://github.com/jdx/mise/releases/download/v2026.12.5/mise-v2026.12.5-linux-x64.tar.zst"
+url_api = "https://api.github.com/repos/jdx/mise/releases/assets/845182744"
 provenance = "github-attestations"
 
 [[tools."github:lycheeverse/lychee"]]
@@ -154,15 +154,15 @@ url = "https://github.com/casey/just/releases/download/1.59.0/just-1.59.0-x86_64
 url_api = "https://api.github.com/repos/casey/just/releases/assets/642949555"
 
 [[tools.lazygit]]
-version = "0.66.3"
+version = "0.67.0"
 backend = "aqua:jesseduffield/lazygit"
-specifiers = ["0.66.3"]
+specifiers = ["0.67.0"]
 
 [tools.lazygit."platforms.linux-x64"]
-checksum = "sha256:0a23f429a95f0d09db298b3c291536d818de066aa5a85c255806f0490ff6656b"
+checksum = "sha256:0347b058ceccd067f412e6db1a40217a4161fca53663183ffe34d0ac429a3f87"
 checksum_source = "mise-versions"
-url = "https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/722268995"
+url = "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/822213003"
 
 [[tools.node]]
 version = "26.14.0"
@@ -282,14 +282,14 @@ backend = "core:rust"
 specifiers = ["1.100.1"]
 
 [[tools.trivy]]
-version = "0.76.2"
+version = "0.77.0"
 backend = "aqua:aquasecurity/trivy"
-specifiers = ["0.76.2"]
+specifiers = ["0.77.0"]
 
 [tools.trivy."platforms.linux-x64"]
-checksum = "sha256:bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf"
-url = "https://github.com/aquasecurity/trivy/releases/download/v0.76.2/trivy_0.76.2_Linux-64bit.tar.gz"
-url_api = "https://api.github.com/repos/aquasecurity/trivy/releases/assets/713401165"
+checksum = "sha256:c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6"
+url = "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz"
+url_api = "https://api.github.com/repos/aquasecurity/trivy/releases/assets/816999499"
 provenance = "cosign"
 
 [[tools.uv]]
