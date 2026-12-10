@@ -304,15 +304,15 @@ url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/832744071"
 provenance = "github-attestations"
 
 [[tools.vale]]
-version = "3.29.0"
+version = "3.30.0"
 backend = "aqua:vale-cli/vale"
-specifiers = ["3.29.0"]
+specifiers = ["3.30.0"]
 
 [tools.vale."platforms.linux-x64"]
-checksum = "sha256:00356ae1bacd1160aa415664f3ed0d34ce9ef5319c61d31123a97366ea1a2f64"
+checksum = "sha256:7405d6da97dc2484650a96fefad003f844ff968def2d7a816e6953f001ab4819"
 checksum_source = "mise-versions"
-url = "https://github.com/vale-cli/vale/releases/download/v3.29.0/vale_3.29.0_Linux_64-bit.tar.gz"
-url_api = "https://api.github.com/repos/vale-cli/vale/releases/assets/796243509"
+url = "https://github.com/vale-cli/vale/releases/download/v3.30.0/vale_3.30.0_Linux_64-bit.tar.gz"
+url_api = "https://api.github.com/repos/vale-cli/vale/releases/assets/837117322"
 
 [[tools.yq]]
 version = "4.54.3"
