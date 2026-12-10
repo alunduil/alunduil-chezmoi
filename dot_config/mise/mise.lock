@@ -66,15 +66,15 @@ url_api = "https://api.github.com/repos/grafana/alloy/releases/assets/742305288"
 provenance = "github-attestations"
 
 [[tools."github:grafana/gcx"]]
-version = "1.9.1"
+version = "1.10.0"
 backend = "github:grafana/gcx"
-specifiers = ["v1.9.1"]
+specifiers = ["v1.10.0"]
 
 [tools."github:grafana/gcx"."platforms.linux-x64"]
-checksum = "sha256:c40c250d10df7e7955dc276d1c47f329560a68c3774aa8e2fb4ed10308b57651"
-checksum_source = "mise-versions"
-url = "https://github.com/grafana/gcx/releases/download/v1.9.1/gcx_1.9.1_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/grafana/gcx/releases/assets/796419518"
+checksum = "sha256:6d2732e6577a12b24bddb4509365dd67039a2a767e5c5e50eb4e915e4ad193da"
+url = "https://github.com/grafana/gcx/releases/download/v1.10.0/gcx_1.10.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/grafana/gcx/releases/assets/845204944"
+provenance = "github-attestations"
 
 [[tools."github:jdx/mise"]]
 version = "2026.12.5"
