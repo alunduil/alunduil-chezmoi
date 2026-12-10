@@ -12,8 +12,6 @@ HASKELL_FIXTURE=$FIXTURES/pinned-tools.hs
 
 # Tools that don't run as `<last segment of their mise name> --version`. An
 # empty entry skips the run. Commands run from the repository root.
-# renovate.json automerges 0.x updates for the tools it lists whose command
-# here exercises real use.
 declare -A RUN_COMMANDS=(
   [act]='act --list'
   [ansible-core]='ansible-playbook --version'

@@ -13,37 +13,6 @@
       "rebaseWhen": "conflicted"
     },
     {
-      "description": "A required CI job runs each of these the way the host does, so green CI covers a 0.x patch",
-      "matchManagers": ["mise"],
-      "matchUpdateTypes": ["patch"],
-      "matchDepNames": [
-        "github:lycheeverse/lychee",
-        "npm:bats-support",
-        "uv",
-        "zellij"
-      ],
-      "automerge": true
-    },
-    {
-      "description": "script/checks/pinned-tools exercises these beyond --version, so green CI covers a 0.x patch; each needs a RUN_COMMANDS entry there",
-      "matchManagers": ["mise"],
-      "matchUpdateTypes": ["patch"],
-      "matchDepNames": [
-        "act",
-        "github:fourmolu/fourmolu",
-        "lazygit",
-        "ormolu"
-      ],
-      "automerge": true
-    },
-    {
-      "description": "Run pinned tools exercises these beyond --version in script/checks/pinned-tools, so green CI covers a 0.x minor or patch; each needs a RUN_COMMANDS entry there",
-      "matchManagers": ["mise"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "matchDepNames": ["ghcup", "npm:@devcontainers/cli"],
-      "automerge": true
-    },
-    {
       "description": "ansible-core can't install on Python 3.15: mise never builds its dependencies from source, and PyYAML publishes no 3.15 wheels",
       "matchManagers": ["mise"],
       "matchDepNames": ["python"],
