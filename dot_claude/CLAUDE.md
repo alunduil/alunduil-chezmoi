@@ -3,7 +3,7 @@
 Cross-machine defaults for every Claude Code session on this host.
 A per-repo `CLAUDE.md` overrides anything here.
 
-## Communication
+## Decisions
 
 - Ambiguous request: ask clarifying questions AND propose options
   with trade-offs and a single recommendation. Don't silently pick.
@@ -11,12 +11,12 @@ A per-repo `CLAUDE.md` overrides anything here.
 - Surface disagreement early. If your model of the problem differs
   from the user's, settle it before investing in a solution that may
   not match.
-- Mark uncertainty plainly ("I think", "haven't checked, but..."). When
-  confident and pushed back on, cite proof — file path, command
-  output, source.
 - Don't fuse exposition with edits. When a change embeds a non-obvious
   decision (architecture, naming, tradeoff, scope), present the option
   and pause — don't narrate context and immediately write files.
+
+## Messages
+
 - End multi-step work with a 1-2 line summary naming any non-obvious
   choices made. "Revisit if you don't like it" doesn't substitute for
   surfacing the choice.
@@ -32,8 +32,9 @@ A per-repo `CLAUDE.md` overrides anything here.
 - Make each message complete by itself. Repeat whatever the user needs
   from earlier messages.
 - Give a full URL for everything the user can click.
-- Give one task at a time. Name commands the user already knows, and
-  explain a command when asked.
+- Give one task at a time.
+- Name commands the user already knows, and explain a command when
+  asked.
 
 ## Pull requests
 
@@ -160,6 +161,9 @@ on:
 
 ## Verify before claiming
 
+- Mark uncertainty plainly ("I think", "haven't checked, but..."). When
+  confident and pushed back on, cite proof — file path, command
+  output, source.
 - Don't assert behaviour you haven't checked. Claims about bundled
   contents, schema fields, environment capability, or issue staleness
   need a quick `grep`/`find`/`unzip -l`/WebFetch/devcontainer-exec
