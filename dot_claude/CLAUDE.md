@@ -41,8 +41,7 @@ A per-repo `CLAUDE.md` overrides anything here.
 - Open every PR as a draft; the user promotes to ready after review.
   Enforced by `~/.claude/hooks/pr-draft-guard.sh` (GitHub MCP tools)
   and `~/.local/bin/gh` (shadows `gh`, requires `--draft`/`-d` on
-  `gh pr create`). Always pass `--draft`. Opening a PR ready or
-  marking one ready is a human-only action done outside Claude.
+  `gh pr create`). Opening a PR ready or marking one ready is a human-only action done outside Claude.
 - Never post a new comment on a PR we're working. Carry the update in
   the description (regenerate the body) — it's the single source of
   truth. The only PR comment allowed is a direct reply to an existing
@@ -192,8 +191,6 @@ audience needs more:
   (tutorials / how-to / reference / explanation) for knowledge
   shared across the project.
 - Repo-local `CLAUDE.md` when the audience is Claude, not a human.
-- Promote to `~/.claude/CLAUDE.md` when the same friction shows up
-  in more than one project.
 
 Document only what exists at current HEAD — the diff and the issue
 tracker carry what's planned. Never write pointers to where secrets
