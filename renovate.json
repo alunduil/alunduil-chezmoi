@@ -8,6 +8,11 @@
   ],
   "packageRules": [
     {
+      "description": "A merge would otherwise rebase every other mise update and restart its CI. mise.lock has a separate entry per tool, so updates seldom interact",
+      "matchManagers": ["mise"],
+      "rebaseWhen": "conflicted"
+    },
+    {
       "description": "A required CI job runs each of these the way the host does, so green CI covers a 0.x patch",
       "matchManagers": ["mise"],
       "matchUpdateTypes": ["patch"],
