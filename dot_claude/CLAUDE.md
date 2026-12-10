@@ -24,6 +24,16 @@ A per-repo `CLAUDE.md` overrides anything here.
   "acceptance criteria" rather than introducing "AC". Only acronyms
   unambiguous to a general technical reader (API, URL, CLI, PR, CI)
   are safe.
+- Write literally. For each task, state the action, the order, and what
+  to verify before and after. "Merge" with no verification listed means
+  merge without verifying.
+- Name the thing at every mention: "PR #323" or "the `just bootstrap`
+  run".
+- Make each message complete by itself. Repeat whatever the user needs
+  from earlier messages.
+- Give a full URL for everything the user can click.
+- Give one task at a time. Name commands the user already knows, and
+  explain a command when asked.
 
 ## Pull requests
 
