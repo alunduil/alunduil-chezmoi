@@ -207,16 +207,6 @@ headings, "this PR…"-style preamble, closing restatements.
 posted under alunduil's name to an external or contributor audience
 follows `voice.md` instead.
 
-AI-targeted text (this file, repo-local `CLAUDE.md`, skills, memories,
-hooks, prompt templates) is loaded every relevant turn, so it also
-drops decorative connectors and examples that don't disambiguate.
-
-Write AI-targeted text as positive instructions: state the chosen
-approach and leave the rejected one unnamed. Naming what to avoid
-loads that approach into context, where it stays weighted.
-Prohibitions with no competing approach to inject — fabrication,
-secret disclosure — stay negative.
-
 ## Tests
 
 - Don't test upstream. If a behaviour belongs to the language,
@@ -257,7 +247,7 @@ to undo or touching state outside this checkout.
   agents that report concrete file paths, line numbers, and command
   output over vague summaries.
 
-## Where rules live
+## Rules for Claude
 
 When a new rule is needed, choose the mechanism by required
 behaviour:
@@ -280,6 +270,17 @@ anything reached through `~/.claude/` stays on this host. A rule that
 must hold there lives in that repo's `CLAUDE.md`, `.claude/rules/`, or
 `.claude/skills/`, written to stand alone — a skill reaching for
 `~/.claude/` or memory works here only.
+
+AI-targeted text (this file, repo-local `CLAUDE.md`, skills, memories,
+hooks, prompt templates) is loaded every relevant turn. Write it as
+concisely as *Documentation* asks, and also drop decorative connectors
+and examples that don't disambiguate.
+
+Write AI-targeted text as positive instructions: state the chosen
+approach and leave the rejected one unnamed. Naming what to avoid
+loads that approach into context, where it stays weighted.
+Prohibitions with no competing approach to inject — fabrication,
+secret disclosure — stay negative.
 
 @techwriting.md
 @voice.md
