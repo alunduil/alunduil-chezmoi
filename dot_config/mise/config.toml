@@ -13,7 +13,7 @@ ansible-core = "2.22.1"
 "pypi:beets" = { version = "2.14.1", extras = "chroma,lastgenre" }
 "github:tfausak/cabal-gild" = "1.8.4.2"
 "cargo:cargo-cache" = "0.8.3"
-chezmoi = "2.74.2"
+chezmoi = "2.75.0"
 "github:fourmolu/fourmolu" = "0.21.0.0"
 "github:grafana/gcx" = "v1.10.0"
 # The release asset is a bare binary named linux-amd64, not gh-poi.
