@@ -257,13 +257,13 @@ specifiers = ["17.14.2"]
 uv = { path = ".mise/locks/pypi-ocrmypdf/17.14.2", digest = "sha256:63c9087aa225eb114317357acd20c74a39d7387b56d2e7ee54ab17bdb7ae7378" }
 
 [[tools.python]]
-version = "3.14.10"
+version = "3.14.11"
 backend = "core:python"
-specifiers = ["3.14.10"]
+specifiers = ["3.14.11"]
 
 [tools.python."platforms.linux-x64"]
-checksum = "sha256:c2ff2e97422f5d3896a16e0317fd212ba977bbf2688d93a6f7a03d817506bd30"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.14.10+20261110-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+checksum = "sha256:bb027a7f0d408e7465158d1c3d43af78adc2316ea4479304888064fe5ed5cc0e"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261210/cpython-3.14.11+20261210-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [[tools.release-plz]]
