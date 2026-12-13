@@ -40,11 +40,24 @@ class ParseTheme(unittest.TestCase):
         )
 
 
+def flagged(failures: list[str]) -> set[str]:
+    """The keys named in failures, whichever viewing condition failed."""
+    return {f.split(" is ")[0] for f in failures}
+
+
 class UiFailures(unittest.TestCase):
     def test_flags_foreground_below_aaa_against_its_own_block(self) -> None:
         blocks = dark_theme()
         blocks["ribbon"] = {"base": (120, 120, 120), "background": (100, 100, 100)}
-        self.assertEqual(len(tc.ui_failures(blocks)), 1)
+        self.assertEqual(flagged(tc.ui_failures(blocks)), {"ribbon.base"})
+
+    def test_foreground_must_also_hold_under_night_light(self) -> None:
+        blocks = dark_theme()
+        # 9:1 on white, but most of its luminance is the blue Night Light cuts.
+        blocks["ribbon"] = {"base": (150, 0, 40), "background": WHITE}
+        failures = tc.ui_failures(blocks)
+        self.assertEqual(len(failures), 1)
+        self.assertTrue(failures[0].endswith("under Night Light"))
 
     def test_block_without_background_is_measured_against_the_page(self) -> None:
         blocks = dark_theme()
@@ -58,7 +71,10 @@ class TerminalFailures(unittest.TestCase):
 
     def test_background_role_slot_is_exempt_only_for_its_hue(self) -> None:
         self.assertEqual(tc.terminal_failures(dark_theme(black=BLACK)), [])
-        self.assertEqual(len(tc.terminal_failures(dark_theme(white=(20, 20, 20)))), 1)
+        self.assertEqual(
+            flagged(tc.terminal_failures(dark_theme(white=(20, 20, 20)))),
+            {"terminal_colors.white"},
+        )
 
     def test_merged_slots_fail(self) -> None:
         failures = tc.terminal_failures(dark_theme(bright_red=terminal()["red"]))

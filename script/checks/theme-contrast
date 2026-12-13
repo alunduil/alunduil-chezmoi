@@ -6,6 +6,10 @@ background. Terminal colors must reach 7:1 against the page background and
 stay sixteen distinct values, because vim takes its syntax colors straight
 off them. The slots playing the background's role are exempt: black on a
 dark theme, white and bright white on a light one.
+
+Each ratio must also hold through Night Light at its usual setting, which
+dims green and blue far more than red. The eye adapts to the tinted white,
+so those ratios are taken relative to it.
 """
 
 import pathlib
@@ -16,6 +20,10 @@ RGB = tuple[int, int, int]
 Blocks = dict[str, dict[str, RGB]]
 
 AAA = 7.0
+NEUTRAL: RGB = (255, 255, 255)
+# The color white takes on under Night Light, about 2,700 K.
+NIGHT_LIGHT: RGB = (255, 164, 116)
+VIEWING = {"": NEUTRAL, " under Night Light": NIGHT_LIGHT}
 # A background this luminous contrasts equally with black and white text:
 # darker is a dark theme, lighter a light one.
 EQUAL_CONTRAST_LUMINANCE = 0.179
@@ -30,19 +38,22 @@ TERMINAL_SLOTS = [
 ]  # fmt: skip
 
 
-def luminance(rgb: RGB) -> float:
-    def channel(value: int) -> float:
-        scaled = value / 255
-        return (
-            scaled / 12.92 if scaled <= 0.03928 else ((scaled + 0.055) / 1.055) ** 2.4
-        )
-
-    r, g, b = (channel(v) for v in rgb)
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+def channel(value: int) -> float:
+    scaled = value / 255
+    return scaled / 12.92 if scaled <= 0.03928 else ((scaled + 0.055) / 1.055) ** 2.4
 
 
-def contrast(a: RGB, b: RGB) -> float:
-    high, low = sorted((luminance(a), luminance(b)), reverse=True)
+def luminance(rgb: RGB, light: RGB = NEUTRAL) -> float:
+    """Relative luminance of rgb seen under light, whose white scores 1."""
+    weights = (0.2126, 0.7152, 0.0722)
+    lit = sum(
+        w * channel(v) * channel(t) for w, v, t in zip(weights, rgb, light, strict=True)
+    )
+    return lit / sum(w * channel(t) for w, t in zip(weights, light, strict=True))
+
+
+def contrast(a: RGB, b: RGB, light: RGB = NEUTRAL) -> float:
+    high, low = sorted((luminance(a, light), luminance(b, light)), reverse=True)
     return (high + 0.05) / (low + 0.05)
 
 
@@ -75,9 +86,10 @@ def ui_failures(blocks: Blocks) -> list[str]:
         for key, rgb in colors.items():
             if key == "background":
                 continue
-            ratio = contrast(rgb, background)
-            if ratio < AAA:
-                failures.append(f"{name}.{key} is {ratio:.2f}:1")
+            for viewing, light in VIEWING.items():
+                ratio = contrast(rgb, background, light)
+                if ratio < AAA:
+                    failures.append(f"{name}.{key} is {ratio:.2f}:1{viewing}")
     return failures
 
 
@@ -93,9 +105,10 @@ def terminal_failures(blocks: Blocks) -> list[str]:
     for slot, rgb in terminal.items():
         if slot in exempt:
             continue
-        ratio = contrast(rgb, page)
-        if ratio < AAA:
-            failures.append(f"terminal_colors.{slot} is {ratio:.2f}:1")
+        for viewing, light in VIEWING.items():
+            ratio = contrast(rgb, page, light)
+            if ratio < AAA:
+                failures.append(f"terminal_colors.{slot} is {ratio:.2f}:1{viewing}")
     distinct = len(set(terminal.values()))
     if distinct < len(TERMINAL_SLOTS):
         failures.append(
