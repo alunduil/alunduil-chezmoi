@@ -55,14 +55,14 @@ url = "https://github.com/fourmolu/fourmolu/releases/download/v0.21.0.0/fourmolu
 url_api = "https://api.github.com/repos/fourmolu/fourmolu/releases/assets/606689202"
 
 [[tools."github:grafana/alloy"]]
-version = "1.22.0"
+version = "1.22.1"
 backend = "github:grafana/alloy"
-specifiers = ["v1.22.0"]
+specifiers = ["v1.22.1"]
 
 [tools."github:grafana/alloy"."platforms.linux-x64"]
-checksum = "sha256:62d177feb18c9b6ffd636c8273aa82a6afc75a507d096ff951749df23c3176f9"
-url = "https://github.com/grafana/alloy/releases/download/v1.22.0/alloy-linux-amd64.zip"
-url_api = "https://api.github.com/repos/grafana/alloy/releases/assets/742305288"
+checksum = "sha256:e4217fa90d5030aa2a1d4ea2b4300b0a4b54f9a11f5e81f2c83e6f1c80376e57"
+url = "https://github.com/grafana/alloy/releases/download/v1.22.1/alloy-linux-amd64.zip"
+url_api = "https://api.github.com/repos/grafana/alloy/releases/assets/857571001"
 provenance = "github-attestations"
 
 [[tools."github:grafana/gcx"]]
