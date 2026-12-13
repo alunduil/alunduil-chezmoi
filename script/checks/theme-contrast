@@ -4,7 +4,8 @@
 Every foreground in a theme block must reach 7:1 against that block's
 background. Terminal colors must reach 7:1 against the page background and
 stay sixteen distinct values, because vim takes its syntax colors straight
-off them. The slots playing the background's role are exempt: black on a
+off them. Each bright color must also stay a visible step from its normal
+counterpart. The slots playing the background's role are exempt: black on a
 dark theme, white and bright white on a light one.
 
 Each ratio must also hold through Night Light at its usual setting, which
@@ -20,6 +21,8 @@ RGB = tuple[int, int, int]
 Blocks = dict[str, dict[str, RGB]]
 
 AAA = 7.0
+# The narrowest normal/bright gap in the palettes as first sampled.
+BRIGHT_STEP = 1.15
 NEUTRAL: RGB = (255, 255, 255)
 # The color white takes on under Night Light, about 2,700 K.
 NIGHT_LIGHT: RGB = (255, 164, 116)
@@ -109,6 +112,16 @@ def terminal_failures(blocks: Blocks) -> list[str]:
             ratio = contrast(rgb, page, light)
             if ratio < AAA:
                 failures.append(f"terminal_colors.{slot} is {ratio:.2f}:1{viewing}")
+    for slot in TERMINAL_SLOTS[1:7]:
+        normal, bright = terminal.get(slot), terminal.get(f"bright_{slot}")
+        if normal is None or bright is None:
+            continue
+        for viewing, light in VIEWING.items():
+            ratio = contrast(normal, bright, light)
+            if ratio < BRIGHT_STEP:
+                failures.append(
+                    f"terminal_colors.bright_{slot} is {ratio:.2f}:1 from {slot}{viewing}"
+                )
     distinct = len(set(terminal.values()))
     if distinct < len(TERMINAL_SLOTS):
         failures.append(

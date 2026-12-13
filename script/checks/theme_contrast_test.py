@@ -15,9 +15,9 @@ BLACK: RGB = (0, 0, 0)
 
 
 def terminal(**overrides: RGB) -> dict[str, RGB]:
-    """Sixteen distinct near-white slots, all above 7:1 on black."""
+    """Sixteen distinct greys above 7:1 on black, each bright a step up."""
     colors = {
-        slot: (200 + i, 200 + i, 200 + i) for i, slot in enumerate(tc.TERMINAL_SLOTS)
+        slot: (170 + i + 50 * (i >= 8),) * 3 for i, slot in enumerate(tc.TERMINAL_SLOTS)
     }
     colors["black"] = (10, 10, 10)
     colors.update(overrides)
@@ -53,7 +53,8 @@ class UiFailures(unittest.TestCase):
 
     def test_foreground_must_also_hold_under_night_light(self) -> None:
         blocks = dark_theme()
-        # 9:1 on white, but most of its luminance is the blue Night Light cuts.
+        # 9:1 on white. Nearly all its luminance is red, which Night Light
+        # keeps while white loses half of its own.
         blocks["ribbon"] = {"base": (150, 0, 40), "background": WHITE}
         failures = tc.ui_failures(blocks)
         self.assertEqual(len(failures), 1)
@@ -75,6 +76,10 @@ class TerminalFailures(unittest.TestCase):
             flagged(tc.terminal_failures(dark_theme(white=(20, 20, 20)))),
             {"terminal_colors.white"},
         )
+
+    def test_bright_too_close_to_its_normal_fails(self) -> None:
+        failures = tc.terminal_failures(dark_theme(bright_cyan=(178, 172, 172)))
+        self.assertEqual(flagged(failures), {"terminal_colors.bright_cyan"})
 
     def test_merged_slots_fail(self) -> None:
         failures = tc.terminal_failures(dark_theme(bright_red=terminal()["red"]))
@@ -104,6 +109,15 @@ class KittyFailures(unittest.TestCase):
         self.assertEqual(
             tc.kitty_failures(kitty, blocks),
             ["kitty color4 differs from chromeos-dark"],
+        )
+
+
+class Contrast(unittest.TestCase):
+    def test_grey_pair_is_unchanged_under_night_light(self) -> None:
+        # Measured against the tinted white, a tint scales greys uniformly.
+        grey, light = (90, 90, 90), (230, 230, 230)
+        self.assertAlmostEqual(
+            tc.contrast(grey, light, tc.NIGHT_LIGHT), tc.contrast(grey, light)
         )
 
 
