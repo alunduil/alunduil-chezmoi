@@ -8,9 +8,9 @@ off them. Each bright color must also stay a visible step from its normal
 counterpart. The slots playing the background's role are exempt: black on a
 dark theme, white and bright white on a light one.
 
-Each ratio must also hold through Night Light at its usual setting, which
-dims green and blue far more than red. The eye adapts to the tinted white,
-so those ratios are taken relative to it.
+Each ratio must also hold under Night Light, which dims green and blue far
+more than red. The eye adapts to the tinted white, so luminance under Night
+Light is measured relative to it.
 """
 
 import pathlib
@@ -22,19 +22,17 @@ Blocks = dict[str, dict[str, RGB]]
 
 
 def night_light(t: float) -> RGB:
-    """White under ChromeOS Night Light at slider t of 1.
+    """White under ChromeOS Night Light at slider position t, from 0 to 1.
 
-    ChromeOS leaves red alone and scales encoded green by 1 - t/2 and blue
-    by 1 - t.
+    The matrix comes from ash/system/night_light/night_light_controller_impl.cc.
     """
     return (255, round(255 * (1 - t / 2)), round(255 * (1 - t)))
 
 
 AAA = 7.0
-# The narrowest normal/bright gap in the palettes as first sampled.
 BRIGHT_STEP = 1.15
 NEUTRAL: RGB = (255, 255, 255)
-# Slider 63 of 100 is ChromeOS's closest to 2,700 K: about 2,770 K.
+# 63 of 100 is ChromeOS's closest setting to the 2,700 K reading target.
 NIGHT_LIGHT = night_light(0.63)
 VIEWING = {"": NEUTRAL, " under Night Light": NIGHT_LIGHT}
 # A background this luminous contrasts equally with black and white text:
@@ -55,7 +53,7 @@ def channel(value: int) -> float:
 
 
 def luminance(rgb: RGB, light: RGB = NEUTRAL) -> float:
-    """Relative luminance of rgb seen under light, whose white scores 1."""
+    """Relative luminance of rgb under light, scaled so the light's white is 1."""
     weights = (0.2126, 0.7152, 0.0722)
     lit = sum(
         w * channel(v) * channel(t) for w, v, t in zip(weights, rgb, light, strict=True)
@@ -69,7 +67,7 @@ def contrast(a: RGB, b: RGB, light: RGB = NEUTRAL) -> float:
 
 
 def shortfalls(a: RGB, b: RGB, minimum: float) -> list[tuple[float, str]]:
-    """The ratio and viewing condition wherever a and b fall below minimum."""
+    """Each viewing condition where a and b fall below minimum, with its ratio."""
     return [
         (ratio, viewing)
         for viewing, light in VIEWING.items()

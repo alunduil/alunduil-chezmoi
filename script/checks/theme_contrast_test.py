@@ -53,8 +53,8 @@ class UiFailures(unittest.TestCase):
 
     def test_foreground_must_also_hold_under_night_light(self) -> None:
         blocks = dark_theme()
-        # 9:1 on white. Nearly all its luminance is red, which Night Light
-        # keeps while white loses half of its own.
+        # 9:1 on white, but nearly all its luminance is red. Night Light keeps
+        # red and takes about half of white's.
         blocks["ribbon"] = {"base": (150, 0, 40), "background": WHITE}
         failures = tc.ui_failures(blocks)
         self.assertEqual(len(failures), 1)
@@ -114,7 +114,7 @@ class KittyFailures(unittest.TestCase):
 
 class Contrast(unittest.TestCase):
     def test_grey_pair_is_unchanged_under_night_light(self) -> None:
-        # Measured against the tinted white, a tint scales greys uniformly.
+        # A tint scales every grey equally, so their ratio holds.
         grey, light = (90, 90, 90), (230, 230, 230)
         self.assertAlmostEqual(
             tc.contrast(grey, light, tc.NIGHT_LIGHT), tc.contrast(grey, light)
