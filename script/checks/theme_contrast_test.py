@@ -15,9 +15,9 @@ BLACK: RGB = (0, 0, 0)
 
 
 def terminal(**overrides: RGB) -> dict[str, RGB]:
-    """Sixteen distinct near-white slots, all above 7:1 on black."""
+    """Sixteen distinct greys above 7:1 on black, each bright a step up."""
     colors = {
-        slot: (200 + i, 200 + i, 200 + i) for i, slot in enumerate(tc.TERMINAL_SLOTS)
+        slot: (170 + i + 50 * (i >= 8),) * 3 for i, slot in enumerate(tc.TERMINAL_SLOTS)
     }
     colors["black"] = (10, 10, 10)
     colors.update(overrides)
@@ -40,11 +40,25 @@ class ParseTheme(unittest.TestCase):
         )
 
 
+def flagged(failures: list[str]) -> set[str]:
+    """The keys named in failures, whichever viewing condition failed."""
+    return {f.split(" is ")[0] for f in failures}
+
+
 class UiFailures(unittest.TestCase):
     def test_flags_foreground_below_aaa_against_its_own_block(self) -> None:
         blocks = dark_theme()
         blocks["ribbon"] = {"base": (120, 120, 120), "background": (100, 100, 100)}
-        self.assertEqual(len(tc.ui_failures(blocks)), 1)
+        self.assertEqual(flagged(tc.ui_failures(blocks)), {"ribbon.base"})
+
+    def test_foreground_must_also_hold_under_night_light(self) -> None:
+        blocks = dark_theme()
+        # 9:1 on white, but nearly all its luminance is red. Night Light keeps
+        # red and takes about half of white's.
+        blocks["ribbon"] = {"base": (150, 0, 40), "background": WHITE}
+        failures = tc.ui_failures(blocks)
+        self.assertEqual(len(failures), 1)
+        self.assertTrue(failures[0].endswith("under Night Light"))
 
     def test_block_without_background_is_measured_against_the_page(self) -> None:
         blocks = dark_theme()
@@ -58,7 +72,14 @@ class TerminalFailures(unittest.TestCase):
 
     def test_background_role_slot_is_exempt_only_for_its_hue(self) -> None:
         self.assertEqual(tc.terminal_failures(dark_theme(black=BLACK)), [])
-        self.assertEqual(len(tc.terminal_failures(dark_theme(white=(20, 20, 20)))), 1)
+        self.assertEqual(
+            flagged(tc.terminal_failures(dark_theme(white=(20, 20, 20)))),
+            {"terminal_colors.white"},
+        )
+
+    def test_bright_too_close_to_its_normal_fails(self) -> None:
+        failures = tc.terminal_failures(dark_theme(bright_cyan=(178, 172, 172)))
+        self.assertEqual(flagged(failures), {"terminal_colors.bright_cyan"})
 
     def test_merged_slots_fail(self) -> None:
         failures = tc.terminal_failures(dark_theme(bright_red=terminal()["red"]))
@@ -88,6 +109,15 @@ class KittyFailures(unittest.TestCase):
         self.assertEqual(
             tc.kitty_failures(kitty, blocks),
             ["kitty color4 differs from chromeos-dark"],
+        )
+
+
+class Contrast(unittest.TestCase):
+    def test_grey_pair_is_unchanged_under_night_light(self) -> None:
+        # A tint scales every grey equally, so their ratio holds.
+        grey, light = (90, 90, 90), (230, 230, 230)
+        self.assertAlmostEqual(
+            tc.contrast(grey, light, tc.NIGHT_LIGHT), tc.contrast(grey, light)
         )
 
 
