@@ -13,7 +13,7 @@ themes {
             emphasis_0 255 192 148
             emphasis_1 194 229 255
             emphasis_2 192 234 156
-            emphasis_3 235 195 255
+            emphasis_3 237 199 255
         }
         text_selected {
             base 255 255 255
@@ -53,7 +53,7 @@ themes {
             emphasis_0 255 192 148
             emphasis_1 194 229 255
             emphasis_2 192 234 156
-            emphasis_3 235 195 255
+            emphasis_3 237 199 255
         }
         table_cell_selected {
             base 255 255 255
@@ -69,7 +69,7 @@ themes {
             emphasis_0 255 192 148
             emphasis_1 194 229 255
             emphasis_2 192 234 156
-            emphasis_3 235 195 255
+            emphasis_3 237 199 255
         }
         list_selected {
             base 255 255 255
@@ -85,7 +85,7 @@ themes {
             emphasis_0 255 192 148
             emphasis_1 194 229 255
             emphasis_2 192 234 156
-            emphasis_3 235 195 255
+            emphasis_3 237 199 255
         }
         frame_unselected {
             base 216 216 216
@@ -93,7 +93,7 @@ themes {
             emphasis_0 255 205 80
             emphasis_1 194 229 255
             emphasis_2 217 213 255
-            emphasis_3 235 195 255
+            emphasis_3 237 199 255
         }
         frame_selected {
             base 192 234 156
@@ -145,7 +145,7 @@ themes {
             green 192 234 156
             yellow 255 205 80
             blue 194 229 255
-            magenta 235 195 255
+            magenta 237 199 255
             cyan 178 240 234
             white 231 231 231
             bright_black 216 216 216

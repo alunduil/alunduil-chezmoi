@@ -24,8 +24,9 @@ AAA = 7.0
 # The narrowest normal/bright gap in the palettes as first sampled.
 BRIGHT_STEP = 1.15
 NEUTRAL: RGB = (255, 255, 255)
-# The color white takes on under Night Light, about 2,700 K.
-NIGHT_LIGHT: RGB = (255, 164, 116)
+# White under ChromeOS Night Light at 63 of 100, about 2,770 K. Night Light
+# scales encoded green by 1 - t/2 and blue by 1 - t, leaving red alone.
+NIGHT_LIGHT: RGB = (255, 175, 94)
 VIEWING = {"": NEUTRAL, " under Night Light": NIGHT_LIGHT}
 # A background this luminous contrasts equally with black and white text:
 # darker is a dark theme, lighter a light one.
