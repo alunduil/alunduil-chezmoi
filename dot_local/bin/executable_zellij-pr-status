@@ -4,12 +4,9 @@
 # render rather than printing as literal text.
 #
 # Active PR (head branch matches current local branch) renders in green and
-# inactive PRs in gray, matching zellij's bundled status-bar ribbons. Same
-# cwd assumption as zellij-branch-status.
+# inactive PRs in gray. Same cwd assumption as zellij-branch-status.
 
 set -euo pipefail
-
-ARROW=$'\uE0B0'
 
 current_branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null) || current_branch=""
 
@@ -20,15 +17,11 @@ prs=$(gh pr list --author=@me --state=open --json number,url,headRefName 2>/dev/
 
 while IFS=$'\t' read -r number url branch; do
   if [ "$branch" = "$current_branch" ]; then
-    bg=154
+    color=green
   else
-    bg=245
+    color=bright_black
   fi
 
-  # Prefix arrow: bar-coloured triangle carves the segment from the bar bg.
-  printf '#[bg=%s,fg=16]%s' "$bg" "$ARROW"
-
   # shellcheck disable=SC1003 # \\ in the printf format is the OSC 8 ST.
-  printf '#[bg=%s,fg=16] \033]8;;%s\033\\#%s\033]8;;\033\\ #[bg=16,fg=%s]%s' \
-    "$bg" "$url" "$number" "$bg" "$ARROW"
+  printf '#[fg=%s] \033]8;;%s\033\\#%s\033]8;;\033\\ ' "$color" "$url" "$number"
 done <<<"$prs"

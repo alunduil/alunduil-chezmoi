@@ -27,20 +27,20 @@ stub_rate_limit() {
 JSON"
 }
 
-@test "renders the unknown ribbon when gh api fails" {
+@test "renders the unknown segment when gh api fails" {
   stub_gh 'exit 1'
   run -0 bash "$SCRIPT"
   [[ "$output" == *"gh ?"* ]]
   [[ "$output" != *"core"* ]]
 }
 
-@test "renders the unknown ribbon when the response is missing a bucket" {
+@test "renders the unknown segment when the response is missing a bucket" {
   stub_gh "echo '{\"resources\": {}}'"
   run -0 bash "$SCRIPT"
   [[ "$output" == *"gh ?"* ]]
 }
 
-@test "renders the unknown ribbon when the response is empty" {
+@test "renders the unknown segment when the response is empty" {
   stub_gh 'echo'
   run -0 bash "$SCRIPT"
   [[ "$output" == *"gh ?"* ]]
@@ -49,7 +49,7 @@ JSON"
 @test "renders a zero-limit bucket red instead of failing" {
   stub_rate_limit 0 0
   run -0 bash "$SCRIPT"
-  [[ "$output" == *"#[bg=196,fg=16] core 0/0 "* ]]
+  [[ "$output" == *"#[fg=red] core 0/0 "* ]]
   [[ "$output" != *"gh ?"* ]]
 }
 
@@ -59,4 +59,11 @@ JSON"
   [[ "$output" == *" core 4000/5000 "* ]]
   [[ "$output" == *" gql 4000/5000 "* ]]
   [[ "$output" == *" search 30/30 "* ]]
+}
+
+@test "colors each bucket by its remaining share" {
+  stub_rate_limit 1000 5000
+  run -0 bash "$SCRIPT"
+  [[ "$output" == *"#[fg=yellow] core 1000/5000 "* ]]
+  [[ "$output" == *"#[fg=green] gql 4000/5000 "* ]]
 }

@@ -35,8 +35,6 @@ repo's choice. A process joins the first matcher it matches:
 
 | Group | Covers |
 | ----- | ------ |
-| `zellij-pipe` | `zellij pipe`, one per Claude tool call |
-| `zellaude-hook` | the hook script that blocks on that pipe |
 | `zjstatus-command` | the `zellij-*-status` scripts zjstatus runs on a timer |
 | `zellij-server` | the server process |
 | `claude` | Claude Code |

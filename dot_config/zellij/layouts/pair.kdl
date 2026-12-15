@@ -3,11 +3,15 @@
 // changes, drive Claude" side of pairing.
 //
 // Template:
-//   zellaude   (1 line) — per-tab Claude Code activity + tab list
+//   tab-bar    (1 line) — tab list, marking what Claude needs in each tab
 //   zjstatus   (1 line) — current branch (30s) + open-PR list (60s)
 //   children   (the panes)
-//   zjstatus   (1 line) — gh rate-limit flags (60s), left-aligned
+//   zjstatus   (1 line) — gh rate limits (60s), left-aligned
 //   status-bar (1 line, clipped) — mode indicator only; tips suppressed
+//
+// The zjstatus rows and their scripts set no background and name colors by
+// terminal slot, so they follow the light/dark toggle. Keep text out of
+// black, white and bright_white: each is unreadable on one theme's background.
 //
 // Invoke (Alt+/ and Alt+. both run git-repo-picker):
 //   Alt+/                                        # pick a repo/worktree
@@ -22,12 +26,11 @@
 layout {
     default_tab_template {
         pane size=1 borderless=true {
-            plugin location="zellaude"
+            plugin location="tab-bar"
         }
         pane size=1 borderless=true {
             plugin location="zjstatus" {
-                format_left  "#[bg=16]{command_branch}{command_prs}"
-                format_space "#[bg=16]"
+                format_left  "{command_branch}{command_prs}"
                 command_branch_command         "bash -c zellij-branch-status"
                 command_branch_format          "{stdout}"
                 command_branch_rendermode      "dynamic"
@@ -41,8 +44,7 @@ layout {
         children
         pane size=1 borderless=true {
             plugin location="zjstatus" {
-                format_left  "#[bg=16]{command_ratelimits}"
-                format_space "#[bg=16]"
+                format_left  "{command_ratelimits}"
                 command_ratelimits_command     "bash -c zellij-rate-limit-status"
                 command_ratelimits_format      "{stdout}"
                 command_ratelimits_rendermode  "dynamic"

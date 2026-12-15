@@ -3,24 +3,21 @@
 # `command_ratelimits_rendermode "dynamic"` so the #[...] directives render
 # rather than printing as literal text.
 #
-# One ribbon per GitHub rate-limit bucket, colored by remaining budget. When
-# the budget can't be read, a grey "gh ?" ribbon replaces them so a broken
+# One segment per GitHub rate-limit bucket, colored by remaining budget. When
+# the budget can't be read, a gray "gh ?" segment replaces them so a broken
 # widget never looks like an absent one.
 #
 # /rate_limit itself does not count against the rate limit, so polling is free.
 
 set -euo pipefail
 
-ARROW=$''
-
-ribbon() {
-  local bg=$1 text=$2
-  printf '#[bg=%s,fg=16]%s#[bg=%s,fg=16] %s #[bg=16,fg=%s]%s' \
-    "$bg" "$ARROW" "$bg" "$text" "$bg" "$ARROW"
+segment() {
+  local color=$1 text=$2
+  printf '#[fg=%s] %s ' "$color" "$text"
 }
 
 unknown() {
-  ribbon 244 'gh ?'
+  segment bright_black 'gh ?'
   exit 0
 }
 
@@ -38,21 +35,19 @@ bucket_color() {
     pct=$(( remaining * 100 / limit ))
   fi
   if [ "$pct" -lt 10 ]; then
-    printf 196
+    printf red
   elif [ "$pct" -lt 25 ]; then
-    printf 214
+    printf yellow
   else
-    printf 154
+    printf green
   fi
 }
 
 emit() {
   local label=$1 remaining=$2 limit=$3
-  ribbon "$(bucket_color "$remaining" "$limit")" "$label $remaining/$limit"
+  segment "$(bucket_color "$remaining" "$limit")" "$label $remaining/$limit"
 }
 
 emit core "$core_remaining" "$core_limit"
-printf '#[bg=16] '
 emit gql "$graphql_remaining" "$graphql_limit"
-printf '#[bg=16] '
 emit search "$search_remaining" "$search_limit"
