@@ -4,13 +4,13 @@
 Every foreground in a theme block must reach 7:1 against that block's
 background. Terminal colors must reach 7:1 against the page background and
 stay sixteen distinct values, because vim takes its syntax colors straight
-off them. Each bright color must also stay a visible step in lightness from
-its normal counterpart. The slots playing the background's role are exempt:
+off them. Each bright color must also differ visibly in lightness from its
+normal counterpart. The slots playing the background's role are exempt:
 black on a dark theme, white and bright white on a light one.
 
-Each ratio must also hold under Night Light, which dims green and blue far
-more than red. The eye adapts to the tinted white, so luminance under Night
-Light is measured relative to it.
+Both limits must also hold under Night Light, which dims green and blue far
+more than red. The eye adapts to the tinted white, so colors under Night Light
+are measured relative to it.
 """
 
 import math
@@ -41,9 +41,9 @@ OKLAB_CONES = (
 )
 OKLAB_LIGHTNESS = (0.2104542553, 0.7936177850, -0.0040720468)
 AAA = 7.0
-# Minimum OKLab lightness difference. A contrast ratio overstates the gap between
-# two dark colors. A dark theme gets less because its normal colors already sit
-# near white, and a larger step would merge the bright ones with bright white.
+# Minimum OKLab lightness difference, because a contrast ratio overstates the gap
+# between dark colors. Normal colors in a dark theme are already near white, so a
+# larger minimum there would make some bright colors look white.
 BRIGHT_STEP = {"dark": 0.06, "light": 0.12}
 NEUTRAL: RGB = (255, 255, 255)
 # 63 of 100 is ChromeOS's closest setting to the 2,700 K reading target.
@@ -71,13 +71,12 @@ def dot(a: Iterable[float], b: Iterable[float]) -> float:
 
 
 def reflected(rgb: RGB, light: RGB) -> list[float]:
-    """Linear channels of rgb under light, scaled so the light's white has luminance 1."""
+    """Linear channels of rgb under light, scaled to give white a luminance of 1."""
     white = dot(LUMINANCE_WEIGHTS, map(channel, light))
     return [channel(v) * channel(t) / white for v, t in zip(rgb, light, strict=True)]
 
 
 def luminance(rgb: RGB, light: RGB = NEUTRAL) -> float:
-    """Relative luminance of rgb under light."""
     return dot(LUMINANCE_WEIGHTS, reflected(rgb, light))
 
 
@@ -87,7 +86,6 @@ def contrast(a: RGB, b: RGB, light: RGB = NEUTRAL) -> float:
 
 
 def lightness(rgb: RGB, light: RGB) -> float:
-    """OKLab lightness of rgb under light."""
     linear = reflected(rgb, light)
     return dot(OKLAB_LIGHTNESS, (math.cbrt(dot(cone, linear)) for cone in OKLAB_CONES))
 
@@ -99,7 +97,7 @@ def lightness_step(a: RGB, b: RGB, light: RGB) -> float:
 def shortfalls(
     measure: Measure, a: RGB, b: RGB, minimum: float
 ) -> list[tuple[float, str]]:
-    """Each viewing condition where measure(a, b) falls below minimum, with its value."""
+    """The value and viewing condition of each measurement below minimum."""
     return [
         (value, viewing)
         for viewing, light in VIEWING.items()
@@ -175,7 +173,7 @@ def bright_step_failures(terminal: dict[str, RGB], minimum: float) -> list[str]:
         if normal is None or bright is None:
             continue
         failures += [
-            f"terminal_colors.bright_{slot} is {step:.3f} lightness from {slot}{viewing}"
+            f"terminal_colors.bright_{slot} is {step:.3f} from {slot} in lightness{viewing}"
             for step, viewing in shortfalls(lightness_step, normal, bright, minimum)
         ]
     return failures

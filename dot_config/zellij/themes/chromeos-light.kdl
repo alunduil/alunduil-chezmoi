@@ -2,8 +2,8 @@
 // the New Tab page background and text, and the side panel color for
 // selections. ChromeOS tints these from the wallpaper, so a new wallpaper
 // needs them resampled. script/checks/theme-contrast holds them to WCAG
-// AAA, with and without Night Light. Bright terminal colors keep the hue
-// of their normal counterparts and stay a visible step in lightness from them.
+// AAA, with and without Night Light. Each bright terminal color keeps
+// the hue of its normal counterpart and differs visibly in lightness.
 
 themes {
     chromeos-light {

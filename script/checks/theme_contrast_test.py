@@ -82,7 +82,7 @@ class TerminalFailures(unittest.TestCase):
         self.assertEqual(flagged(failures), {"terminal_colors.bright_cyan"})
 
     def test_light_theme_needs_a_wider_bright_step(self) -> None:
-        # 1.5:1 apart, yet they read as one color on a light page.
+        # Hard to tell apart on a light page, despite a 1.5:1 contrast ratio.
         pair = {"green": (15, 91, 0), "bright_green": (10, 61, 0)}
         step = tc.BRIGHT_STEP
         self.assertEqual(tc.bright_step_failures(pair, step["dark"]), [])
