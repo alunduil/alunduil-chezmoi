@@ -102,15 +102,15 @@ url = "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/ly
 url_api = "https://api.github.com/repos/lycheeverse/lychee/releases/assets/409959271"
 
 [[tools."github:seachicken/gh-poi"]]
-version = "0.18.7"
+version = "0.18.8"
 backend = "github:seachicken/gh-poi"
-specifiers = ["v0.18.7"]
+specifiers = ["v0.18.8"]
 
 [tools."github:seachicken/gh-poi"."platforms.linux-x64"]
-checksum = "sha256:acc594d85f6cb39b8477a52c87c29f28cfb068e6870a58d5f93e5b6c810d2aba"
+checksum = "sha256:6e6577967955d1f7710c33fdadbd0f8ecdb815f1c82f99cf2f8b3b2a3f6414c3"
 checksum_source = "mise-versions"
-url = "https://github.com/seachicken/gh-poi/releases/download/v0.18.7/linux-amd64"
-url_api = "https://api.github.com/repos/seachicken/gh-poi/releases/assets/746780359"
+url = "https://github.com/seachicken/gh-poi/releases/download/v0.18.8/linux-amd64"
+url_api = "https://api.github.com/repos/seachicken/gh-poi/releases/assets/869683078"
 
 [[tools."github:tfausak/cabal-gild"]]
 version = "1.8.4.2"
