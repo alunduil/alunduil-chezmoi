@@ -4,21 +4,24 @@
 Every foreground in a theme block must reach 7:1 against that block's
 background. Terminal colors must reach 7:1 against the page background and
 stay sixteen distinct values, because vim takes its syntax colors straight
-off them. Each bright color must also stay a visible step from its normal
-counterpart. The slots playing the background's role are exempt: black on a
-dark theme, white and bright white on a light one.
+off them. Each bright color must also differ visibly in lightness from its
+normal counterpart. The slots playing the background's role are exempt:
+black on a dark theme, white and bright white on a light one.
 
-Each ratio must also hold under Night Light, which dims green and blue far
-more than red. The eye adapts to the tinted white, so luminance under Night
-Light is measured relative to it.
+Both limits must also hold under Night Light, which dims green and blue far
+more than red. The eye adapts to the tinted white, so colors under Night Light
+are measured relative to it.
 """
 
+import math
 import pathlib
 import re
 import sys
+from collections.abc import Callable, Iterable
 
 RGB = tuple[int, int, int]
 Blocks = dict[str, dict[str, RGB]]
+Measure = Callable[[RGB, RGB, RGB], float]
 
 
 def night_light(t: float) -> RGB:
@@ -29,8 +32,19 @@ def night_light(t: float) -> RGB:
     return (255, round(255 * (1 - t / 2)), round(255 * (1 - t)))
 
 
+LUMINANCE_WEIGHTS = (0.2126, 0.7152, 0.0722)
+# https://bottosson.github.io/posts/oklab/
+OKLAB_CONES = (
+    (0.4122214708, 0.5363325363, 0.0514459929),
+    (0.2119034982, 0.6806995451, 0.1073969566),
+    (0.0883024619, 0.2817188376, 0.6299787005),
+)
+OKLAB_LIGHTNESS = (0.2104542553, 0.7936177850, -0.0040720468)
 AAA = 7.0
-BRIGHT_STEP = 1.15
+# Minimum OKLab lightness difference, because a contrast ratio overstates the gap
+# between dark colors. Normal colors in a dark theme are already near white, so a
+# larger minimum there would make some bright colors look white.
+BRIGHT_STEP = {"dark": 0.06, "light": 0.12}
 NEUTRAL: RGB = (255, 255, 255)
 # 63 of 100 is ChromeOS's closest setting to the 2,700 K reading target.
 NIGHT_LIGHT = night_light(0.63)
@@ -52,13 +66,18 @@ def channel(value: int) -> float:
     return scaled / 12.92 if scaled <= 0.03928 else ((scaled + 0.055) / 1.055) ** 2.4
 
 
+def dot(a: Iterable[float], b: Iterable[float]) -> float:
+    return sum(x * y for x, y in zip(a, b, strict=True))
+
+
+def reflected(rgb: RGB, light: RGB) -> list[float]:
+    """Linear channels of rgb under light, scaled to give white a luminance of 1."""
+    white = dot(LUMINANCE_WEIGHTS, map(channel, light))
+    return [channel(v) * channel(t) / white for v, t in zip(rgb, light, strict=True)]
+
+
 def luminance(rgb: RGB, light: RGB = NEUTRAL) -> float:
-    """Relative luminance of rgb under light, scaled so the light's white is 1."""
-    weights = (0.2126, 0.7152, 0.0722)
-    lit = sum(
-        w * channel(v) * channel(t) for w, v, t in zip(weights, rgb, light, strict=True)
-    )
-    return lit / sum(w * channel(t) for w, t in zip(weights, light, strict=True))
+    return dot(LUMINANCE_WEIGHTS, reflected(rgb, light))
 
 
 def contrast(a: RGB, b: RGB, light: RGB = NEUTRAL) -> float:
@@ -66,12 +85,23 @@ def contrast(a: RGB, b: RGB, light: RGB = NEUTRAL) -> float:
     return (high + 0.05) / (low + 0.05)
 
 
-def shortfalls(a: RGB, b: RGB, minimum: float) -> list[tuple[float, str]]:
-    """Each viewing condition where a and b fall below minimum, with its ratio."""
+def lightness(rgb: RGB, light: RGB) -> float:
+    linear = reflected(rgb, light)
+    return dot(OKLAB_LIGHTNESS, (math.cbrt(dot(cone, linear)) for cone in OKLAB_CONES))
+
+
+def lightness_step(a: RGB, b: RGB, light: RGB) -> float:
+    return abs(lightness(a, light) - lightness(b, light))
+
+
+def shortfalls(
+    measure: Measure, a: RGB, b: RGB, minimum: float
+) -> list[tuple[float, str]]:
+    """The value and viewing condition of each measurement below minimum."""
     return [
-        (ratio, viewing)
+        (value, viewing)
         for viewing, light in VIEWING.items()
-        if (ratio := contrast(a, b, light)) < minimum
+        if (value := measure(a, b, light)) < minimum
     ]
 
 
@@ -106,7 +136,7 @@ def ui_failures(blocks: Blocks) -> list[str]:
                 continue
             failures += [
                 f"{name}.{key} is {ratio:.2f}:1{viewing}"
-                for ratio, viewing in shortfalls(rgb, background, AAA)
+                for ratio, viewing in shortfalls(contrast, rgb, background, AAA)
             ]
     return failures
 
@@ -125,9 +155,9 @@ def terminal_failures(blocks: Blocks) -> list[str]:
             continue
         failures += [
             f"terminal_colors.{slot} is {ratio:.2f}:1{viewing}"
-            for ratio, viewing in shortfalls(rgb, page, AAA)
+            for ratio, viewing in shortfalls(contrast, rgb, page, AAA)
         ]
-    failures += bright_step_failures(terminal)
+    failures += bright_step_failures(terminal, BRIGHT_STEP[hue(page)])
     distinct = len(set(terminal.values()))
     if distinct < len(TERMINAL_SLOTS):
         failures.append(
@@ -136,15 +166,15 @@ def terminal_failures(blocks: Blocks) -> list[str]:
     return failures
 
 
-def bright_step_failures(terminal: dict[str, RGB]) -> list[str]:
+def bright_step_failures(terminal: dict[str, RGB], minimum: float) -> list[str]:
     failures = []
     for slot in CHROMATIC_SLOTS:
         normal, bright = terminal.get(slot), terminal.get(f"bright_{slot}")
         if normal is None or bright is None:
             continue
         failures += [
-            f"terminal_colors.bright_{slot} is {ratio:.2f}:1 from {slot}{viewing}"
-            for ratio, viewing in shortfalls(normal, bright, BRIGHT_STEP)
+            f"terminal_colors.bright_{slot} is {step:.3f} from {slot} in lightness{viewing}"
+            for step, viewing in shortfalls(lightness_step, normal, bright, minimum)
         ]
     return failures
 

@@ -81,6 +81,16 @@ class TerminalFailures(unittest.TestCase):
         failures = tc.terminal_failures(dark_theme(bright_cyan=(178, 172, 172)))
         self.assertEqual(flagged(failures), {"terminal_colors.bright_cyan"})
 
+    def test_light_theme_needs_a_wider_bright_step(self) -> None:
+        # Hard to tell apart on a light page, despite a 1.5:1 contrast ratio.
+        pair = {"green": (15, 91, 0), "bright_green": (10, 61, 0)}
+        step = tc.BRIGHT_STEP
+        self.assertEqual(tc.bright_step_failures(pair, step["dark"]), [])
+        self.assertEqual(
+            flagged(tc.bright_step_failures(pair, step["light"])),
+            {"terminal_colors.bright_green"},
+        )
+
     def test_merged_slots_fail(self) -> None:
         failures = tc.terminal_failures(dark_theme(bright_red=terminal()["red"]))
         self.assertTrue(any("15 distinct" in f for f in failures))
