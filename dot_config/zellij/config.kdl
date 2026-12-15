@@ -3,10 +3,9 @@
 //
 // Plugins are pinned by release tag -- Zellij fetches and caches them in
 // ~/.cache/zellij/ on first use. Aliases (below) keep references short.
-// Per-tab UI lives in the layouts (layouts/default.kdl, layouts/pair.kdl);
-// a default_tab_template here would not propagate into layout-spawned tabs
-// anyway. The pair layout adds a zjstatus line for PR-aware status; default
-// stays minimal.
+// Pair tabs get their bars from layouts/pair.kdl, because tabs opened from a
+// layout ignore a default_tab_template set here. Other tabs use zellij's
+// built-in layout.
 
 // Without this, `zellij attach -f` can rerun a subprocess a pane spawned
 // instead of the pane's own command. The script has the specifics.
@@ -34,8 +33,8 @@ context_menu {
 }
 
 terminal {
-    // The only installed font covering U+E0B0, which zellij-rate-limit-status
-    // draws. Without it the separator falls back to a Unifont bitmap blob.
+    // The only installed font covering U+E0B0, the separator in zellij's bars.
+    // Without it the separator falls back to a Unifont bitmap blob.
     font "JetBrains Mono"
     font_size 11
     padding 4
@@ -45,7 +44,6 @@ terminal {
 }
 
 plugins {
-    zellaude location="https://github.com/ishefi/zellaude/releases/download/v0.5.1/zellaude.wasm"
     zjstatus location="https://github.com/dj95/zjstatus/releases/download/v0.25.0/zjstatus.wasm"
 }
 

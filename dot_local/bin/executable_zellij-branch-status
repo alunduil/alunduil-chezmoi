@@ -11,4 +11,6 @@ set -euo pipefail
 
 branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null) || branch="?"
 
-printf '#[bg=16,fg=255] %s ' "$branch"
+# Without a directive, zjstatus drops everything up to a "]", which is valid in
+# a branch name.
+printf '#[fg=default] %s ' "$branch"

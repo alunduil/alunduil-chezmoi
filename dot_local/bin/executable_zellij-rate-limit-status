@@ -3,33 +3,30 @@
 # `command_ratelimits_rendermode "dynamic"` so the #[...] directives render
 # rather than printing as literal text.
 #
-# One ribbon per GitHub rate-limit bucket, colored by remaining budget. When
-# the budget can't be read, a grey "gh ?" ribbon replaces them so a broken
-# widget never looks like an absent one.
+# An unreadable budget shows as "gh ?", so a broken widget never looks like an
+# absent one.
 #
 # /rate_limit itself does not count against the rate limit, so polling is free.
 
 set -euo pipefail
 
-ARROW=$''
-
-ribbon() {
-  local bg=$1 text=$2
-  printf '#[bg=%s,fg=16]%s#[bg=%s,fg=16] %s #[bg=16,fg=%s]%s' \
-    "$bg" "$ARROW" "$bg" "$text" "$bg" "$ARROW"
+segment() {
+  local color=$1 text=$2
+  printf '#[fg=%s] %s ' "$color" "$text"
 }
 
 unknown() {
-  ribbon 244 'gh ?'
+  segment bright_black 'gh ?'
   exit 0
 }
 
 json=$(gh api rate_limit 2>/dev/null) || unknown
 
-tsv=$(jq -r '[.resources.core.remaining, .resources.core.limit, .resources.graphql.remaining, .resources.graphql.limit, .resources.search.remaining, .resources.search.limit] | if all(type == "number") then @tsv else error end' <<<"$json" 2>/dev/null) || unknown
-[ -n "$tsv" ] || unknown
-
-read -r core_remaining core_limit graphql_remaining graphql_limit search_remaining search_limit <<<"$tsv"
+buckets=$(jq -r '.resources
+  | [["core", .core], ["gql", .graphql], ["search", .search]]
+  | map([.[0], .[1].remaining, .[1].limit])
+  | if all(.[][1:][]; type == "number") then .[] | @tsv else error end' <<<"$json" 2>/dev/null) || unknown
+[ -n "$buckets" ] || unknown
 
 bucket_color() {
   local remaining=$1 limit=$2
@@ -38,21 +35,14 @@ bucket_color() {
     pct=$(( remaining * 100 / limit ))
   fi
   if [ "$pct" -lt 10 ]; then
-    printf 196
+    printf red
   elif [ "$pct" -lt 25 ]; then
-    printf 214
+    printf yellow
   else
-    printf 154
+    printf green
   fi
 }
 
-emit() {
-  local label=$1 remaining=$2 limit=$3
-  ribbon "$(bucket_color "$remaining" "$limit")" "$label $remaining/$limit"
-}
-
-emit core "$core_remaining" "$core_limit"
-printf '#[bg=16] '
-emit gql "$graphql_remaining" "$graphql_limit"
-printf '#[bg=16] '
-emit search "$search_remaining" "$search_limit"
+while read -r label remaining limit; do
+  segment "$(bucket_color "$remaining" "$limit")" "$label $remaining/$limit"
+done <<<"$buckets"

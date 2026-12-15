@@ -39,17 +39,6 @@ prometheus.exporter.process "host" {
   // have to retire or the set grows without bound.
   remove_empty_groups = true
 
-  // The hook blocks on `zellij pipe`, so counting both shows pipes outliving the
-  // hooks that started them.
-  matcher {
-    name    = "zellij-pipe"
-    cmdline = ["zellij\\s+pipe"]
-  }
-  matcher {
-    name    = "zellaude-hook"
-    cmdline = ["zellaude-hook"]
-  }
-
   // Timer-driven, once per pair tab, so these scale with tab count rather than
   // with activity.
   matcher {
