@@ -7,8 +7,9 @@
 # never writes Zellij state. Output is a self-contained bundle under
 # /tmp/zellij-freeze-<ts>/ (+ .tar.gz) to attach to an upstream report.
 #
-# The decisive captures are the gdb backtrace and kernel stack of the server and
-# any hung `zellij pipe`, and any plugin panic in the log.
+# Read the gdb backtraces and kernel stacks first, for the server and for any
+# hung `zellij pipe`. Then check the log for a plugin panic.
+#
 # gdb/strace//proc/<pid>/stack may be restricted under Crostini; missing tools or
 # denied permissions are recorded, not fatal — re-run under sudo for deeper
 # stacks if the manifest flags them unavailable.

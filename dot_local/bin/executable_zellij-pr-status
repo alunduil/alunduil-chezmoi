@@ -3,8 +3,7 @@
 # `command_prs_rendermode "dynamic"` in pair.kdl so the #[...] directives
 # render rather than printing as literal text.
 #
-# Active PR (head branch matches current local branch) renders in green and
-# inactive PRs in gray. Same cwd assumption as zellij-branch-status.
+# Makes the same cwd assumption as zellij-branch-status.
 
 set -euo pipefail
 

@@ -46,7 +46,6 @@
 # The retired nvm install, with its Node versions and global npm packages.
 .config/nvm
 
-# The retired zellaude tab bar's hook script, and the default layout that
-# placed it.
+# The retired zellaude tab bar: its hook script and the layout that loaded it.
 .config/zellij/plugins
 .config/zellij/layouts/default.kdl

@@ -3,9 +3,8 @@
 # `command_ratelimits_rendermode "dynamic"` so the #[...] directives render
 # rather than printing as literal text.
 #
-# One segment per GitHub rate-limit bucket, colored by remaining budget. When
-# the budget can't be read, a gray "gh ?" segment replaces them so a broken
-# widget never looks like an absent one.
+# An unreadable budget shows as "gh ?", so a broken widget never looks like an
+# absent one.
 #
 # /rate_limit itself does not count against the rate limit, so polling is free.
 
