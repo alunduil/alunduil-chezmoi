@@ -104,6 +104,8 @@ repos:
         pass_filenames: false
         files: ^(\.chezmoiscripts/|script/)
 
+      # Stays above lychee: the hook-fix job in ci.yml has no lychee, and prek
+      # stops at a hook whose command is missing.
       - id: refresh-kcov-checksum
         name: refresh-kcov-checksum
         entry: script/refresh-kcov-checksum
