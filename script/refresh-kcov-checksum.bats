@@ -1,8 +1,8 @@
 #!/usr/bin/env bats
 bats_require_minimum_version 1.5.0
 
-# The curl stub writes the requested URL as the tarball's content, so the
-# checksum matches only if the hook requests the pinned version.
+# The stub tarball contains its own URL, so its checksum matches only if the hook
+# requests the pinned version.
 
 setup() {
   bats_load_library bats-support

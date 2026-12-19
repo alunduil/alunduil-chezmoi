@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Pre-commit hook that keeps KCOV_SHA256 in step with KCOV_VERSION. Renovate
-# updates only the version. The hook-fix App then commits this hook's edit to
-# Renovate's branch.
+# Keeps KCOV_SHA256 in step with KCOV_VERSION, because Renovate updates only the
+# version. On Renovate's branches, the hook-fix App commits the new checksum.
 set -euo pipefail
 
 if [ $# -ne 1 ]; then
