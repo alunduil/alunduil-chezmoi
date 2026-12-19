@@ -104,6 +104,14 @@ repos:
         pass_filenames: false
         files: ^(\.chezmoiscripts/|script/)
 
+      # Stays above lychee: the hook-fix job in ci.yml has no lychee, and prek
+      # stops at a hook whose command is missing.
+      - id: refresh-kcov-checksum
+        name: refresh-kcov-checksum
+        entry: script/refresh-kcov-checksum
+        language: system
+        files: ^script/install/kcov$
+
       # lychee from PATH (a mise tool) rather than an upstream hook: one
       # version pin, and the hook's precompiled binary needs a newer glibc
       # than the host has. --offline gates on internal/relative links only —
