@@ -16,20 +16,17 @@ source "$installer"
 tarball="$(mktemp)"
 trap 'rm -f "$tarball"' EXIT
 
-# -o lets curl discard a partial body before a retry, which a pipe into
-# sha256sum would hash.
-if ! curl -fsSL --retry 3 --retry-all-errors --retry-delay 1 \
-  -o "$tarball" "$KCOV_TARBALL_URL"; then
+if ! fetch_tarball "$tarball"; then
   printf "%s: can't download %s\n" "${0##*/}" "$KCOV_TARBALL_URL" >&2
   exit 1
 fi
-sha256="$(sha256sum "$tarball" | cut -d' ' -f1)"
+tarball_sha256="$(sha256sum "$tarball" | cut -d' ' -f1)"
 
-if [ "$sha256" = "$KCOV_SHA256" ]; then
+if [ "$tarball_sha256" = "$KCOV_SHA256" ]; then
   exit 0
 fi
 
-sed -i "s/^KCOV_SHA256=\"[^\"]*\"/KCOV_SHA256=\"$sha256\"/" "$installer"
+sed -i "s/^KCOV_SHA256=\"[^\"]*\"/KCOV_SHA256=\"$tarball_sha256\"/" "$installer"
 printf '%s: updated KCOV_SHA256 in %s to match kcov %s\n' \
   "${0##*/}" "$installer" "$KCOV_VERSION" >&2
 exit 1
