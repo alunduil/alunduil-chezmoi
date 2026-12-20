@@ -68,23 +68,34 @@ jobs:
           fail: false
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      # Reuse the open report if one exists so repeated breakage updates a
-      # single issue instead of filing a new one every week.
-      - name: Find existing report issue
+      # A link that stays broken would otherwise file a new issue every week.
+      - name: File or refresh the link report
         if: steps.lychee.outputs.exit_code != 0
-        id: report
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          number=$(gh issue list --repo "${{ github.repository }}" --state open \
-            --search 'Link Checker Report in:title' --json number --jq '.[0].number // empty')
-          echo "number=${number}" >> "${GITHUB_OUTPUT}"
-
-      - name: Open or update issue on broken links
-        if: steps.lychee.outputs.exit_code != 0
-        uses: peter-evans/create-issue-from-file@fca9117c27cdc29c6c4db3b86c48e4115a786710 # v6.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
-          title: Link Checker Report
-          content-filepath: ./lychee/out.md
-          issue-number: ${{ steps.report.outputs.number }}
-          labels: documentation
+          script: |
+            const fs = require('fs');
+            const MAX_ISSUE_BODY_LENGTH = 65536;
+            const title = 'Link Checker Report';
+            const body = fs.readFileSync('./lychee/out.md', 'utf8').slice(0, MAX_ISSUE_BODY_LENGTH);
+
+            const issues = await github.paginate(github.rest.issues.listForRepo, {
+              ...context.repo,
+              state: 'open',
+              per_page: 100,
+            });
+            // The issues API also returns pull requests.
+            const existing = issues.find((issue) => !issue.pull_request && issue.title === title);
+
+            if (existing) {
+              await github.rest.issues.update({ ...context.repo, issue_number: existing.number, body });
+              core.info(`Updated issue #${existing.number}`);
+            } else {
+              const { data: issue } = await github.rest.issues.create({
+                ...context.repo,
+                title,
+                body,
+                labels: ['documentation'],
+              });
+              core.info(`Created issue #${issue.number}`);
+            }
