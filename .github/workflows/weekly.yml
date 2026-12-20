@@ -68,9 +68,8 @@ jobs:
           fail: false
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      # Reuse the open report if one exists so repeated breakage updates a
-      # single issue instead of filing a new one every week.
-      - name: Open or update issue on broken links
+      # A link that stays broken would otherwise file a new issue every week.
+      - name: File or refresh the link report
         if: steps.lychee.outputs.exit_code != 0
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
