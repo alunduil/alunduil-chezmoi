@@ -5,12 +5,23 @@ set -euo pipefail
 # 22.04, so this builds from source. The build toolchain is the caller's to
 # provide.
 #
-# GitHub's auto-generated tarballs carry no checksum asset, so this sha256 is
-# pinned by hand and a version bump fails the sha256 check until it is
-# refreshed.
+# GitHub's auto-generated tarballs carry no checksum asset, so the
+# refresh-kcov-checksum hook computes this sha256 when the version changes.
 # renovate: datasource=github-releases depName=SimonKagstrom/kcov
 KCOV_VERSION="v43"
 KCOV_SHA256="4cbba86af11f72de0c7514e09d59c7927ed25df7cebdad087f6d3623213b95bf"
+KCOV_TARBALL_URL="https://github.com/SimonKagstrom/kcov/archive/refs/tags/${KCOV_VERSION}.tar.gz"
+
+# --retry-all-errors also retries connection errors such as a TLS handshake
+# reset, which plain --retry skips. Writing to a file with -o lets curl
+# discard a partial body before retrying.
+fetch_tarball() {
+  local dest="$1"
+  curl -fsSL --retry 3 --retry-all-errors --retry-delay 1 -o "$dest" "$KCOV_TARBALL_URL"
+}
+
+# The refresh-kcov-checksum hook sources this file for the definitions above.
+if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then return 0; fi
 
 if [ $# -ne 2 ] || [ "$1" != --bin-dir ]; then
   echo "usage: ${0##*/} --bin-dir DIR" >&2
@@ -29,11 +40,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 asset="kcov-${KCOV_VERSION}.tar.gz"
-# --retry-all-errors also retries connection errors such as a TLS handshake
-# reset, which plain --retry skips. Writing to a file with -o lets curl
-# discard a partial body before retrying.
-curl -fsSL --retry 3 --retry-all-errors --retry-delay 1 -o "$tmp/$asset" \
-  "https://github.com/SimonKagstrom/kcov/archive/refs/tags/${KCOV_VERSION}.tar.gz"
+fetch_tarball "$tmp/$asset"
 echo "$KCOV_SHA256  $tmp/$asset" | sha256sum --check --quiet
 
 tar -xzf "$tmp/$asset" -C "$tmp"

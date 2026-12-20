@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Keeps KCOV_SHA256 in step with KCOV_VERSION, because Renovate updates only the
+# version. On Renovate's branches, the hook-fix App commits the new checksum.
+set -euo pipefail
+
+if [ $# -ne 1 ]; then
+  echo "usage: ${0##*/} INSTALLER" >&2
+  exit 2
+fi
+installer="$1"
+
+# shellcheck source=script/install/kcov
+source "$installer"
+
+tarball="$(mktemp)"
+trap 'rm -f "$tarball"' EXIT
+
+if ! fetch_tarball "$tarball"; then
+  printf "%s: can't download %s\n" "${0##*/}" "$KCOV_TARBALL_URL" >&2
+  exit 1
+fi
+tarball_sha256="$(sha256sum "$tarball" | cut -d' ' -f1)"
+
+if [ "$tarball_sha256" = "$KCOV_SHA256" ]; then
+  exit 0
+fi
+
+sed -i "s/^KCOV_SHA256=\"[^\"]*\"/KCOV_SHA256=\"$tarball_sha256\"/" "$installer"
+printf '%s: updated KCOV_SHA256 in %s to match kcov %s\n' \
+  "${0##*/}" "$installer" "$KCOV_VERSION" >&2
+exit 1
