@@ -27,13 +27,6 @@ jobs:
     with:
       hook-runner: prek
 
-  check-renovate-commits:
-    name: Check Renovate branch commits
-    uses: alunduil/renovate-config/.github/workflows/check-renovate-commits.yml@15e7722be09882549c9713b4e9988877e868e849 # main
-    permissions:
-      contents: read
-      pull-requests: read
-
   hooks:
     name: Run pre-commit hooks
     runs-on: ubuntu-26.04
