@@ -9,7 +9,7 @@ set -euo pipefail
 # refresh-kcov-checksum hook computes this sha256 when the version changes.
 # renovate: datasource=github-releases depName=SimonKagstrom/kcov
 KCOV_VERSION="v44"
-KCOV_SHA256="4cbba86af11f72de0c7514e09d59c7927ed25df7cebdad087f6d3623213b95bf"
+KCOV_SHA256="b3842b5d918699e2ce428be4c8e8232dc4083e2b28a16bf3ecb1d226e25fdb85"
 KCOV_TARBALL_URL="https://github.com/SimonKagstrom/kcov/archive/refs/tags/${KCOV_VERSION}.tar.gz"
 
 # --retry-all-errors also retries connection errors such as a TLS handshake
