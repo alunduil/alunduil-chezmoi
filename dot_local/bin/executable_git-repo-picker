@@ -50,6 +50,9 @@ REMOTE_THRESHOLD=2
 die() { printf 'git-repo-picker: %s\n' "$*" >&2; exit 1; }
 
 WORKTREE_ROOT="${XDG_DATA_HOME:-$HOME/.local/share}/git-worktrees"
+# Fresh clones go to $CLONE_ROOT/<org>/<repo>, the deepest path collect_locals
+# and git-poi-all search.
+CLONE_ROOT="$HOME/Projects"
 
 # split_petdir PETDIR: emit "<org>\t<repo>\t<petname>" for a worktree at
 # $WORKTREE_ROOT/<org>/<repo>/<petname>.
@@ -322,16 +325,14 @@ gen_petname() {
 
 # Resolve the canonical clone for <org>/<repo>, cloning from GitHub if needed.
 # Caller may pass an existing-clone hint (the dir from collect_locals) so we
-# pick up checkouts at non-default paths. Without a hint, fresh clones go
-# to $HOME/Projects/<org>/<repo>, the deepest path collect_locals and
-# git-poi-all search.
+# pick up checkouts outside $CLONE_ROOT.
 ensure_canonical() {
     local org=$1 repo=$2 hint=${3:-}
     if [[ -n "$hint" && -d "$hint/.git" ]]; then
         printf '%s' "$hint"
         return
     fi
-    local dir="$HOME/Projects/$org/$repo"
+    local dir="$CLONE_ROOT/$org/$repo"
     if [[ ! -d "$dir/.git" ]]; then
         mkdir -p "$(dirname "$dir")"
         gh repo clone "$org/$repo" "$dir"
