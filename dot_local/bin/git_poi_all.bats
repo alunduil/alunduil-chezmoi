@@ -51,10 +51,10 @@ mkclone() {
 }
 
 @test "discover_repos: SSH clone emits slug and dir" {
-  mkclone "$HOME/grafana/k6" "git@github.com:grafana/k6.git"
+  mkclone "$HOME/Projects/grafana/k6" "git@github.com:grafana/k6.git"
   run bash -c 'source "$1"; discover_repos' _ "$POI_ALL"
   [ "$status" -eq 0 ]
-  [ "$output" = "$(printf 'grafana/k6\t%s' "$HOME/grafana/k6")" ]
+  [ "$output" = "$(printf 'grafana/k6\t%s' "$HOME/Projects/grafana/k6")" ]
 }
 
 @test "discover_repos: non-github clone is dropped" {

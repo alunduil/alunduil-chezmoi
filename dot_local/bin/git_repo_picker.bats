@@ -125,10 +125,10 @@ mkcanonical() {
 }
 
 @test "collect_locals: HTTPS origin parses to org/repo" {
-  mklocal "$HOME/grafana/k6" "https://github.com/grafana/k6.git"
+  mklocal "$HOME/Projects/grafana/k6" "https://github.com/grafana/k6.git"
   run bash -c 'source "$1"; collect_locals' _ "$PICKER"
   assert_success
-  assert_output "$(printf 'grafana\tk6\t%s' "$HOME/grafana/k6")"
+  assert_output "$(printf 'grafana\tk6\t%s' "$HOME/Projects/grafana/k6")"
 }
 
 @test "collect_locals: token-auth HTTPS origin parses to org/repo" {
@@ -316,7 +316,7 @@ mkcanonical() {
   run bash "$PICKER"
   assert_success
 
-  [ -d "$HOME/hello/.git" ]
+  [ -d "$HOME/Projects/me/hello/.git" ]
   [ -d "$(petdir me hello cloned-petname)" ]
   assert_spawn me hello cloned-petname
 }
