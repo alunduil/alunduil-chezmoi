@@ -21,7 +21,7 @@ chezmoi = "2.75.0"
 # install-haskell-ecosystem installs GHC, cabal, and stack through it.
 ghcup = "0.2.6.2"
 hlint = "3.10"
-just = "1.59.0"
+just = "1.60.0"
 lazygit = "0.68.0"
 "github:jdx/mise" = "v2026.12.14"
 # The glibc build needs a newer glibc than Debian bookworm ships.
