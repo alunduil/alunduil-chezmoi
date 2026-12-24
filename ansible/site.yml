@@ -17,10 +17,8 @@
     - name: Install apt repositories and packages
       ansible.builtin.import_tasks: tasks/apt.yml
 
-    # Crostini has no TUN device, so programs reach the tailnet and its subnet
-    # routes only through tailscaled. FLAGS opens a SOCKS5 listener for them.
-    #
-    # `tailscale up` stays a manual login on each host; host-status reports it.
+    # Crostini has no TUN device, so programs can't route to the tailnet
+    # directly. Login is manual: host-status prints the command.
     - name: Run tailscaled with a SOCKS5 proxy
       ansible.builtin.include_tasks:
         file: tasks/etc.yml

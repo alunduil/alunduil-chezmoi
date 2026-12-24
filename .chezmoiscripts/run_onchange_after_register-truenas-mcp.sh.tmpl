@@ -44,8 +44,8 @@ fi
 # --insecure: the cert carries no IP SANs and the URL is an address, so
 # verification can never match the name. --tls-ca does not help a mismatch.
 #
-# TRUENAS_PROXY: tailscaled's SOCKS5 listener, set in etc/default/tailscaled,
-# reaches the LAN address through the tailnet's subnet route.
+# TRUENAS_PROXY: away from home, only tailscaled can reach the LAN address.
+# The port matches etc/default/tailscaled.
 #
 # Claude Code starts the server in the session's checkout, whose mise.toml may
 # be untrusted; `-C $HOME` keeps mise from reading it. mise resolves the version

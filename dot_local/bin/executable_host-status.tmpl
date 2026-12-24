@@ -56,7 +56,7 @@ check_logins() {
     check_login signal signal-desktop test -s "$HOME/.config/Signal/sql/db.sqlite"
 }
 
-# `tailscale up` without --accept-routes turns the setting off.
+# A bare `tailscale up` turns accept-routes off.
 check_tailscale() {
     if ! tailscale status >/dev/null 2>&1; then
         report 'tailscale: not logged in' 'sudo tailscale up --accept-routes'

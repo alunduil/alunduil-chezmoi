@@ -88,13 +88,13 @@ run_host_status() {
   assert_output --regexp '^gcx: not logged in +gcx login$'
 }
 
-@test "declined subnet routes name the tailscale set command" {
+@test "tailscale with accept-routes off prints the tailscale set command" {
   ACCEPT_ROUTES=false run_host_status
   assert_failure
   assert_output --regexp '^tailscale: subnet routes not accepted +sudo tailscale set --accept-routes$'
 }
 
-@test "a logged-out tailscale reports only a login that accepts routes" {
+@test "tailscale logged out prints only a login command with --accept-routes" {
   TAILSCALE_LOGGED_OUT=1 ACCEPT_ROUTES=false run_host_status
   assert_failure
   assert_output --regexp '^tailscale: not logged in +sudo tailscale up --accept-routes$'
