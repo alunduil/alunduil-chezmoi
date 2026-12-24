@@ -27,6 +27,8 @@ setup() {
   #   show-environment when $NO_USER_MANAGER is set.
   # - dpkg-query reports each package installed except those in $MISSING_PKGS.
   # - mise prints $MISE_MISSING as its missing-tool listing.
+  # - tailscale fails `status` when $TAILSCALE_LOGGED_OUT is set, and prints
+  #   $ACCEPT_ROUTES, default true, for `get accept-routes`.
   # - mise-isolation-probe fails when $MISE_LEAKS is set.
   STUB_DIR="$TMPROOT/stubs"
   mkdir -p "$STUB_DIR"
@@ -42,7 +44,11 @@ for p; do
 done'
   stub mise 'printf "%s" "${MISE_MISSING:-}"'
   stub mise-isolation-probe 'echo "FAIL: noise"; [ -z "${MISE_LEAKS:-}" ]'
-  stub tailscale 'exit 0'
+  stub tailscale '
+case "$*" in
+status) [ -z "${TAILSCALE_LOGGED_OUT:-}" ] ;;
+"get accept-routes") echo "${ACCEPT_ROUTES:-true}" ;;
+esac'
   local cmd
   while read -r cmd; do
     [ -e "$STUB_DIR/$cmd" ] || stub "$cmd" 'exit 0'
@@ -80,6 +86,19 @@ run_host_status() {
   run_host_status
   assert_failure
   assert_output --regexp '^gcx: not logged in +gcx login$'
+}
+
+@test "tailscale with accept-routes off prints the tailscale set command" {
+  ACCEPT_ROUTES=false run_host_status
+  assert_failure
+  assert_output --regexp '^tailscale: subnet routes not accepted +sudo tailscale set --accept-routes$'
+}
+
+@test "tailscale logged out prints only a login command with --accept-routes" {
+  TAILSCALE_LOGGED_OUT=1 ACCEPT_ROUTES=false run_host_status
+  assert_failure
+  assert_output --regexp '^tailscale: not logged in +sudo tailscale up --accept-routes$'
+  assert_equal "${#lines[@]}" 1
 }
 
 @test "inactive units name the scoped enable command" {
