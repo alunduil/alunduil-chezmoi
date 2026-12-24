@@ -8,9 +8,17 @@
     - name: Update apt cache
       ansible.builtin.apt:
         update_cache: true
+
+    - name: Restart tailscaled
+      ansible.builtin.systemd_service:
+        name: tailscaled
+        state: restarted
   tasks:
     - name: Install apt repositories and packages
       ansible.builtin.import_tasks: tasks/apt.yml
+
+    - name: Run tailscaled with a SOCKS5 proxy
+      ansible.builtin.import_tasks: tasks/tailscale.yml
 
     - name: Install Docker
       ansible.builtin.import_role:

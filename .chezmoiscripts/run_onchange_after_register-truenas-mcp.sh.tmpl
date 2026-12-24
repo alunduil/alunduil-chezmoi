@@ -44,6 +44,9 @@ fi
 # --insecure: the cert carries no IP SANs and the URL is an address, so
 # verification can never match the name. --tls-ca does not help a mismatch.
 #
+# TRUENAS_PROXY: tailscaled's SOCKS5 listener, set in etc/default/tailscaled,
+# reaches the LAN address through the tailnet's subnet route.
+#
 # Claude Code starts the server in the session's checkout, whose mise.toml may
 # be untrusted; `-C $HOME` keeps mise from reading it. mise resolves the version
 # on each launch, so a bump leaves ~/.claude.json unchanged.
@@ -51,4 +54,5 @@ reregister_mcp truenas \
   -e "TRUENAS_URL=${url}" \
   -e "TRUENAS_API_KEY=${key}" \
   -e "TRUENAS_API_USER=${user}" \
+  -e "TRUENAS_PROXY=socks5://localhost:1055" \
   -- "$mise_bin" -C "$HOME" x -- truenas-mcp --insecure
