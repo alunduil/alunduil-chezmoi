@@ -24,16 +24,6 @@
     label: "{{ item.name }}"
   notify: Update apt cache
 
-- name: Add Debian backports on bookworm
-  ansible.builtin.deb822_repository:
-    name: bookworm-backports
-    uris: https://deb.debian.org/debian
-    suites: bookworm-backports
-    components: main
-    signed_by: /usr/share/keyrings/debian-archive-keyring.gpg
-  when: ansible_facts.distribution_release == 'bookworm'
-  notify: Update apt cache
-
 - name: Gather installed packages
   ansible.builtin.package_facts:
 
@@ -64,15 +54,3 @@
     name: "{{ apt_packages }}"
     update_cache: true
     cache_valid_time: 3600
-
-# ~/.ssh/config refuses classical key exchange, and Tailscale SSH offers no
-# post-quantum algorithm but ML-KEM, which OpenSSH added in 9.9.
-# openssh-server depends on the client's exact version, and Crostini's
-# cros-guest-tools depends on the server. default_release upgrades them
-# together; fail_on_autoremove stops apt from removing them instead.
-- name: Install an OpenSSH client with ML-KEM on bookworm
-  ansible.builtin.apt:
-    name: openssh-client>=1:9.9
-    default_release: bookworm-backports
-    fail_on_autoremove: true
-  when: ansible_facts.distribution_release == 'bookworm'

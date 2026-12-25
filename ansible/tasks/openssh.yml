@@ -1,0 +1,23 @@
+---
+# ~/.ssh/config refuses classical key exchange, and Tailscale SSH offers no
+# post-quantum algorithm but ML-KEM, which OpenSSH added in 9.9.
+- name: Add Debian backports
+  ansible.builtin.deb822_repository:
+    name: bookworm-backports
+    uris: https://deb.debian.org/debian
+    suites: bookworm-backports
+    components: main
+    signed_by: /usr/share/keyrings/debian-archive-keyring.gpg
+  notify: Update apt cache
+
+- name: Update apt cache for Debian backports
+  ansible.builtin.meta: flush_handlers
+
+# openssh-server depends on the client's exact version, and Crostini's
+# cros-guest-tools depends on the server. default_release upgrades them
+# together; fail_on_autoremove stops apt from removing them instead.
+- name: Install an OpenSSH client with ML-KEM
+  ansible.builtin.apt:
+    name: openssh-client>=1:9.9
+    default_release: bookworm-backports
+    fail_on_autoremove: true

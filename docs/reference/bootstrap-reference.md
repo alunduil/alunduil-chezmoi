@@ -75,7 +75,7 @@ systemd manager a unit belongs in and what it runs as.
 | Zellij plugins | `plugins` block of `dot_config/zellij/config.kdl` | Zellij at load | the version in the download address |
 
 Every apt package except Docker's and bookworm's OpenSSH goes in
-`apt_packages`. On bookworm, `ansible/tasks/apt.yml` installs OpenSSH
+`apt_packages`. On bookworm, `ansible/tasks/openssh.yml` installs OpenSSH
 from backports, because bookworm's own version lacks
 `mlkem768x25519-sha256`.
 
