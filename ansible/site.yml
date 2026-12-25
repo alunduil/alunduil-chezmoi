@@ -17,6 +17,10 @@
     - name: Install apt repositories and packages
       ansible.builtin.import_tasks: tasks/apt.yml
 
+    - name: Install OpenSSH from backports on bookworm
+      ansible.builtin.include_tasks: tasks/openssh.yml
+      when: ansible_facts.distribution_release == 'bookworm'
+
     # Crostini has no TUN device, so programs can't route to the tailnet
     # directly. Login is manual: host-status prints the command.
     - name: Run tailscaled with a SOCKS5 proxy

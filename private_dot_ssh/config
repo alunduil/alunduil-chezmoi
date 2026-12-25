@@ -21,6 +21,9 @@ Host *.ts.net
 	ProxyCommand tailscale nc %h %p
 
 Host *
+	# Allows only post-quantum key exchange. The classical algorithms are removed
+	# by name because OpenSSH before 9.9 rejects a list that includes ML-KEM.
+	KexAlgorithms -curve25519-*,ecdh-*,diffie-hellman-*
 	IdentityAgent ${XDG_RUNTIME_DIR}/ssh-agent.socket
 	# Keep known_hosts first: ssh writes accepted keys to the first file, which
 	# leaves the pins as chezmoi wrote them.

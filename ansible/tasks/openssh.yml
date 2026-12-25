@@ -1,0 +1,23 @@
+---
+# ~/.ssh/config allows only post-quantum key exchange. For Tailscale SSH that
+# means ML-KEM, which needs OpenSSH 9.9 or later.
+- name: Add Debian backports
+  ansible.builtin.deb822_repository:
+    name: bookworm-backports
+    uris: https://deb.debian.org/debian
+    suites: bookworm-backports
+    components: main
+    signed_by: /usr/share/keyrings/debian-archive-keyring.gpg
+  notify: Update apt cache
+
+- name: Update apt cache for Debian backports
+  ansible.builtin.meta: flush_handlers
+
+# Crostini's cros-guest-tools depends on openssh-server, which depends on the
+# client's exact version. Without default_release, apt removes both to upgrade
+# the client.
+- name: Install an OpenSSH client with ML-KEM
+  ansible.builtin.apt:
+    name: openssh-client>=1:9.9
+    default_release: bookworm-backports
+    fail_on_autoremove: true

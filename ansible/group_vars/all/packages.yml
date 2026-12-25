@@ -1,5 +1,6 @@
 ---
-# Every apt package except Docker's, which geerlingguy.docker installs.
+# Every apt package except Docker's, which geerlingguy.docker installs, and
+# OpenSSH on bookworm, which tasks/openssh.yml installs.
 # tasks/apt.yml first installs 1password, code, and keybase from upstream .deb
 # files, so each package can add its own apt source.
 apt_packages:
