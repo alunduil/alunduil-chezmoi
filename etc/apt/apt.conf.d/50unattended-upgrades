@@ -10,6 +10,7 @@ Unattended-Upgrade::Origins-Pattern {
         "origin=Debian,codename=${distro_codename},label=Debian";
         "origin=Debian,codename=${distro_codename},label=Debian-Security";
         "origin=Debian,codename=${distro_codename}-security,label=Debian-Security";
+        "origin=Debian Backports,codename=${distro_codename}-backports"; // only packages already installed from backports
         "origin=Artifactory,codename=${distro_codename}";       // HashiCorp (Terraform)
         "origin=gh,codename=stable";                            // GitHub CLI
         "origin=Tailscale,codename=${distro_codename}";         // Tailscale

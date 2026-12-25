@@ -21,6 +21,9 @@ Host *.ts.net
 	ProxyCommand tailscale nc %h %p
 
 Host *
+	# Leaves only post-quantum hybrids. Removing the classical algorithms works
+	# on every OpenSSH version; a list naming ML-KEM is a fatal error before 9.9.
+	KexAlgorithms -curve25519-*,ecdh-*,diffie-hellman-*
 	IdentityAgent ${XDG_RUNTIME_DIR}/ssh-agent.socket
 	# Keep known_hosts first: ssh writes accepted keys to the first file, which
 	# leaves the pins as chezmoi wrote them.
