@@ -60,6 +60,10 @@ class BashTest(unittest.TestCase):
             "gh issue create --repo other/repo --title x",
             "gh issue create -R other/repo -t x",
             "gh issue -R other/repo create",
+            "gh -R other/repo issue create",
+            "gh --repo=other/repo issue create",
+            "gh issue create -F <(printf x) -R other/repo",
+            "gh repo set-default other/repo && gh issue create -t x",
             "gh issue comment 5 --repo=github.com/other/repo -b x",
             "gh pr create -dRother/repo",
             "gh pr review -c https://github.com/other/repo/pull/5 -b x",
@@ -108,6 +112,10 @@ class BashTest(unittest.TestCase):
             'gh api -X "$method" "$endpoint"',
             "gh api repositories/5/issues -f title=x",
             'gh issue comment "$url" -b x',
+            'gh issue comment --body-file body.md "$url"',
+            "gh pr list | xargs -I{} gh issue comment {} -b x",
+            "gh pr list | xargs gh issue comment -b x",
+            "cd ~- && gh issue create -t x",
             'cd "$directory" && gh issue create -t x',
             "cd missing && gh issue create -t x",
             'git push "$remote" branch',
@@ -153,6 +161,7 @@ class BashTest(unittest.TestCase):
             "git --git-dir ../other/.git push origin branch",
             "git -C ../fork push upstream branch",
             "cd ../other && git push",
+            "git remote set-url origin https://github.com/other/repo && git push",
         )
         self.assert_allowed(
             "git push",
@@ -160,6 +169,7 @@ class BashTest(unittest.TestCase):
             "git -C ../fork push",
             "git -C ../fork push -o ci.skip origin branch",
             "git push ../mirror branch",
+            "git remote add new git@github.com:alunduil/new.git && git push new branch",
             "git -C ../other fetch origin",
         )
 
@@ -172,6 +182,10 @@ class BashTest(unittest.TestCase):
             'gh api "repos/alunduil/$repo/issues" -f title=x',
             "gh issue create -R alunduil/repo -b https://github.com/other/repo/issues/5",
             "gh issue create -R alunduil/repo --blocked-by https://github.com/other/repo/issues/5",
+            "gh issue close 5 -R alunduil/repo -c 'See https://github.com/other/repo/pull/5'",
+            "gh pr merge 5 -R alunduil/repo --subject https://github.com/other/repo/pull/5",
+            "gh pr create -R alunduil/repo --draft -b https://github.com/other/repo/pull/5",
+            "gh pr list | xargs -I{} gh pr close {} -R alunduil/repo",
             "gh repo create new --private",
             "gh repo fork other/repo",
             "gh api user/repos -f name=new",
@@ -192,6 +206,10 @@ class BashTest(unittest.TestCase):
             "gh api -X GET search/issues -f q=x",
             "grep -rn 'gh issue create -R other/repo' docs",
             "git commit -m 'Run gh issue create -R other/repo'",
+            'git commit -m "Run \\`gh issue create -R other/repo\\`"',
+            "gh issue create -R other/repo -h",
+            "gh --version --verbose",
+            "cd ~- && ls",
         )
 
     def test_allows_graphql_reads_and_blocked_by_edges(self) -> None:

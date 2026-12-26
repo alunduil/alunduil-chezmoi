@@ -12,11 +12,12 @@ PARENTHESES = r"\([^()]*+\)"
 for _ in range(5):
     PARENTHESES = rf"\((?:[^()]|{PARENTHESES})*+\)"
 SUBSTITUTION = rf"\${PARENTHESES}|`[^`]*+`"
-PIECE = rf""""(?:\\.|{SUBSTITUTION}|[^"\\])*+"|'[^']*+'|\\.|{SUBSTITUTION}|[^\s"'\\`;|&<>()]"""
+PROCESS_SUBSTITUTION = rf"[<>]{PARENTHESES}"
+PIECE = rf""""(?:\\.|{SUBSTITUTION}|[^"\\])*+"|'[^']*+'|\\.|{SUBSTITUTION}|{PROCESS_SUBSTITUTION}|[^\s"'\\`;|&<>()]"""
 WORD = rf"(?:{PIECE})++"
 TOKEN = re.compile(
     rf"(?P<comment>\#[^\n]*)"
-    rf"|(?P<redirect>(?:\d*[<>]+[&|]?|&>+)[ \t]*(?:{WORD})?)"
+    rf"|(?P<redirect>(?:\d*[<>]++(?!\()[&|]?|&>+)[ \t]*(?:{WORD})?)"
     rf"|(?P<word>{WORD})"
     rf"|(?P<separator>[;|&()\n])",
     re.DOTALL,
@@ -32,9 +33,12 @@ def substitutions(word: str) -> Iterator[str]:
     for piece in re.findall(PIECE, word, re.DOTALL):
         if piece.startswith("'"):
             continue
-        for substitution in re.findall(SUBSTITUTION, piece):
-            opening = "`" if substitution.startswith("`") else "$("
-            yield substitution[len(opening) : -1]
+        pattern = SUBSTITUTION
+        if not piece.startswith('"'):
+            pattern += f"|{PROCESS_SUBSTITUTION}"
+        for match in re.finditer(rf"\\.|({pattern})", piece, re.DOTALL):
+            if substitution := match[1]:
+                yield substitution[1 if substitution.startswith("`") else 2 : -1]
 
 
 def simple_commands(script: str) -> Iterator[list[str]]:
@@ -79,4 +83,6 @@ def expand(word: str) -> str:
             )
         return piece[1:] if piece.startswith("\\") else UNKNOWN
 
-    return re.sub(rf"{QUOTED}|{EXPANSION}", replace, word, flags=re.DOTALL)
+    return re.sub(
+        rf"{QUOTED}|{EXPANSION}|{PROCESS_SUBSTITUTION}", replace, word, flags=re.DOTALL
+    )

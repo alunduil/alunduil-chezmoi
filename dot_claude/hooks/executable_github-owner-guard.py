@@ -11,6 +11,7 @@ An uncaught exception blocks the call, because settings.json sets onFailure to
 "block".
 """
 
+import functools
 import json
 import os
 import pathlib
@@ -48,25 +49,14 @@ READS = {
     "workflow": {"list", "ls", "view"},
 }
 
-# Options that take a value. The value of an option missing here counts as a
-# positional argument, where a GitHub URL is a target.
+# Options that take a value.
 API_OPTIONS = {
     *("-F", "-H", "-X", "-f", "-p", "-q", "-t"),
     *("--cache", "--field", "--header", "--hostname", "--input", "--jq"),
     *("--method", "--preview", "--raw-field", "--template"),
 }
-COMMON_OPTIONS = {
-    *("-R", "--repo", "-b", "--body", "-t", "--title", "--branch-repo"),
-    *("--add-blocked-by", "--blocked-by", "--remove-blocked-by"),
-}
-REPO_OPTIONS = {
-    *("-R", "-b", "-d", "-g", "-h", "-l", "-p", "-r", "-s", "-t"),
-    *("--add-topic", "--branch", "--default-branch", "--description"),
-    *("--fork-name", "--gitignore", "--hash-algorithm", "--homepage"),
-    *("--license", "--org", "--remote", "--remote-name", "--remove-topic"),
-    *("--repo", "--source", "--team", "--template", "--visibility"),
-}
-ORGANIZATION_OPTIONS = {*COMMON_OPTIONS, "-o", "--org"}
+# These change the linked issue too, which may belong to another repository.
+LINK_OPTIONS = ("--add-blocking", "--add-sub-issue", "--blocking", "--parent")
 GIT_OPTIONS = {
     *("-C", "-c", "--attr-source", "--config-env", "--git-dir"),
     *("--namespace", "--super-prefix", "--work-tree"),
@@ -186,6 +176,24 @@ def git(directory: pathlib.Path, *args: str) -> list[str]:
     return result.stdout.splitlines() if result.returncode == 0 else []
 
 
+@functools.cache
+def options_with_value(*command: str) -> set[str]:
+    """Return the options of a gh command that take a value, from its help."""
+    # "gh help" also gets past the wrapper that requires --draft.
+    result = subprocess.run(
+        ["gh", "help", *command],
+        capture_output=True,
+        text=True,
+        check=False,
+        env={**os.environ, "GH_NO_UPDATE_NOTIFIER": "1"},
+    )
+    # "-t, --title string   Supply a title" takes a value. A boolean has no type.
+    found = re.findall(
+        r"^ +(?:(-\w), )?(--[\w-]+) \S.*$", result.stdout, flags=re.MULTILINE
+    )
+    return {"-R", "--repo", *(name for names in found for name in names if name)}
+
+
 def default_owners(directory: pathlib.Path) -> list[str | None]:
     """Return the owners of the repositories that gh may choose in a checkout."""
     urls: dict[str, str] = {}
@@ -218,6 +226,20 @@ def default_push_remote(directory: pathlib.Path) -> str:
     return remotes[0] if len(remotes) == 1 else "origin"
 
 
+def with_xargs_input(words: list[str], start: int) -> list[str]:
+    """Mark where xargs, whose arguments begin at start, puts its input."""
+    for i, word in enumerate(words[start:], start):
+        if word.startswith("-I"):
+            placeholder = word[2:] or words[i + 1]
+            return [
+                *words[: i + 1],
+                *(w.replace(placeholder, UNKNOWN) for w in words[i + 1 :]),
+            ]
+        if word in {"gh", "git"}:
+            break
+    return [*words, UNKNOWN]
+
+
 class Shell:
     """Follows a script's working directory and GH_REPO, and checks its writes."""
 
@@ -226,13 +248,15 @@ class Shell:
         # keep every candidate. None is a directory the hook can't determine.
         self.directories: list[pathlib.Path | None] = [pathlib.Path(directory)]
         self.gh_repo = gh_repo
+        # Remotes that the script adds or changes.
+        self.remotes: dict[str, str] = {}
 
     def run(self, words: list[str]) -> None:
         """Check one simple command, and record its effect on later ones."""
         words = [expand(word) for word in words]
         while words and words[0] in KEYWORDS:
             words = words[1:]
-        if not words:
+        if not words or words[0] in {"echo", "printf"}:
             return
         if words[0] in {"cd", "pushd"}:
             _, target = parse(words[1:], ())
@@ -240,6 +264,8 @@ class Shell:
             return
         for i, word in enumerate(words):
             program = word.rsplit("/", 1)[-1]
+            if program == "xargs":
+                words = with_xargs_input(words, i + 1)
             if program == "gh":
                 self.check_gh(words[i + 1 :], self.assigned_gh_repo(words[:i]))
                 return
@@ -253,7 +279,7 @@ class Shell:
         """Return the directories that a path can mean."""
         if UNKNOWN in target:
             return [None]
-        path = pathlib.Path(target).expanduser()
+        path = pathlib.Path(os.path.expanduser(target))
         found = [d / path for d in self.directories if d and (d / path).is_dir()]
         return [*found] or [None]
 
@@ -266,7 +292,7 @@ class Shell:
         if gh_repo:
             check(repository_owner(gh_repo))
             return
-        owners: list[str | None] = []
+        owners = [url_owner(url) for url in self.remotes.values()]
         for directory in self.directories:
             if directory is None:
                 raise unreadable(NAME_REPOSITORY)
@@ -275,6 +301,11 @@ class Shell:
             check(found)
 
     def check_gh(self, args: list[str], gh_repo: str) -> None:
+        # gh also accepts --repo before the command.
+        _, command = parse(args, {"-R", "--repo"})
+        if command:
+            start = args.index(command[0])
+            args = [*args[start:], *args[:start]]
         if not args or "--help" in args:
             return
         group = args[0]
@@ -287,10 +318,16 @@ class Shell:
 
     def check_repo(self, args: list[str], gh_repo: str) -> None:
         """Check a "gh repo" command, which names its target by position."""
-        options, positionals = parse(args, REPO_OPTIONS)
-        subcommand, *positionals = positionals or ["view"]
-        if subcommand in READS["repo"]:
+        _, command = parse(args, {"-R", "--repo"})
+        if command[:1] == ["set-default"] and len(command) > 1:
+            self.gh_repo = command[1]
+        if not command or command[0] in READS["repo"]:
             return
+        depth = 2 if command[0] in {"autolink", "deploy-key"} else 1
+        options, positionals = parse(args, options_with_value("repo", *command[:depth]))
+        if ("-h", "true") in options:
+            return
+        subcommand, *positionals = positionals
         if subcommand == "fork":
             # A fork writes to the named organization or the operator's account.
             for organization in values(options, "--org"):
@@ -311,27 +348,29 @@ class Shell:
 
     def check_group(self, group: str, args: list[str], gh_repo: str) -> None:
         """Check a gh command that names its target with --repo or a URL."""
-        takes_organization = group in {"secret", "variable"}
-        options, positionals = parse(
-            args, ORGANIZATION_OPTIONS if takes_organization else COMMON_OPTIONS
-        )
-        if not positionals or positionals[0] in READS[group]:
+        _, command = parse(args, {"-R", "--repo"})
+        if not command or command[0] in READS[group]:
+            return
+        options, positionals = parse(args, options_with_value(group, command[0]))
+        if ("-h", "true") in options:
             return
         subcommand, *positionals = positionals
         if subcommand == "develop" and values(options, "-l", "--list"):
             return
-        if takes_organization and (names := values(options, "-o", "--org")):
+        if group in {"secret", "variable"} and (
+            names := values(options, "-o", "--org")
+        ):
             for organization in names:
                 check(organization)
             return
         named = values(options, "-R", "--repo", "--branch-repo")
         if group == "issue" and subcommand == "transfer":
             named += positionals[1:]
-        named += [word for word in positionals if url_owner(word)]
+        linked = values(options, *LINK_OPTIONS)
+        named += [word for word in [*positionals, *linked] if url_owner(word)]
         for repository in named:
             check(repository_owner(repository))
-        # A URL that isn't the first argument can belong to an option, such as
-        # --parent, so it doesn't replace the current repository.
+        # gh uses the repository in a URL argument instead of the current one.
         explicit = values(options, "-R", "--repo")
         if subcommand not in {"create", "new"} and positionals:
             if url_owner(positionals[0]):
@@ -380,6 +419,11 @@ class Shell:
                 value, args = (args or [""])[0], args[1:]
             if option in {"-C", "--git-dir"}:
                 directories = self.resolve(value)
+        if args[:1] == ["remote"]:
+            _, words = parse(args[1:], {"-m", "-t"})
+            if words[:1] in (["add"], ["set-url"]) and len(words) > 2:
+                self.remotes[words[1]] = words[2]
+            return
         if args[:1] != ["push"]:
             return
         options, positionals = parse(args[1:], PUSH_OPTIONS)
@@ -397,12 +441,15 @@ class Shell:
             if directory is None:
                 raise unreadable(NAME_REMOTE)
             name = remote[0] if remote else default_push_remote(directory)
-            urls += git(directory, "remote", "get-url", "--push", "--all", name)
+            if name in self.remotes:
+                urls.append(self.remotes[name])
+            else:
+                urls += git(directory, "remote", "get-url", "--push", "--all", name)
         if not urls:
             raise unreadable(NAME_REMOTE)
         for url in urls:
-            if owner := url_owner(url):
-                check(owner, NAME_REMOTE)
+            if UNKNOWN in url or url_owner(url):
+                check(url_owner(url), NAME_REMOTE)
 
 
 def check_mcp(tool: str, arguments: dict[str, Any]) -> None:
