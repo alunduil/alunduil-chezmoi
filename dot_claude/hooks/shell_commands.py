@@ -55,3 +55,28 @@ def simple_commands(script: str) -> Iterator[list[str]]:
         for inner in substitutions(word or token["redirect"] or ""):
             yield from simple_commands(inner)
     yield words
+
+
+# Stands in for text known only when the script runs.
+UNKNOWN = "\0"
+EXPANSION = rf"{SUBSTITUTION}|\$\{{[^}}]*\}}|\$\w+|\$[@*#?!$-]?"
+QUOTED = rf""""(?:\\.|{SUBSTITUTION}|[^"\\])*+"|'[^']*+'|\\."""
+
+
+def expand(word: str) -> str:
+    """Remove a word's quotes, and replace each expansion with UNKNOWN."""
+
+    def replace(match: re.Match[str]) -> str:
+        piece = match[0]
+        if piece.startswith("'"):
+            return piece[1:-1]
+        if piece.startswith('"'):
+            return re.sub(
+                rf'\\([$`"\\])|{EXPANSION}',
+                lambda inner: inner[1] or UNKNOWN,
+                piece[1:-1],
+                flags=re.DOTALL,
+            )
+        return piece[1:] if piece.startswith("\\") else UNKNOWN
+
+    return re.sub(rf"{QUOTED}|{EXPANSION}", replace, word, flags=re.DOTALL)
