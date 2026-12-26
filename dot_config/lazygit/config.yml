@@ -23,6 +23,6 @@ gui:
     authorColors:
       "*": cyan
 
-# Renovate bumps the version mise pins, so lazygit's own check is noise.
+# Renovate already updates lazygit.
 update:
   days: 0
