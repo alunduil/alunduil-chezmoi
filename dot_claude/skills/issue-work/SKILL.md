@@ -62,9 +62,12 @@ Raise in chat by default. Escalate to an issue comment when durability matters: 
 
 An assignee means someone is working on the item now. On a repo the user doesn't control, skip this section.
 
-If the issue or its open PR already has an assignee, surface a go/no-go. When the assignee is the authenticated login, another session may have the item: check `git worktree list` and open PRs, and include what you find.
+If the issue or its open PR already has an assignee:
 
-Otherwise assign the authenticated login to the issue before the first edit, and on a takeover to the PR as well:
+- Someone else: surface a go/no-go.
+- The authenticated login: look through the other worktrees in `git worktree list` for one with the PR's branch checked out, or with commits or uncommitted changes for the issue. If one exists, surface a go/no-go naming it. If none does, say so in one line and continue.
+
+Then assign the authenticated login to the issue before the first edit, and on a takeover to the PR as well:
 
 ```bash
 gh api repos/:owner/:repo/issues/<N>/assignees -f "assignees[]=$(gh api user --jq .login)" --jq '[.assignees[].login]'
