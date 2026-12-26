@@ -20,7 +20,7 @@ concurrency:
 jobs:
   fix-renovate-hooks:
     name: Fix hooks on the Renovate branch
-    uses: alunduil/renovate-config/.github/workflows/fix-renovate-hooks.yml@edd8240c08d1432e0599c83fb416794f90767064 # main
+    uses: alunduil/renovate-config/.github/workflows/fix-renovate-hooks.yml@134f79c2ff3bedb7957a9876077b8e84c3ca6b03 # main
     permissions:
       contents: read
       id-token: write
