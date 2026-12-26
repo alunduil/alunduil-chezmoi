@@ -61,8 +61,8 @@ def substitutions(word: str) -> Iterator[str]:
 def simple_commands(script: str) -> Iterator[list[str]]:
     """Split a shell script into commands, and each command into words.
 
-    Words keep their quotes. Includes commands inside substitutions. Omits redirections, comments, and
-    heredoc bodies.
+    Words keep their quotes. Includes commands inside substitutions. Omits
+    redirections, comments, and heredoc bodies.
     """
     script = HEREDOC.sub(r"\3", script.replace("\\\n", " "))
     words: list[str] = []
