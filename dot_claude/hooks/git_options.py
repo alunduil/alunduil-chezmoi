@@ -1,4 +1,4 @@
-"""Separate git's global options from its subcommand, for the PreToolUse hooks."""
+"""Separate git's global options from its subcommand."""
 
 # These take the next word as their value, unless written "--option=value".
 WITH_VALUE = {

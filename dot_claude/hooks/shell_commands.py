@@ -1,4 +1,4 @@
-"""Split shell scripts into commands, for the PreToolUse hooks.
+"""Split shell scripts into commands and words.
 
 The parsing is best effort. Deliberate evasion gets past it.
 """

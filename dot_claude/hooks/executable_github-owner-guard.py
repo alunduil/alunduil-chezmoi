@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """PreToolUse hook: block GitHub writes to repositories the operator doesn't own.
 
-Covers the GitHub MCP tools, and gh and git push in Bash. A write passes only
-if the hook can read its target's owner and OWNERS contains it.
+Covers the GitHub MCP tools, gh, and git push. Blocks a write whose target the
+hook can't read.
 
-The hook sees only the command text. It misses a write inside a script that the
-command runs.
+The hook sees only the command text. A write inside a script file gets past it.
 
 An uncaught exception blocks the call, because settings.json sets onFailure to
 "block".
@@ -27,12 +26,11 @@ from shell_commands import UNKNOWN, expand, simple_commands
 
 OWNERS = {"alunduil", "dungeon-studio", "qua-world"}
 
-# These link issues and post no text, so they pass although their node IDs hide
-# the owner. GitHub's docs don't say which role they need.
+# Mutations name node IDs, which hide the owner. These two only link issues and
+# post no text.
 ALLOWED_MUTATIONS = {"addBlockedBy", "removeBlockedBy"}
 
-# Every other subcommand of these groups counts as a write, which covers any
-# that gh adds later.
+# Any other subcommand of these groups counts as a write.
 READS = {
     "agent-task": {"list", "view"},
     "cache": {"list", "ls"},
@@ -51,7 +49,6 @@ READS = {
     "workflow": {"list", "ls", "view"},
 }
 
-# "gh repo" subcommands with subcommands of their own.
 NESTED_REPO_COMMANDS = {"autolink", "deploy-key"}
 
 # Options that take a value.
@@ -61,14 +58,14 @@ API_OPTIONS = {
     *("--method", "--preview", "--raw-field", "--template"),
 }
 REPOSITORY_OPTIONS = {"-R", "--repo"}
-# These change the linked issue too, which may belong to another repository.
+# These also change the linked issue, which can be in another repository.
 LINK_OPTIONS = ("--add-blocking", "--add-sub-issue", "--blocking", "--parent")
 PUSH_OPTIONS = {"-o", "--exec", "--push-option", "--receive-pack", "--repo"}
 
 KEYWORDS = {"!", "do", "elif", "else", "if", "then", "until", "while", "{"}
 
 NAME_REPOSITORY = (
-    "Name the repository literally, without shell variables: --repo OWNER/REPO "
+    "Name the repository literally: --repo OWNER/REPO "
     "for gh, or repos/OWNER/REPO/... for gh api."
 )
 NAME_REMOTE = (
@@ -124,7 +121,7 @@ class Arguments:
 
     @classmethod
     def parse(cls, args: list[str], with_value: Collection[str]) -> Self:
-        """Separate options from positional arguments, as gh and git do."""
+        """Separate options from positional arguments."""
         options: list[tuple[str, str]] = []
         positionals: list[str] = []
         rest = iter(args)
@@ -157,9 +154,9 @@ class Arguments:
 
 
 def gh_command(args: list[str]) -> list[str]:
-    """Return gh's positional arguments, before its other options are known.
+    """Return gh's arguments without options.
 
-    The values of those options are among them, but only after the subcommand.
+    The result includes the values of options other than --repo.
     """
     return Arguments.parse(args, REPOSITORY_OPTIONS).positionals
 
@@ -197,9 +194,8 @@ def check_graphql(query: str) -> None:
     for mutation in mutations(query):
         if mutation not in ALLOWED_MUTATIONS:
             raise unreadable(
-                "GraphQL mutations name node IDs. Use a gh subcommand or REST "
-                "endpoint that names the repository, or ask the operator to run "
-                "this."
+                "Use a gh subcommand or REST endpoint that names it, or ask the "
+                "operator to run this GraphQL mutation."
             )
 
 
@@ -214,7 +210,7 @@ def git(directory: pathlib.Path, *args: str) -> list[str]:
 @functools.cache
 def options_with_value(*command: str) -> set[str]:
     """Return the options of a gh command that take a value, from its help."""
-    # "gh help" also gets past the wrapper that requires --draft.
+    # The gh wrapper rejects "gh pr create --help" without --draft.
     result = subprocess.run(
         ["gh", "help", *command],
         capture_output=True,
@@ -262,7 +258,10 @@ def default_push_remote(directory: pathlib.Path) -> str:
 
 
 def with_xargs_input(words: list[str], start: int) -> list[str]:
-    """Mark where xargs, whose arguments begin at start, puts its input."""
+    """Add UNKNOWN to the words wherever xargs puts its input.
+
+    start is the index of the first argument to xargs.
+    """
     for i, word in enumerate(words[start:], start):
         if word.startswith("-I"):
             placeholder = word[2:] or words[i + 1]
@@ -376,7 +375,10 @@ class Shell:
     def push_urls(
         self, directories: list[pathlib.Path | None], remote: str | None
     ) -> list[str]:
-        """Return the URLs that a push to a remote, or to the default, can use."""
+        """Return the URLs that the push can use.
+
+        Without a remote, use git's default for each directory.
+        """
         urls: list[str] = []
         for directory in directories:
             if directory is None:
@@ -502,7 +504,7 @@ class GhCheck:
 
 
 def check_mcp(tool: str, arguments: dict[str, Any]) -> None:
-    """Check a GitHub MCP call. A tool that isn't clearly a read is a write."""
+    """Check a GitHub MCP call. A tool is a write unless its name says it reads."""
     if re.match(r"(?:get|list|search)_", tool) or tool.endswith("_read"):
         return
     if tool in {"create_repository", "fork_repository"}:
