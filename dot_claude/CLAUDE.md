@@ -52,6 +52,8 @@ A per-repo `CLAUDE.md` overrides anything here.
 
 ## Worktrees
 
+- In every repository, work only in the worktree the session started in.
+  For work that belongs in another repository, file an issue there.
 - In a worktree under `~/.local/share/git-worktrees/`, commit on its
   `<user>/worktree/<petname>` branch for every issue and task. Don't
   run `git switch -c` or `gh issue develop --checkout`.
@@ -205,8 +207,11 @@ state outside this checkout.
 
 - Hard-to-undo: force-pushing, modifying remote history, deleting
   branches, deployments, dropping data, edits to host-wide config
-  that takes effect on next apply (e.g. `alunduil-chezmoi` source,
-  `~/.claude/settings.json`).
+  that takes effect on next apply (e.g. `alunduil-chezmoi` source).
+- Treat files under `~` outside the session's worktree as read-only, in
+  Bash as well as the edit tools. For a host config change, file an issue
+  in `alunduil-chezmoi`. Exception: edit your auto-memory directory
+  (`~/.claude/projects/*/memory/`) freely.
 - Installing tools: ask first. Prefer isolation (devcontainer, then
   language-native venv). When a new tool earns its place, decide
   whether it lives in the repo (isolated) or in `alunduil-chezmoi`
