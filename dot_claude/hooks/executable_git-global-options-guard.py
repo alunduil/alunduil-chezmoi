@@ -53,6 +53,16 @@ HEREDOC = re.compile(
 )
 
 
+def substitutions(word: str) -> Iterator[str]:
+    """Yield the script inside each command substitution the shell would run."""
+    for piece in re.findall(PIECE, word, re.DOTALL):
+        if piece.startswith("'"):
+            continue
+        for substitution in re.findall(SUBSTITUTION, piece):
+            opening = "`" if substitution.startswith("`") else "$("
+            yield substitution[len(opening) : -1]
+
+
 def simple_commands(script: str) -> Iterator[list[str]]:
     """Yield the words, quotes intact, of each command in a shell script.
 
@@ -67,13 +77,16 @@ def simple_commands(script: str) -> Iterator[list[str]]:
             words = []
         elif word := token["word"]:
             words.append(word)
-            for piece in re.findall(PIECE, word, re.DOTALL):
-                if not piece.startswith("'"):
-                    for inner in re.findall(SUBSTITUTION, piece):
-                        yield from simple_commands(
-                            inner[1:-1] if inner[0] == "`" else inner[2:-1]
-                        )
+            for inner in substitutions(word):
+                yield from simple_commands(inner)
     yield words
+
+
+def skip_global_options(args: list[str]) -> list[str]:
+    """Drop the options before the subcommand from git's arguments."""
+    while args and args[0].startswith("-"):
+        args = args[2 if args[0] in OPTIONS_WITH_VALUE else 1 :]
+    return args
 
 
 def without_global_options(words: list[str]) -> str | None:
@@ -83,13 +96,12 @@ def without_global_options(words: list[str]) -> str | None:
     the first word so wrappers and leading assignments don't hide git.
     """
     for i, word in enumerate(words):
-        rest = words[i + 1 :]
-        if word.rsplit("/", 1)[-1] != "git" or not rest or rest[0][0] != "-":
+        if word.rsplit("/", 1)[-1] != "git":
             continue
-        while rest and rest[0].startswith("-"):
-            rest = rest[2 if rest[0] in OPTIONS_WITH_VALUE else 1 :]
-        if rest:
-            return " ".join(["git", *rest])
+        args = words[i + 1 :]
+        subcommand = skip_global_options(args)
+        if subcommand and subcommand != args:
+            return " ".join(["git", *subcommand])
     return None
 
 
@@ -98,9 +110,10 @@ def matches(rule: str, command: str) -> bool:
     if not (rule.startswith("Bash(git") and rule.endswith(")")):
         return False
     pattern = re.sub(r"(?<=\S):\*$", " *", rule[len("Bash(") : -1])
-    regex = ".*".join(map(re.escape, pattern.split("*")))
     if pattern.endswith(" *") and pattern.count("*") == 1:
-        regex = re.escape(pattern[:-2]) + "( .*)?"
+        # A lone trailing " *" also matches the command without arguments.
+        return f"{command} ".startswith(pattern[:-1])
+    regex = ".*".join(map(re.escape, pattern.split("*")))
     return re.fullmatch(regex, command, re.DOTALL) is not None
 
 
