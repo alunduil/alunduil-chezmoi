@@ -58,6 +58,25 @@ Name (1) the signal, (2) where you saw it (file:line, SHA, comment URL), (3) the
 
 Raise in chat by default. Escalate to an issue comment when durability matters: the filer isn't the user, work will pause waiting on an answer, or the resolution is structural enough that future readers need the context.
 
+## Assignment
+
+An assignee marks an item as in progress. On a repo the user doesn't control, skip this section.
+
+If the issue or its open PR already has an assignee:
+
+- Someone else: surface a go/no-go.
+- The authenticated login: check the other worktrees in `git worktree list`. If one has the PR's branch checked out, or holds commits or uncommitted changes for the issue, surface a go/no-go naming it. Otherwise say so in one line and continue.
+
+Before the first edit, assign the issue to the authenticated login. On a takeover, assign the PR too:
+
+```bash
+gh api repos/:owner/:repo/issues/<N>/assignees -f "assignees[]=$(gh api user --jq .login)" --jq '[.assignees[].login]'
+```
+
+`<N>` is the issue or PR number. Existing assignees stay. Confirm the login appears in the output, because GitHub silently ignores the request without push access.
+
+If work stops with no open PR, unassign by adding `--method DELETE` to the command.
+
 ## Working branch
 
 Prefer existing context over creating new:
@@ -73,4 +92,5 @@ Prefer existing context over creating new:
 2. For bug-typed issues, attempt repro.
 3. Scan recent commits in the named area.
 4. If any staleness signal fires, surface go/no-go and stop.
-5. Otherwise state intent, pick the working branch, and proceed. Commit incrementally for multi-step work. Open a draft PR with `Closes #<N>` (skip if takeover — push to the existing PR's branch).
+5. Check for an existing assignee, then assign the issue.
+6. State intent, pick the working branch, and proceed. Commit incrementally for multi-step work. Open a draft PR with `Closes #<N>` (skip if takeover — push to the existing PR's branch).

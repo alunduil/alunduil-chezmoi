@@ -95,6 +95,17 @@ Push the branch, then open with `mcp__github__create_pull_request`:
   is inferred.
 - `draft: true` — `pr-draft-guard.sh` blocks the call without it.
 
+On a repo the user controls, assign the new PR to the authenticated
+login:
+
+```bash
+gh api repos/:owner/:repo/issues/<PR#>/assignees \
+  -f "assignees[]=$(gh api user --jq .login)" --jq '[.assignees[].login]'
+```
+
+Confirm the login appears in the output, because GitHub silently
+ignores the request without push access.
+
 ## Scaffold a repo template
 
 When asked to add a PR template to a repo, write
@@ -132,5 +143,6 @@ it already uses `PULL_REQUEST_TEMPLATE.md` for other GitHub files.
 2. Detect a repo template; fill it, else use the standard structure.
 3. Compose the three blocks; surface non-obvious choices.
 4. Open as a draft with `Closes #<N>`; capture the URL.
-5. Iterating later → check the live title and body for edits, then
+5. Assign the PR.
+6. Iterating later → check the live title and body for edits, then
    regenerate the whole body and retitle if needed, never append.
