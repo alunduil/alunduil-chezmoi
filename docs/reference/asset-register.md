@@ -40,9 +40,9 @@ T-3 reaches the host through WE-01 and WE-02. Its policy lets every
 device connect to every other (alunduil/alunduil-infrastructure#515), and two
 people's accounts own devices in it.
 
-No Transmission Control Protocol (TCP) port listens beyond loopback, so T-2
-has no direct path. The container has a public IPv6 address. `Unverified`:
-whether ChromeOS lets T-1 reach WE-02 on that address.
+No Transmission Control Protocol (TCP) port listens beyond loopback. WE-02
+listens on every interface, including a public IPv6 address. `Unverified`:
+whether ChromeOS lets T-1 or T-2 reach it.
 
 ## Principals
 
@@ -101,7 +101,7 @@ principal. `Exposed to` lists paths from outside the user account.
 - Description: `chezmoi apply`. Writes the home layer, reads secrets from WA-02, and runs the
   bootstrap passes. One pass runs an Ansible playbook as root
 - Runs as: WP-1, and WP-4 for the playbook
-- Exposed to: WE-06
+- Exposed to: WE-06, WE-07
 
 ### WA-02: 1Password app
 
@@ -124,7 +124,7 @@ principal. `Exposed to` lists paths from outside the user account.
   and the servers under [Model Context Protocol
   servers](#model-context-protocol-servers). Updates itself
 - Runs as: WP-2
-- Exposed to: WE-05. Each session also listens on a random loopback port,
+- Exposed to: WE-05 and WE-08. Each session also listens on a random loopback port,
   through WE-01. What that port accepts is `Unverified`
 
 ### WA-05: TrueNAS server for Claude Code
@@ -146,7 +146,8 @@ principal. `Exposed to` lists paths from outside the user account.
 ### WA-07: Zellij
 
 - Description: terminal multiplexer. Its status bar plugin runs scripts that
-  call GitHub every 60 seconds in each pair tab
+  call GitHub every 60 seconds in each pair tab. A hook script picks the command
+  to restore in each pane
 - Runs as: WP-1
 - Exposed to: no path from outside
 
@@ -168,7 +169,8 @@ principal. `Exposed to` lists paths from outside the user account.
 
 - Description: `git-worktree-poi` hourly and `git-poi-all` weekly. Both ask
   GitHub for pull request state, then delete branches, worktrees, and
-  development containers
+  development containers. Untracked files from a deleted worktree, ignored ones
+  included, stay in a trash directory for 14 days
 - Runs as: WP-3
 - Exposed to: no path from outside
 
@@ -197,7 +199,8 @@ principal. `Exposed to` lists paths from outside the user account.
 
 - Description: joins the host to T-3. It runs without a network device, so it
   forwards inbound connections to loopback, and programs reach T-3
-  through its SOCKS proxy on loopback port 1055. Tailscale SSH and serve are
+  through its SOCKS proxy on loopback port 1055. The proxy also reaches T-2,
+  through A-01's subnet route. Tailscale SSH and serve are
   off
 - Runs as: WP-4
 - Exposed to: T-3, via WE-01 and WE-02
@@ -226,12 +229,12 @@ principal. `Exposed to` lists paths from outside the user account.
 
 - Description: VS Code, Signal Desktop, and Keybase, each with its own login
 - Runs as: WP-1
-- Exposed to: messages and files from D-09, WD-06, and WD-07
+- Exposed to: WE-09
 
 ### WA-19: Apply clone
 
-- Description: the copy of this repository that WA-01 reads. Public, apart
-  from the encrypted WC-04
+- Description: the copy of this repository that WA-01 reads. Public,
+  including WC-04 in encrypted form
 - Exposed to: WE-06
 
 ### WA-20: Service token files
@@ -256,7 +259,8 @@ principal. `Exposed to` lists paths from outside the user account.
 ### WA-23: Keyring
 
 - Description: the desktop Secret Service. Holds WC-06, and whatever WA-18
-  stores there. Whether a password protects it at rest is `Unverified`
+  stores there. Encrypted at rest. The strength of its password is
+  `Unverified`
 - Exposed to: no path from outside
 
 ### WA-24: Tool logins
@@ -276,7 +280,7 @@ principal. `Exposed to` lists paths from outside the user account.
 - Description: folders ChromeOS mounts into the container. At the
   verification date that was the operator's Google Drive, writable by the
   user account. Beets expects a media share here too
-- Exposed to: WT-1
+- Exposed to: WE-10
 
 ## Entry points
 
@@ -285,19 +289,23 @@ Interfaces where data or code arrives.
 | ID | Interface | Asset | Reachable from |
 | --- | --- | --- | --- |
 | WE-01 | Every loopback TCP port, forwarded by WA-14 | WA-04, WA-08, WA-14 | T-3 |
-| WE-02 | WireGuard on 41641, and Tailscale's peer interface | WA-14 | T-3 |
+| WE-02 | WireGuard on 41641, and Tailscale's peer interface | WA-14 | T-3. T-1 and T-2 are `Unverified` |
 | WE-03 | ChromeOS terminal, Files, and app launcher | The user account | WT-1 |
 | WE-04 | Claude Code hooks | WA-04 | WP-2 |
 | WE-05 | Content a Claude session reads | WA-04, WA-06 | T-1 |
 | WE-06 | `main` of this repository | WA-01 | A-09 |
 | WE-07 | Package updates and installers | WA-01, WA-16 | T-1 |
+| WE-08 | Claude Code Remote Control | WA-04 | Holders of the claude.ai account |
+| WE-09 | Messages, files, and editor extensions | WA-18 | T-1 |
+| WE-10 | Files in shared folders | WA-26 | WT-1, D-02 |
 
 ### WE-01: Loopback ports
 
 A program that listens only on `127.0.0.1` is still reachable from
 T-3. On the verification date, A-02 got a response from WA-08's port and
-connected to WA-14's SOCKS proxy. A development server or a published
-container port has the same exposure while it runs.
+connected to WA-14's SOCKS proxy. Whoever uses that proxy connects onward as
+this host. A development server or a published
+container port has the same exposure while it runs. Tracked by #1548.
 
 ### WE-04: Claude Code hooks
 
@@ -329,6 +337,11 @@ root, so whoever can merge to `main` decides what they do.
 [Package sources](#package-sources) lists each one, and which install
 with nobody present.
 
+### WE-08: Remotely driven sessions
+
+Claude Code's Remote Control lets the claude.ai site or mobile app drive a
+session on this host. `Unverified`: whether sessions turn it on by default.
+
 ## External dependencies
 
 Third parties the host relies on, and what leaves for each. An ID without
@@ -344,6 +357,8 @@ the `W` is the infrastructure register's entry for the same service.
 | WD-06 | Signal | Messages |
 | WD-07 | Keybase | Messages and files |
 | WD-08 | Readwise | Queries from its command-line tool |
+| WD-22 | MusicBrainz and the other services beets queries | Album and track lookups, audio fingerprints |
+| WD-23 | Microsoft | VS Code's extension requests and telemetry (`Unverified`) |
 | D-02 | Google Drive | Files written to WA-26 |
 | D-04 | UptimeRobot | Monitor queries and changes |
 | D-07 | Google Cloud | Terraform state and secret reads, run by hand |
@@ -354,10 +369,11 @@ the `W` is the infrastructure register's entry for the same service.
 
 WD-02 also receives the hostname of each page a session fetches. It relays
 queries to the services connected to the claude.ai account, such as
-Notion and Readwise.
+Gmail, Google Drive, Notion, Todoist, and Readwise.
 
-[Claude Code's documentation](https://code.claude.com/docs/en/data-usage)
-describes WD-03. Whether this account sends error reports is
+Claude Code's documentation describes [what reaches
+WD-03](https://code.claude.com/docs/en/data-usage) and [its
+hosts](https://code.claude.com/docs/en/network-config). Whether this account sends error reports is
 `Unverified`.
 
 ### Model Context Protocol servers
@@ -378,10 +394,10 @@ The servers that WA-01 registers with WA-04.
 | ID | Source | Installs | Checked by | Unattended |
 | --- | --- | --- | --- | --- |
 | WD-09 | Debian | System packages | apt signature | Yes |
-| WD-10 | GitHub, HashiCorp, Tailscale, Docker apt | One product each | apt signature | Yes |
+| WD-10 | GitHub, HashiCorp, Adoptium, Tailscale, Docker apt | One product each | apt signature | Yes |
 | WD-11 | Signal and Microsoft apt | One product each | apt signature | Yes |
 | WD-12 | Keybase apt, over plain HTTP | Keybase | apt signature | Yes |
-| WD-13 | 1Password, Adoptium, Google Cloud apt | One product each | apt signature | No |
+| WD-13 | 1Password and Google Cloud apt | One product each | apt signature | No |
 | WD-14 | ChromeOS apt | Guest tools | apt signature | No |
 | WD-15 | GitHub, Node.js, and Haskell downloads | Pinned tools | Lockfile checksum | No |
 | WD-16 | npm and PyPI | Pinned tools | Lockfile | No |
@@ -390,6 +406,7 @@ The servers that WA-01 registers with WA-04.
 | WD-19 | GitHub releases | The Zellij status bar plugin | Version pin | On first load |
 | WD-20 | Anthropic's installer | Claude Code | `Unverified` | Yes |
 | WD-21 | `mise.run` | The first mise on a new host | HTTPS alone | No |
+| WD-24 | VS Code's extension marketplace | Editor extensions | `Unverified` | `Unverified` |
 
 The first install of 1Password, VS Code, and Keybase downloads a
 package file over HTTPS, before its apt source exists.
@@ -601,8 +618,7 @@ credential issued to this host and missing here is possible.
 
 - Kind: 4096-bit RSA private key from 2021
 - Scope: signatures and decryption as the operator
-- Held in: the user account's GPG keyring. `Unverified`: whether a
-  passphrase protects it
+- Held in: the user account's GPG keyring, protected by a passphrase
 - Consumer: none in this repository, which signs with WC-02
 - Unattended: no
 - Source: the operator

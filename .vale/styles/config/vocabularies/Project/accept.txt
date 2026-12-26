@@ -33,6 +33,7 @@ Ansible(?:'s)?
 Keybase
 Tailscale(?:'s)?
 Readwise
+Todoist
 Adoptium
 1Password
 ChromeOS
