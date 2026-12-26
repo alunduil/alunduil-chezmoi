@@ -11,6 +11,7 @@ An uncaught exception blocks the call, because settings.json sets onFailure to
 "block".
 """
 
+import dataclasses
 import functools
 import json
 import os
@@ -18,9 +19,10 @@ import pathlib
 import re
 import subprocess
 import sys
-from collections.abc import Collection, Iterator
-from typing import Any
+from collections.abc import Collection, Iterable, Iterator
+from typing import Any, Self
 
+from git_options import split_global_options
 from shell_commands import UNKNOWN, expand, simple_commands
 
 OWNERS = {"alunduil", "dungeon-studio", "qua-world"}
@@ -49,18 +51,18 @@ READS = {
     "workflow": {"list", "ls", "view"},
 }
 
+# "gh repo" subcommands with subcommands of their own.
+NESTED_REPO_COMMANDS = {"autolink", "deploy-key"}
+
 # Options that take a value.
 API_OPTIONS = {
     *("-F", "-H", "-X", "-f", "-p", "-q", "-t"),
     *("--cache", "--field", "--header", "--hostname", "--input", "--jq"),
     *("--method", "--preview", "--raw-field", "--template"),
 }
+REPOSITORY_OPTIONS = {"-R", "--repo"}
 # These change the linked issue too, which may belong to another repository.
 LINK_OPTIONS = ("--add-blocking", "--add-sub-issue", "--blocking", "--parent")
-GIT_OPTIONS = {
-    *("-C", "-c", "--attr-source", "--config-env", "--git-dir"),
-    *("--namespace", "--super-prefix", "--work-tree"),
-}
 PUSH_OPTIONS = {"-o", "--exec", "--push-option", "--receive-pack", "--repo"}
 
 KEYWORDS = {"!", "do", "elif", "else", "if", "then", "until", "while", "{"}
@@ -73,8 +75,6 @@ NAME_REMOTE = (
     "Name the checkout and remote literally: git -C DIRECTORY push REMOTE BRANCH."
 )
 
-Options = list[tuple[str, str]]
-
 
 class Blocked(Exception):
     """A write that the hook must stop. The message tells Claude what to do."""
@@ -84,7 +84,7 @@ def unreadable(advice: str) -> Blocked:
     return Blocked(f"The hook can't tell which repository this writes to. {advice}")
 
 
-def check(owner: str | None, advice: str = NAME_REPOSITORY) -> None:
+def check_owner(owner: str | None, advice: str = NAME_REPOSITORY) -> None:
     """Raise Blocked unless the owner is known and allowed."""
     if not owner or UNKNOWN in owner:
         raise unreadable(advice)
@@ -94,6 +94,11 @@ def check(owner: str | None, advice: str = NAME_REPOSITORY) -> None:
             "operator posts to other owners' repositories. Give the operator "
             "the text to post, or file an issue in the operator's own repository."
         )
+
+
+def check_owners(owners: Iterable[str | None], advice: str = NAME_REPOSITORY) -> None:
+    for owner in owners:
+        check_owner(owner, advice)
 
 
 def url_owner(url: str) -> str | None:
@@ -110,33 +115,53 @@ def repository_owner(repository: str) -> str | None:
     return parts[-2] if len(parts) in (2, 3) else None
 
 
-def parse(args: list[str], with_value: Collection[str]) -> tuple[Options, list[str]]:
-    """Separate options from positional arguments, as gh and git do."""
-    options: Options = []
-    positionals: list[str] = []
-    rest = iter(args)
-    for arg in rest:
-        if arg == "--":
-            positionals.extend(rest)
-        elif arg.startswith("--"):
-            name, equals, value = arg.partition("=")
-            if not equals and name in with_value:
-                value = next(rest, "")
-            options.append((name, value or "true"))
-        elif arg.startswith("-"):
-            for i, letter in enumerate(arg[1:], start=2):
-                if f"-{letter}" in with_value:
-                    value = arg[i:].removeprefix("=") or next(rest, "")
-                    options.append((f"-{letter}", value))
-                    break
-                options.append((f"-{letter}", "true"))
-        else:
-            positionals.append(arg)
-    return options, positionals
+@dataclasses.dataclass
+class Arguments:
+    """The options and positional arguments of a gh or git command."""
+
+    options: list[tuple[str, str]]
+    positionals: list[str]
+
+    @classmethod
+    def parse(cls, args: list[str], with_value: Collection[str]) -> Self:
+        """Separate options from positional arguments, as gh and git do."""
+        options: list[tuple[str, str]] = []
+        positionals: list[str] = []
+        rest = iter(args)
+        for arg in rest:
+            if arg == "--":
+                positionals.extend(rest)
+            elif arg.startswith("--"):
+                name, equals, value = arg.partition("=")
+                if not equals and name in with_value:
+                    value = next(rest, "")
+                options.append((name, value or "true"))
+            elif arg.startswith("-"):
+                for i, letter in enumerate(arg[1:], start=2):
+                    if f"-{letter}" in with_value:
+                        value = arg[i:].removeprefix("=") or next(rest, "")
+                        options.append((f"-{letter}", value))
+                        break
+                    options.append((f"-{letter}", "true"))
+            else:
+                positionals.append(arg)
+        return cls(options, positionals)
+
+    def values(self, *names: str) -> list[str]:
+        return [value for name, value in self.options if name in names]
+
+    @property
+    def asks_for_help(self) -> bool:
+        # "gh repo edit -h URL" sets the homepage.
+        return ("-h", "true") in self.options
 
 
-def values(options: Options, *names: str) -> list[str]:
-    return [value for name, value in options if name in names]
+def gh_command(args: list[str]) -> list[str]:
+    """Return gh's positional arguments, before its other options are known.
+
+    The values of those options are among them, but only after the subcommand.
+    """
+    return Arguments.parse(args, REPOSITORY_OPTIONS).positionals
 
 
 def mutations(query: str) -> Iterator[str]:
@@ -168,6 +193,16 @@ def mutations(query: str) -> Iterator[str]:
             yield token
 
 
+def check_graphql(query: str) -> None:
+    for mutation in mutations(query):
+        if mutation not in ALLOWED_MUTATIONS:
+            raise unreadable(
+                "GraphQL mutations name node IDs. Use a gh subcommand or REST "
+                "endpoint that names the repository, or ask the operator to run "
+                "this."
+            )
+
+
 def git(directory: pathlib.Path, *args: str) -> list[str]:
     """Run a git query and return its lines, or none if it fails."""
     result = subprocess.run(
@@ -191,7 +226,7 @@ def options_with_value(*command: str) -> set[str]:
     found = re.findall(
         r"^ +(?:(-\w), )?(--[\w-]+) \S.*$", result.stdout, flags=re.MULTILINE
     )
-    return {"-R", "--repo", *(name for names in found for name in names if name)}
+    return {*REPOSITORY_OPTIONS, *(name for names in found for name in names if name)}
 
 
 def default_owners(directory: pathlib.Path) -> list[str | None]:
@@ -241,7 +276,7 @@ def with_xargs_input(words: list[str], start: int) -> list[str]:
 
 
 class Shell:
-    """Follows a script's working directory and GH_REPO, and checks its writes."""
+    """Follows a script's working directory and repositories, and checks its writes."""
 
     def __init__(self, directory: str, gh_repo: str = "") -> None:
         # Subshells and conditions make the current directory uncertain, so
@@ -259,7 +294,7 @@ class Shell:
         if not words or words[0] in {"echo", "printf"}:
             return
         if words[0] in {"cd", "pushd"}:
-            _, target = parse(words[1:], ())
+            target = Arguments.parse(words[1:], ()).positionals
             self.directories += self.resolve(target[0] if target else "~")
             return
         for i, word in enumerate(words):
@@ -267,10 +302,10 @@ class Shell:
             if program == "xargs":
                 words = with_xargs_input(words, i + 1)
             if program == "gh":
-                self.check_gh(words[i + 1 :], self.assigned_gh_repo(words[:i]))
+                self.run_gh(words[i + 1 :], self.assigned_gh_repo(words[:i]))
                 return
             if program == "git":
-                self.check_git(words[i + 1 :])
+                self.run_git(words[i + 1 :])
                 return
         if words[0] == "export" or all(re.match(r"\w+=", word) for word in words):
             self.gh_repo = self.assigned_gh_repo(words)
@@ -287,169 +322,183 @@ class Shell:
         assigned = [w[len("GH_REPO=") :] for w in words if w.startswith("GH_REPO=")]
         return assigned[-1] if assigned else self.gh_repo
 
-    def check_current(self, gh_repo: str) -> None:
-        """Check the repository that gh uses when the command names none."""
-        if gh_repo:
-            check(repository_owner(gh_repo))
+    def run_gh(self, args: list[str], gh_repo: str) -> None:
+        if "--help" in args:
             return
-        owners = [url_owner(url) for url in self.remotes.values()]
-        for directory in self.directories:
-            if directory is None:
-                raise unreadable(NAME_REPOSITORY)
-            owners += default_owners(directory)
-        for found in owners or [None]:
-            check(found)
+        match gh_command(args):
+            case ["repo", "set-default", repository, *_]:
+                self.gh_repo = repository
+            case [group, *_]:
+                # gh also accepts --repo before the group.
+                start = args.index(group)
+                args = [*args[start + 1 :], *args[:start]]
+                GhCheck(self, gh_repo).check(group, args)
 
-    def check_gh(self, args: list[str], gh_repo: str) -> None:
-        # gh also accepts --repo before the command.
-        _, command = parse(args, {"-R", "--repo"})
-        if command:
-            start = args.index(command[0])
-            args = [*args[start:], *args[:start]]
-        if not args or "--help" in args:
-            return
-        group = args[0]
-        if group == "api":
-            self.check_api(args[1:], gh_repo)
-        elif group == "repo":
-            self.check_repo(args[1:], gh_repo)
-        elif group in READS:
-            self.check_group(group, args[1:], gh_repo)
-
-    def check_repo(self, args: list[str], gh_repo: str) -> None:
-        """Check a "gh repo" command, which names its target by position."""
-        _, command = parse(args, {"-R", "--repo"})
-        if command[:1] == ["set-default"] and len(command) > 1:
-            self.gh_repo = command[1]
-        if not command or command[0] in READS["repo"]:
-            return
-        depth = 2 if command[0] in {"autolink", "deploy-key"} else 1
-        options, positionals = parse(args, options_with_value("repo", *command[:depth]))
-        if ("-h", "true") in options:
-            return
-        subcommand, *positionals = positionals
-        if subcommand == "fork":
-            # A fork writes to the named organization or the operator's account.
-            for organization in values(options, "--org"):
-                check(organization)
-            return
-        named = values(options, "-R", "--repo")
-        if subcommand in {"autolink", "deploy-key"}:
-            if positionals[:1] in (["list"], ["ls"], ["view"]):
-                return
-        elif subcommand != "rename":
-            named += positionals[:1]
-        for repository in named:
-            # A bare name means a repository in the operator's account.
-            if "/" in repository or UNKNOWN in repository:
-                check(repository_owner(repository))
-        if not named:
-            self.check_current(gh_repo)
-
-    def check_group(self, group: str, args: list[str], gh_repo: str) -> None:
-        """Check a gh command that names its target with --repo or a URL."""
-        _, command = parse(args, {"-R", "--repo"})
-        if not command or command[0] in READS[group]:
-            return
-        options, positionals = parse(args, options_with_value(group, command[0]))
-        if ("-h", "true") in options:
-            return
-        subcommand, *positionals = positionals
-        if subcommand == "develop" and values(options, "-l", "--list"):
-            return
-        if group in {"secret", "variable"} and (
-            names := values(options, "-o", "--org")
-        ):
-            for organization in names:
-                check(organization)
-            return
-        named = values(options, "-R", "--repo", "--branch-repo")
-        if group == "issue" and subcommand == "transfer":
-            named += positionals[1:]
-        linked = values(options, *LINK_OPTIONS)
-        named += [word for word in [*positionals, *linked] if url_owner(word)]
-        for repository in named:
-            check(repository_owner(repository))
-        # gh uses the repository in a URL argument instead of the current one.
-        explicit = values(options, "-R", "--repo")
-        if subcommand not in {"create", "new"} and positionals:
-            if url_owner(positionals[0]):
-                return
-            if positionals[0].startswith(UNKNOWN) and not explicit:
-                # The variable can hold a URL.
-                raise unreadable(NAME_REPOSITORY)
-        if not explicit:
-            self.check_current(gh_repo)
-
-    def check_api(self, args: list[str], gh_repo: str) -> None:
-        options, positionals = parse(args, API_OPTIONS)
-        endpoint = positionals[0] if positionals else UNKNOWN
-        endpoint = endpoint.removeprefix("https://api.github.com").lstrip("/")
-        fields = values(options, "-f", "-F", "--field", "--raw-field")
-        body = values(options, "--input")
-        if endpoint == "graphql":
-            queries = [f[len("query=") :] for f in fields if f.startswith("query=")]
-            for query in queries if queries and not body else [""]:
-                for mutation in mutations(query):
-                    if mutation not in ALLOWED_MUTATIONS:
-                        raise unreadable(
-                            "GraphQL mutations name node IDs. Use a gh subcommand "
-                            "or REST endpoint that names the repository, or ask "
-                            "the operator to run this."
-                        )
-            return
-        methods = values(options, "-X", "--method")
-        method = methods[-1].upper() if methods else "POST" if fields or body else "GET"
-        if method in {"GET", "HEAD"}:
-            return
-        if match := re.match(r"(?:repos|orgs)/([^/?]+)", endpoint):
-            if match[1] in {"{owner}", ":owner"}:
-                self.check_current(gh_repo)
-            else:
-                check(match[1])
-        elif not re.match(r"(?:gists|markdown|notifications|user)(?:[/?]|$)", endpoint):
-            raise unreadable(NAME_REPOSITORY)
-
-    def check_git(self, args: list[str]) -> None:
+    def run_git(self, args: list[str]) -> None:
+        options, args = split_global_options(args)
         directories = self.directories
-        while args and args[0].startswith("-"):
-            option, equals, value = args[0].partition("=")
-            args = args[1:]
-            if option in GIT_OPTIONS and not equals:
-                value, args = (args or [""])[0], args[1:]
+        for option, value in options:
             if option in {"-C", "--git-dir"}:
                 directories = self.resolve(value)
-        if args[:1] == ["remote"]:
-            _, words = parse(args[1:], {"-m", "-t"})
-            if words[:1] in (["add"], ["set-url"]) and len(words) > 2:
-                self.remotes[words[1]] = words[2]
-            return
-        if args[:1] != ["push"]:
-            return
-        options, positionals = parse(args[1:], PUSH_OPTIONS)
-        remote = [*positionals, *values(options, "--repo")][:1]
-        if remote and (owner := url_owner(remote[0])):
-            check(owner, NAME_REMOTE)
-            return
-        if remote and UNKNOWN in remote[0]:
+        match args:
+            case ["remote", *rest]:
+                self.record_remote(rest)
+            case ["push", *rest]:
+                self.check_push(Arguments.parse(rest, PUSH_OPTIONS), directories)
+
+    def record_remote(self, args: list[str]) -> None:
+        match Arguments.parse(args, {"-m", "-t"}).positionals:
+            case ["add" | "set-url", name, url, *_]:
+                self.remotes[name] = url
+
+    def check_push(
+        self, arguments: Arguments, directories: list[pathlib.Path | None]
+    ) -> None:
+        targets = [*arguments.positionals, *arguments.values("--repo")]
+        remote = targets[0] if targets else None
+        if remote is not None:
+            if owner := url_owner(remote):
+                check_owner(owner, NAME_REMOTE)
+                return
+            if UNKNOWN in remote:
+                raise unreadable(NAME_REMOTE)
+            if re.search(r"[:/]|^\.$", remote):
+                # Any other URL or path isn't on GitHub.
+                return
+        urls = self.push_urls(directories, remote)
+        if not urls:
             raise unreadable(NAME_REMOTE)
-        if remote and re.search(r"[:/]|^\.$", remote[0]):
-            # Any other URL or path isn't on GitHub.
-            return
+        check_owners(
+            (url_owner(url) for url in urls if UNKNOWN in url or url_owner(url)),
+            NAME_REMOTE,
+        )
+
+    def push_urls(
+        self, directories: list[pathlib.Path | None], remote: str | None
+    ) -> list[str]:
+        """Return the URLs that a push to a remote, or to the default, can use."""
         urls: list[str] = []
         for directory in directories:
             if directory is None:
                 raise unreadable(NAME_REMOTE)
-            name = remote[0] if remote else default_push_remote(directory)
+            name = default_push_remote(directory) if remote is None else remote
             if name in self.remotes:
                 urls.append(self.remotes[name])
             else:
                 urls += git(directory, "remote", "get-url", "--push", "--all", name)
-        if not urls:
-            raise unreadable(NAME_REMOTE)
-        for url in urls:
-            if UNKNOWN in url or url_owner(url):
-                check(url_owner(url), NAME_REMOTE)
+        return urls
+
+
+@dataclasses.dataclass
+class GhCheck:
+    """Checks one gh command."""
+
+    shell: Shell
+    gh_repo: str
+
+    def check(self, group: str, args: list[str]) -> None:
+        if group == "api":
+            self.check_api(Arguments.parse(args, API_OPTIONS))
+            return
+        command = gh_command(args)
+        if group not in READS or not command or command[0] in READS[group]:
+            return
+        subcommand = command[0]
+        nested = group == "repo" and subcommand in NESTED_REPO_COMMANDS
+        arguments = Arguments.parse(
+            args, options_with_value(group, *command[: 2 if nested else 1])
+        )
+        if arguments.asks_for_help:
+            return
+        arguments.positionals.pop(0)
+        if group == "repo":
+            self.check_repo(subcommand, arguments)
+        elif group in {"secret", "variable"} and (
+            organizations := arguments.values("-o", "--org")
+        ):
+            check_owners(organizations)
+        else:
+            self.check_repository_item(subcommand, arguments)
+
+    def check_current(self) -> None:
+        """Check the repository that gh uses when the command names none."""
+        if self.gh_repo:
+            check_owner(repository_owner(self.gh_repo))
+            return
+        owners = [url_owner(url) for url in self.shell.remotes.values()]
+        for directory in self.shell.directories:
+            if directory is None:
+                raise unreadable(NAME_REPOSITORY)
+            owners += default_owners(directory)
+        check_owners(owners or [None])
+
+    def check_repo(self, subcommand: str, arguments: Arguments) -> None:
+        """Check a "gh repo" command, which names its target by position."""
+        if subcommand == "fork":
+            # A fork writes to the named organization or the operator's account.
+            check_owners(arguments.values("--org"))
+            return
+        named = arguments.values(*REPOSITORY_OPTIONS)
+        if subcommand in NESTED_REPO_COMMANDS:
+            if arguments.positionals[:1] in (["list"], ["ls"], ["view"]):
+                return
+        elif subcommand != "rename":
+            named += arguments.positionals[:1]
+        if not named:
+            self.check_current()
+        # A bare name means a repository in the operator's account.
+        check_owners(
+            repository_owner(repository)
+            for repository in named
+            if "/" in repository or UNKNOWN in repository
+        )
+
+    def check_repository_item(self, subcommand: str, arguments: Arguments) -> None:
+        """Check a command that names its target with --repo or a URL."""
+        positionals = arguments.positionals
+        if subcommand == "develop" and arguments.values("-l", "--list"):
+            return
+        explicit = arguments.values(*REPOSITORY_OPTIONS)
+        named = [*explicit, *arguments.values("--branch-repo")]
+        if subcommand == "transfer":
+            named += positionals[1:]
+        linked = arguments.values(*LINK_OPTIONS)
+        named += [word for word in [*positionals, *linked] if url_owner(word)]
+        check_owners(map(repository_owner, named))
+        if explicit:
+            return
+        if subcommand not in {"create", "new"} and positionals:
+            # gh uses the repository in a URL argument instead of the current one.
+            if url_owner(positionals[0]):
+                return
+            if positionals[0].startswith(UNKNOWN):
+                # The variable can hold a URL.
+                raise unreadable(NAME_REPOSITORY)
+        self.check_current()
+
+    def check_api(self, arguments: Arguments) -> None:
+        endpoint = (arguments.positionals or [UNKNOWN])[0]
+        endpoint = endpoint.removeprefix("https://api.github.com").lstrip("/")
+        fields = arguments.values("-f", "-F", "--field", "--raw-field")
+        body = arguments.values("--input")
+        if endpoint == "graphql":
+            queries = [f[len("query=") :] for f in fields if f.startswith("query=")]
+            for query in queries if queries and not body else [""]:
+                check_graphql(query)
+            return
+        methods = arguments.values("-X", "--method")
+        default_method = "POST" if fields or body else "GET"
+        if (methods or [default_method])[-1].upper() not in {"GET", "HEAD"}:
+            self.check_rest_write(endpoint)
+
+    def check_rest_write(self, endpoint: str) -> None:
+        if match := re.match(r"(?:repos|orgs)/([^/?]+)", endpoint):
+            if match[1] in {"{owner}", ":owner"}:
+                self.check_current()
+            else:
+                check_owner(match[1])
+        elif not re.match(r"(?:gists|markdown|notifications|user)(?:[/?]|$)", endpoint):
+            raise unreadable(NAME_REPOSITORY)
 
 
 def check_mcp(tool: str, arguments: dict[str, Any]) -> None:
@@ -459,11 +508,11 @@ def check_mcp(tool: str, arguments: dict[str, Any]) -> None:
     if tool in {"create_repository", "fork_repository"}:
         # Without an organization, these write to the operator's own account.
         if organization := arguments.get("organization"):
-            check(organization)
+            check_owner(organization)
         return
-    check(arguments.get("owner"), "Pass the owner argument.")
+    check_owner(arguments.get("owner"), "Pass the owner argument.")
     if parent_owner := arguments.get("parent_owner"):
-        check(parent_owner)
+        check_owner(parent_owner)
 
 
 def main() -> None:

@@ -14,28 +14,10 @@ import pathlib
 import re
 import sys
 
+from git_options import split_global_options
 from shell_commands import simple_commands
 
 SETTINGS = pathlib.Path(__file__).resolve().parent.parent / "settings.json"
-
-# These take the next word as their value, unless written "--option=value".
-OPTIONS_WITH_VALUE = {
-    "-C",
-    "-c",
-    "--attr-source",
-    "--config-env",
-    "--git-dir",
-    "--namespace",
-    "--super-prefix",
-    "--work-tree",
-}
-
-
-def skip_global_options(args: list[str]) -> list[str]:
-    """Return git's arguments from the subcommand onward."""
-    while args and args[0].startswith("-"):
-        args = args[2 if args[0] in OPTIONS_WITH_VALUE else 1 :]
-    return args
 
 
 def without_global_options(words: list[str]) -> str | None:
@@ -48,7 +30,7 @@ def without_global_options(words: list[str]) -> str | None:
         if word.rsplit("/", 1)[-1] != "git":
             continue
         args = words[i + 1 :]
-        subcommand = skip_global_options(args)
+        _, subcommand = split_global_options(args)
         if subcommand and subcommand != args:
             return " ".join(["git", *subcommand])
     return None

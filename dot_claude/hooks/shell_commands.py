@@ -13,7 +13,8 @@ for _ in range(5):
     PARENTHESES = rf"\((?:[^()]|{PARENTHESES})*+\)"
 SUBSTITUTION = rf"\${PARENTHESES}|`[^`]*+`"
 PROCESS_SUBSTITUTION = rf"[<>]{PARENTHESES}"
-PIECE = rf""""(?:\\.|{SUBSTITUTION}|[^"\\])*+"|'[^']*+'|\\.|{SUBSTITUTION}|{PROCESS_SUBSTITUTION}|[^\s"'\\`;|&<>()]"""
+QUOTED = rf""""(?:\\.|{SUBSTITUTION}|[^"\\])*+"|'[^']*+'|\\."""
+PIECE = rf"""{QUOTED}|{SUBSTITUTION}|{PROCESS_SUBSTITUTION}|[^\s"'\\`;|&<>()]"""
 WORD = rf"(?:{PIECE})++"
 TOKEN = re.compile(
     rf"(?P<comment>\#[^\n]*)"
@@ -26,6 +27,10 @@ HEREDOC = re.compile(
     r"(?<!<)<<-?[ \t]*\\?([\"']?)(\w+)\1([^\n]*)\n.*?^[ \t]*\2[ \t]*$",
     re.DOTALL | re.MULTILINE,
 )
+EXPANSION = rf"{SUBSTITUTION}|\$\{{[^}}]*\}}|\$\w+|\$[@*#?!$-]?"
+
+# Stands in for text known only when the script runs.
+UNKNOWN = "\0"
 
 
 def substitutions(word: str) -> Iterator[str]:
@@ -59,12 +64,6 @@ def simple_commands(script: str) -> Iterator[list[str]]:
         for inner in substitutions(word or token["redirect"] or ""):
             yield from simple_commands(inner)
     yield words
-
-
-# Stands in for text known only when the script runs.
-UNKNOWN = "\0"
-EXPANSION = rf"{SUBSTITUTION}|\$\{{[^}}]*\}}|\$\w+|\$[@*#?!$-]?"
-QUOTED = rf""""(?:\\.|{SUBSTITUTION}|[^"\\])*+"|'[^']*+'|\\."""
 
 
 def expand(word: str) -> str:

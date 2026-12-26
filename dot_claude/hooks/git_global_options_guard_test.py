@@ -136,7 +136,8 @@ class HookProtocolTest(unittest.TestCase):
         (root / "hooks").mkdir()
         self.hook = root / "hooks" / "guard.py"
         shutil.copy(SCRIPT, self.hook)
-        shutil.copy(SCRIPT.with_name("shell_commands.py"), root / "hooks")
+        for module in ("git_options.py", "shell_commands.py"):
+            shutil.copy(SCRIPT.with_name(module), root / "hooks")
 
     def run_hook(self, stdin: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
