@@ -28,7 +28,8 @@ setup() {
   # - dpkg-query reports each package installed except those in $MISSING_PKGS.
   # - mise prints $MISE_MISSING as its missing-tool listing.
   # - tailscale fails `status` when $TAILSCALE_LOGGED_OUT is set, and prints
-  #   $ACCEPT_ROUTES, default true, for `get accept-routes`.
+  #   $ACCEPT_ROUTES and $SHIELDS_UP, default true, for `get accept-routes`
+  #   and `get shields-up`.
   # - mise-isolation-probe fails when $MISE_LEAKS is set.
   STUB_DIR="$TMPROOT/stubs"
   mkdir -p "$STUB_DIR"
@@ -48,6 +49,7 @@ done'
 case "$*" in
 status) [ -z "${TAILSCALE_LOGGED_OUT:-}" ] ;;
 "get accept-routes") echo "${ACCEPT_ROUTES:-true}" ;;
+"get shields-up") echo "${SHIELDS_UP:-true}" ;;
 esac'
   local cmd
   while read -r cmd; do
@@ -94,10 +96,16 @@ run_host_status() {
   assert_output --regexp '^tailscale: subnet routes not accepted +sudo tailscale set --accept-routes$'
 }
 
-@test "tailscale logged out prints only a login command with --accept-routes" {
-  TAILSCALE_LOGGED_OUT=1 ACCEPT_ROUTES=false run_host_status
+@test "tailscale with shields-up off prints the tailscale set command" {
+  SHIELDS_UP=false run_host_status
   assert_failure
-  assert_output --regexp '^tailscale: not logged in +sudo tailscale up --accept-routes$'
+  assert_output --regexp '^tailscale: inbound connections allowed +sudo tailscale set --shields-up$'
+}
+
+@test "tailscale logged out prints only a login command with both settings" {
+  TAILSCALE_LOGGED_OUT=1 ACCEPT_ROUTES=false SHIELDS_UP=false run_host_status
+  assert_failure
+  assert_output --regexp '^tailscale: not logged in +sudo tailscale up --accept-routes --shields-up$'
   assert_equal "${#lines[@]}" 1
 }
 

@@ -56,14 +56,18 @@ check_logins() {
     check_login signal signal-desktop test -s "$HOME/.config/Signal/sql/db.sqlite"
 }
 
-# A bare `tailscale up` turns accept-routes off.
+# A bare `tailscale up` turns accept-routes off. Without a TUN device,
+# tailscaled forwards inbound tailnet connections to loopback ports, so
+# shields-up keeps local-only services local.
 check_tailscale() {
     if ! tailscale status >/dev/null 2>&1; then
-        report 'tailscale: not logged in' 'sudo tailscale up --accept-routes'
+        report 'tailscale: not logged in' 'sudo tailscale up --accept-routes --shields-up'
         return
     fi
     [[ "$(tailscale get accept-routes 2>/dev/null)" == true ]] ||
         report 'tailscale: subnet routes not accepted' 'sudo tailscale set --accept-routes'
+    [[ "$(tailscale get shields-up 2>/dev/null)" == true ]] ||
+        report 'tailscale: inbound connections allowed' 'sudo tailscale set --shields-up'
 }
 
 # unit_running <--system|--user> <unit>: whether <unit> is enabled and active.
