@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
-"""PreToolUse hook: apply the git permission rules past git's global options.
+"""PreToolUse hook: enforce the git permission rules despite global options.
 
-Claude Code matches Bash rules against the command as written, so
-"Bash(git push*main*)" misses "git -C dir push origin main". This hook drops
-the options between "git" and its subcommand, then matches the result against
-the deny and ask rules in the settings.json it's deployed beside.
+Claude Code matches Bash rules against the command text, so
+"Bash(git push*main*)" misses "git -C dir push origin main". This hook removes
+the global options and applies the deny and ask rules from settings.json.
 
-Commands without global options are left to Claude Code's own matching. The
-shell parsing is best effort: it catches the spellings Claude produces, not a
-command written to evade it.
+The shell parsing is best effort. It handles the commands Claude usually
+writes, and a command can be written to evade it.
 
-settings.json sets onFailure to "block", so an uncaught exception here blocks
-the command.
+An uncaught exception blocks the command, because settings.json sets
+onFailure to "block".
 """
 
 import json
@@ -22,8 +20,7 @@ from collections.abc import Iterator
 
 SETTINGS = pathlib.Path(__file__).resolve().parent.parent / "settings.json"
 
-# Global options whose value is the next word. Each long one also accepts
-# "--option=value", which is a single word.
+# These take the next word as their value, unless written "--option=value".
 OPTIONS_WITH_VALUE = {
     "-C",
     "-c",
@@ -35,8 +32,7 @@ OPTIONS_WITH_VALUE = {
     "--work-tree",
 }
 
-# Possessive quantifiers keep an unbalanced quote from backtracking
-# exponentially.
+# Possessive quantifiers prevent exponential backtracking on unbalanced quotes.
 SUBSTITUTION = r"\$\((?:[^()]|\([^()]*+\))*+\)|`[^`]*+`"
 PIECE = rf""""(?:\\.|{SUBSTITUTION}|[^"\\])*+"|'[^']*+'|\\.|{SUBSTITUTION}|[^\s"'\\`;|&<>()]"""
 WORD = rf"(?:{PIECE})++"
@@ -54,7 +50,7 @@ HEREDOC = re.compile(
 
 
 def substitutions(word: str) -> Iterator[str]:
-    """Yield the script inside each command substitution the shell would run."""
+    """Yield the contents of each command substitution outside single quotes."""
     for piece in re.findall(PIECE, word, re.DOTALL):
         if piece.startswith("'"):
             continue
@@ -64,9 +60,9 @@ def substitutions(word: str) -> Iterator[str]:
 
 
 def simple_commands(script: str) -> Iterator[list[str]]:
-    """Yield the words, quotes intact, of each command in a shell script.
+    """Split a shell script into commands, each a list of words with their quotes.
 
-    Includes commands inside substitutions; omits redirections, comments, and
+    Includes commands inside substitutions. Omits redirections, comments, and
     heredoc bodies.
     """
     script = HEREDOC.sub(r"\3", script.replace("\\\n", " "))
@@ -83,7 +79,7 @@ def simple_commands(script: str) -> Iterator[list[str]]:
 
 
 def skip_global_options(args: list[str]) -> list[str]:
-    """Drop the options before the subcommand from git's arguments."""
+    """Return git's arguments from the subcommand onward."""
     while args and args[0].startswith("-"):
         args = args[2 if args[0] in OPTIONS_WITH_VALUE else 1 :]
     return args
@@ -92,8 +88,8 @@ def skip_global_options(args: list[str]) -> list[str]:
 def without_global_options(words: list[str]) -> str | None:
     """Rewrite "git <options> <subcommand> ..." as "git <subcommand> ...".
 
-    None when the words hold no git command with global options. Looks past
-    the first word so wrappers and leading assignments don't hide git.
+    Return None if there is no git command with global options. Git may follow
+    a wrapper such as timeout, or a variable assignment.
     """
     for i, word in enumerate(words):
         if word.rsplit("/", 1)[-1] != "git":
@@ -106,7 +102,7 @@ def without_global_options(words: list[str]) -> str | None:
 
 
 def matches(rule: str, command: str) -> bool:
-    """Match a command against a rule as Claude Code does."""
+    """Test a command against a git rule, using Claude Code's wildcard syntax."""
     if not (rule.startswith("Bash(git") and rule.endswith(")")):
         return False
     pattern = re.sub(r"(?<=\S):\*$", " *", rule[len("Bash(") : -1])
@@ -118,7 +114,7 @@ def matches(rule: str, command: str) -> bool:
 
 
 def decide(script: str, permissions: dict[str, list[str]]) -> tuple[str, str] | None:
-    """Return the strictest decision for a script, with the rule behind it."""
+    """Return the strictest decision and its rule, or None if no rule matches."""
     commands = [
         command
         for words in simple_commands(script)
@@ -141,8 +137,8 @@ def main() -> None:
                 "hookSpecificOutput": {
                     "hookEventName": "PreToolUse",
                     "permissionDecision": decision,
-                    "permissionDecisionReason": f"Without git's global options, "
-                    f"this command matches the {decision} rule {rule}.",
+                    "permissionDecisionReason": f"The {decision} rule {rule} "
+                    "covers this command. Git's global options don't exempt it.",
                 }
             },
             sys.stdout,

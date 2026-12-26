@@ -117,9 +117,7 @@ class DecideTest(unittest.TestCase):
 
 
 class MatchesTest(unittest.TestCase):
-    def test_trailing_wildcard_forms_match_the_bare_command_only_at_a_word(
-        self,
-    ) -> None:
+    def test_trailing_wildcard_also_matches_the_bare_command(self) -> None:
         for rule in ("Bash(git gc:*)", "Bash(git gc *)"):
             with self.subTest(rule):
                 self.assertTrue(guard.matches(rule, "git gc"))
