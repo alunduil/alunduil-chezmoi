@@ -41,6 +41,9 @@ effect on `apply` until committed and pulled into the apply clone. Use
   every `uses:` under `runs.steps` is a full-length SHA.
 - `dot_local/bin/executable_gh` shadows system `gh` to enforce `--draft`
   on `gh pr create`. PRs opened on this host go through this wrapper.
+- A change that adds, removes, or changes a process, unit, listening
+  port, external service, or credential updates
+  `docs/reference/asset-register.md` in the same PR.
 - A new root file that isn't a chezmoi target gets a `.chezmoiignore`
   entry, or `apply` deploys it into `$HOME`.
 
