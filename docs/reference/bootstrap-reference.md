@@ -74,8 +74,13 @@ systemd manager a unit belongs in and what it runs as.
 | Claude Code | `install-claude-code` | Anthropic's native installer | nothing: it updates itself |
 | Zellij plugins | `plugins` block of `dot_config/zellij/config.kdl` | Zellij at load | the version in the download address |
 
-Every apt package except Docker's goes in `apt_packages`. A package
-whose install script maintains its own apt source (1Password, Keybase,
+Every apt package goes in `apt_packages`, with two exceptions:
+
+- `geerlingguy.docker` installs Docker.
+- On bookworm, `ansible/tasks/openssh.yml` installs OpenSSH from
+  backports, because bookworm's version lacks `mlkem768x25519-sha256`.
+
+A package whose install script maintains its own apt source (1Password, Keybase,
 VS Code) also has an upstream `.deb` in `ansible/tasks/apt.yml`, which
 installs it once when it's missing. Every other repository is a deb822
 `.sources` file that the playbook writes.

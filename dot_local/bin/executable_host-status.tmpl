@@ -52,9 +52,18 @@ check_logins() {
     check_login claude claude test -s "$HOME/.claude/.credentials.json"
     check_login gcx 'gcx login' test -s "$HOME/.config/gcx/config.yaml"
     check_login readwise 'readwise login' test -s "$HOME/.readwise-cli.json"
-    check_login tailscale 'sudo tailscale up' tailscale status
     check_login keybase 'keybase login' test -s "$HOME/.config/keybase/config.json"
     check_login signal signal-desktop test -s "$HOME/.config/Signal/sql/db.sqlite"
+}
+
+# A bare `tailscale up` turns accept-routes off.
+check_tailscale() {
+    if ! tailscale status >/dev/null 2>&1; then
+        report 'tailscale: not logged in' 'sudo tailscale up --accept-routes'
+        return
+    fi
+    [[ "$(tailscale get accept-routes 2>/dev/null)" == true ]] ||
+        report 'tailscale: subnet routes not accepted' 'sudo tailscale set --accept-routes'
 }
 
 # unit_running <--system|--user> <unit>: whether <unit> is enabled and active.
@@ -131,6 +140,7 @@ esac
 
 outstanding=$(
     check_logins
+    check_tailscale
     check_units
     check_apt_packages
     check_mise_tools

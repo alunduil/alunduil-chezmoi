@@ -1,5 +1,6 @@
 ---
-# Every apt repository besides Docker's, each written to
+# Every apt repository besides Docker's and the backports that
+# tasks/openssh.yml adds, each written to
 # /etc/apt/sources.list.d/<name>.sources.
 apt_repositories:
   # temurin-21-jdk backs the JVM-based Firebase emulators that genshin's
