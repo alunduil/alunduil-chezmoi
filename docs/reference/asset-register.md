@@ -36,7 +36,8 @@ Network positions with a path to the host, beyond T-1 to T-3.
 | WT-1 | ChromeOS | The Chromebook that runs the container |
 | WT-2 | Docker network | Containers that WA-15 runs |
 
-T-3 reaches the host through WE-01 and WE-02. Its policy lets every
+T-3 reaches the host through WE-02, and through WE-01 if WA-14 stops blocking
+inbound connections. Its policy lets every
 device connect to every other (alunduil/alunduil-infrastructure#515), and two
 people's accounts own devices in it.
 
@@ -124,8 +125,8 @@ principal. `Exposed to` lists paths from outside the user account.
   and the servers under [Model Context Protocol
   servers](#model-context-protocol-servers). Updates itself
 - Runs as: WP-2
-- Exposed to: WE-05 and WE-08. Each session also listens on a random loopback port,
-  through WE-01. What that port accepts is `Unverified`
+- Exposed to: WE-05 and WE-08. Each session also listens on a random loopback
+  port. What that port accepts is `Unverified`
 
 ### WA-05: TrueNAS server for Claude Code
 
@@ -156,7 +157,7 @@ principal. `Exposed to` lists paths from outside the user account.
 - Description: ships host metrics, the systemd journal, and Zellij logs to
   A-11. Its web interface listens on loopback port 12345 without a sign-in
 - Runs as: WP-3
-- Exposed to: T-3, via WE-01
+- Exposed to: no path from outside, unless WE-01 opens
 
 ### WA-09: Process count sampler
 
@@ -197,13 +198,12 @@ principal. `Exposed to` lists paths from outside the user account.
 
 ### WA-14: Tailscale
 
-- Description: joins the host to T-3. It runs without a network device, so it
-  forwards inbound connections to loopback, and programs reach T-3
-  through its SOCKS proxy on loopback port 1055. The proxy also reaches T-2,
-  through A-01's subnet route. Tailscale SSH and serve are
+- Description: joins the host to T-3. It runs without a network device, so
+  programs reach T-3 through its SOCKS proxy on loopback port 1055. The proxy
+  also reaches T-2, through A-01's subnet route. Tailscale SSH and serve are
   off
 - Runs as: WP-4
-- Exposed to: T-3, via WE-01 and WE-02
+- Exposed to: T-3, via WE-02
 
 ### WA-15: Docker
 
@@ -288,7 +288,7 @@ Interfaces where data or code arrives.
 
 | ID | Interface | Asset | Reachable from |
 | --- | --- | --- | --- |
-| WE-01 | Every loopback TCP port, forwarded by WA-14 | WA-04, WA-08, WA-14 | T-3 |
+| WE-01 | Every loopback TCP port, forwarded by WA-14 | WA-04, WA-08, WA-14 | Closed. T-3 if WA-14's setting changes |
 | WE-02 | WireGuard on 41641, and Tailscale's peer interface | WA-14 | T-3. T-1 and T-2 are `Unverified` |
 | WE-03 | ChromeOS terminal, Files, and app launcher | The user account | WT-1 |
 | WE-04 | Claude Code hooks | WA-04 | WP-2 |
@@ -301,11 +301,14 @@ Interfaces where data or code arrives.
 
 ### WE-01: Loopback ports
 
-A program that listens only on `127.0.0.1` is still reachable from
-T-3. On the verification date, A-02 got a response from WA-08's port and
-connected to WA-14's SOCKS proxy. Whoever uses that proxy connects onward as
-this host. A development server or a published
-container port has the same exposure while it runs. Tracked by #1548.
+Without a network device, WA-14 forwards inbound T-3 connections to loopback,
+so a program that listens only on `127.0.0.1` is reachable from T-3. The
+`shields-up` setting blocks those connections, and `host-status` reports a
+host without it.
+
+On the verification date, A-02 could connect to WA-08's port and WA-14's
+SOCKS proxy with the setting off, and to neither with it on. Tailscale's peer
+interface in WE-02 still answered.
 
 ### WE-04: Claude Code hooks
 
