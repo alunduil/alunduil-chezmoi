@@ -252,10 +252,10 @@ uv = { path = ".mise/locks/pypi-beets/2.14.1~80ccb76d", digest = "sha256:ef4c4cb
 extras = "chroma,lastgenre"
 
 [[tools."pypi:ocrmypdf"]]
-version = "17.14.2"
+version = "17.15.1"
 backend = "pypi:ocrmypdf"
-specifiers = ["17.14.2"]
-uv = { path = ".mise/locks/pypi-ocrmypdf/17.14.2", digest = "sha256:63c9087aa225eb114317357acd20c74a39d7387b56d2e7ee54ab17bdb7ae7378" }
+specifiers = ["17.15.1"]
+uv = { path = ".mise/locks/pypi-ocrmypdf/17.15.1", digest = "sha256:9d538c5435ec37d7049a19dd81f43203a78f56ef5c6b616743a5f06ec0af14e8" }
 
 [[tools.python]]
 version = "3.14.11"
