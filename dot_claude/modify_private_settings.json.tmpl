@@ -235,6 +235,12 @@ jq --slurp '(.[0] // {}) + {
         "hooks": [
           {
             "type": "command",
+            "if": "Bash(git *)",
+            "command": "{{ .chezmoi.homeDir }}/.claude/hooks/git-global-options-guard.py",
+            "onFailure": "block"
+          },
+          {
+            "type": "command",
             "command": "{{ .chezmoi.homeDir }}/.claude/hooks/worktree-guard.sh"
           }
         ]

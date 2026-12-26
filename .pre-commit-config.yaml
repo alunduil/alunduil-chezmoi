@@ -10,6 +10,7 @@ repos:
         args: ['-x']
         files: (executable_|\.sh(\.tmpl)?$)
         types: [text]
+        exclude_types: [python]
 
   - repo: https://github.com/scop/pre-commit-shfmt
     rev: v3.12.0-2
@@ -18,6 +19,7 @@ repos:
         args: ['-i', '2', '-ci']
         files: (executable_|\.sh(\.tmpl)?$)
         types: [text]
+        exclude_types: [python]
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
