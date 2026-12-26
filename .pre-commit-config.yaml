@@ -41,26 +41,26 @@ repos:
   # pre-commit tags an extensionless script by its python3 shebang, so these
   # reach Python scripts without a files pattern.
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.8
     hooks:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
 
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v2.4.1
+    rev: v2.5.0
     hooks:
       - id: mypy
 
   - repo: https://github.com/errata-ai/vale
-    rev: v3.30.0
+    rev: v3.33.1
     hooks:
       - id: vale
         args: [--output=line, --minAlertLevel=error]
         exclude: ^(dot_claude/|\.claude/|\.vale/styles/)
 
   - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: v0.24.2
+    rev: v0.25.0
     hooks:
       - id: markdownlint-cli2
 
@@ -86,7 +86,7 @@ repos:
         name: jactionlint
         entry: jactionlint
         language: python
-        additional_dependencies: [jactionlint==2.7.1, shellcheck-py==0.11.0.1]
+        additional_dependencies: [jactionlint==2.7.2, shellcheck-py==0.12.0.1]
         pass_filenames: false
         files: ^\.github/
 
@@ -103,6 +103,14 @@ repos:
         language: system
         pass_filenames: false
         files: ^(\.chezmoiscripts/|script/)
+
+      # Keep this above lychee. The fix-renovate-hooks job has no lychee, and
+      # prek stops at a hook whose command is missing.
+      - id: refresh-kcov-checksum
+        name: refresh-kcov-checksum
+        entry: script/refresh-kcov-checksum
+        language: system
+        files: ^script/install/kcov$
 
       # lychee from PATH (a mise tool) rather than an upstream hook: one
       # version pin, and the hook's precompiled binary needs a newer glibc
@@ -127,7 +135,7 @@ repos:
         files: ^dot_config/mise/
 
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: 45.20.1
+    rev: 45.49.6
     hooks:
       - id: renovate-config-validator
         args: [--strict, --no-global]

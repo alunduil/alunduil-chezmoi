@@ -28,7 +28,7 @@ runs:
         [ -n "$version" ] || { echo '::error::no github:jdx/mise pin in config.toml'; exit 1; }
         echo "version=$version" >>"$GITHUB_OUTPUT"
 
-    - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+    - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       with:
         version: ${{ steps.mise-version.outputs.version }}
         install_args: ${{ inputs.tools }}

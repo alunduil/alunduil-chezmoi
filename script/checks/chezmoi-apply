@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
 # Verify $HOME/.claude/* hook commands in the rendered settings.json
 # exist. Catches template typos pointing at hooks we haven't written.
-# Out of scope: external integrations (e.g. zellaude under
-# ~/.config/zellij/plugins/), prefix-translation, permission bits —
-# those are chezmoi's job.
+# Prefix translation and permission bits are chezmoi's job.
 
 set -euo pipefail
 

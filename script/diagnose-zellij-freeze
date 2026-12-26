@@ -7,12 +7,12 @@
 # never writes Zellij state. Output is a self-contained bundle under
 # /tmp/zellij-freeze-<ts>/ (+ .tar.gz) to attach to an upstream report.
 #
-# Prime suspect: a `zellij pipe --name zellaude` from the Claude Code hook hangs
-# and the hook subprocesses stack. The decisive captures are the gdb backtrace
-# and kernel stack of the hung pipe + the server, and any plugin panic in the
-# log. gdb/strace//proc/<pid>/stack may be restricted under Crostini; missing
-# tools or denied permissions are recorded, not fatal — re-run under sudo for
-# deeper stacks if the manifest flags them unavailable.
+# Read the gdb backtraces and kernel stacks first, for the server and for any
+# hung `zellij pipe`. Then check the log for a plugin panic.
+#
+# gdb/strace//proc/<pid>/stack may be restricted under Crostini; missing tools or
+# denied permissions are recorded, not fatal — re-run under sudo for deeper
+# stacks if the manifest flags them unavailable.
 
 set -uo pipefail
 
@@ -47,7 +47,7 @@ note "      the server log (plugin panic) and ps wchan (kernel block point) need
 note ""
 
 # --- whole-system view ------------------------------------------------------
-run procs "ps -eo pid,ppid,stat,wchan:32,pcpu,etime,cmd | grep -E 'zellij|zellaude' | grep -v -e grep -e diagnose-zellij-freeze"
+run procs "ps -eo pid,ppid,stat,wchan:32,pcpu,etime,cmd | grep zellij | grep -v -e grep -e diagnose-zellij-freeze"
 run hung-pipes "ps -eo pid,etime,cmd | grep 'zellij pipe' | grep -v grep"
 run sockets "ss -xp 2>/dev/null | grep -i zellij || echo '(no match / ss missing)'"
 run sockets-listening "ss -xlp 2>/dev/null | grep -i zellij || echo '(no match / ss missing)'"
@@ -57,7 +57,7 @@ run lsof-runtime "if command -v lsof >/dev/null; then lsof +D '$runtime_xdg' 2>/
 # --- server log -------------------------------------------------------------
 if [ -f "$serverlog" ]; then
   cp "$serverlog" "$bundle/zellij.log" 2>/dev/null && note "copied server log"
-  run log-panic-grep "grep -niE 'panic|wasm|backtrace|unwrap|panicked|zellaude' '$serverlog' | tail -200 || echo '(no panic/wasm markers found)'"
+  run log-panic-grep "grep -niE 'panic|wasm|backtrace|unwrap|panicked' '$serverlog' | tail -200 || echo '(no panic/wasm markers found)'"
   run log-tail "tail -400 '$serverlog'"
 else
   note "server log not found at $serverlog"
@@ -66,7 +66,7 @@ fi
 # --- per-process deep capture ----------------------------------------------
 # /proc reads are cheap; gdb/strace pause the target briefly (fine — it's
 # already frozen) and may be denied by ptrace_scope. Each is best-effort.
-mapfile -t pids < <(pgrep -f 'zellij|zellaude' 2>/dev/null | grep -vx "$self" | sort -un)
+mapfile -t pids < <(pgrep -f zellij 2>/dev/null | grep -vx "$self" | sort -un)
 note "deep-capturing ${#pids[@]} process(es): ${pids[*]:-none}"
 for pid in "${pids[@]}"; do
   [ -d "/proc/$pid" ] || continue
@@ -111,12 +111,9 @@ done
 run session-probe "timeout 5 zellij list-sessions; echo \"exit=\$? (124 = server not responding)\""
 
 # --- environment ------------------------------------------------------------
-run env-versions "{ echo '# zellij'; zellij --version; echo; echo '# config plugins'; grep -iE 'zellaude|zjstatus' ~/.config/zellij/config.kdl 2>/dev/null; echo; echo '# zellaude settings'; cat ~/.config/zellij/plugins/zellaude.json 2>/dev/null || echo '(none)'; }"
+run env-versions "{ echo '# zellij'; zellij --version; echo; echo '# config plugins'; grep -i zjstatus ~/.config/zellij/config.kdl 2>/dev/null; }"
 run env-system "{ uname -a; echo; cat /etc/os-release 2>/dev/null; }"
 run claude-procs "pgrep -af claude 2>/dev/null | grep -v grep || echo '(none)'"
-
-cp ~/.config/zellij/plugins/zellaude-hook.sh "$bundle/zellaude-hook.sh" 2>/dev/null ||
-  note "hook script not found at ~/.config/zellij/plugins/zellaude-hook.sh"
 
 # --- archive ----------------------------------------------------------------
 if tar -czf "${bundle}.tar.gz" -C /tmp "$(basename "$bundle")" 2>/dev/null; then

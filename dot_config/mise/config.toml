@@ -7,27 +7,27 @@ not_found_auto_install = false
 [tools]
 act = "0.2.99"
 ansible-core = "2.22.1"
-"github:grafana/alloy" = "v1.22.0"
+"github:grafana/alloy" = "v1.23.0"
 # The extras install the libraries that the chroma and lastgenre plugins in
 # dot_config/beets/config.yaml.tmpl import. chroma also needs fpcalc from apt.
 "pypi:beets" = { version = "2.14.1", extras = "chroma,lastgenre" }
 "github:tfausak/cabal-gild" = "1.8.4.2"
 "cargo:cargo-cache" = "0.8.3"
-chezmoi = "2.74.2"
+chezmoi = "2.75.0"
 "github:fourmolu/fourmolu" = "0.21.0.0"
-"github:grafana/gcx" = "v1.10.0"
+"github:grafana/gcx" = "v1.12.0"
 # The release asset is a bare binary named linux-amd64, not gh-poi.
-"github:seachicken/gh-poi" = { version = "v0.18.7", bin = "gh-poi" }
+"github:seachicken/gh-poi" = { version = "v0.18.8", bin = "gh-poi" }
 # install-haskell-ecosystem installs GHC, cabal, and stack through it.
 ghcup = "0.2.6.2"
 hlint = "3.10"
-just = "1.59.0"
-lazygit = "0.67.0"
-"github:jdx/mise" = "v2026.12.5"
+just = "1.60.0"
+lazygit = "0.68.0"
+"github:jdx/mise" = "v2026.12.15"
 # The glibc build needs a newer glibc than Debian bookworm ships.
 "github:lycheeverse/lychee" = { version = "0.24.2", version_prefix = "lychee-v", matching = "musl" }
-node = "26.15.0"
-"npm:@devcontainers/cli" = "0.92.0"
+node = "26.15.1"
+"npm:@devcontainers/cli" = "0.93.0"
 "npm:@readwise/cli" = "0.5.11"
 "npm:@uptimerobot/cli" = "1.4.1"
 "npm:bats-assert" = "2.2.4"
@@ -36,14 +36,14 @@ node = "26.15.0"
 # Shells out to tesseract, ghostscript, unpaper, and pngquant from apt.
 "pypi:ocrmypdf" = "17.15.1"
 ormolu = "0.9.0.0"
-pnpm = "12.28.0"
-prek = "0.6.1"
-python = "3.14.10"
+pnpm = "12.30.1"
+prek = "0.6.2"
+python = "3.14.11"
 release-plz = "0.3.174"
 rust = "1.100.1"
 trivy = "0.77.0"
 "github:truenas/truenas-mcp" = "v1.0.2"
-uv = "0.13.13"
-vale = "3.30.0"
-yq = "4.54.3"
-zellij = "0.46.1"
+uv = "0.14.0"
+vale = "3.33.1"
+yq = "4.55.1"
+zellij = "0.46.2"

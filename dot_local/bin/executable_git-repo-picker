@@ -11,9 +11,9 @@
 #   local:<repo>               canonical clone exists somewhere under $HOME/.
 #                              Org/repo is derived from the origin URL, not the
 #                              filesystem path, so $HOME/zfs-replicate and
-#                              $HOME/grafana/k6 both work. Selection generates a
-#                              petname, creates a fresh worktree off HEAD, and
-#                              opens a pair tab in it.
+#                              $HOME/Projects/grafana/k6 both work. Selection
+#                              generates a petname, creates a fresh worktree off
+#                              HEAD, and opens a pair tab in it.
 #   remote:<repo>              repo is on GitHub but no local canonical clone.
 #                              Selection clones (no fork), then takes the
 #                              local: path above.
@@ -50,6 +50,9 @@ REMOTE_THRESHOLD=2
 die() { printf 'git-repo-picker: %s\n' "$*" >&2; exit 1; }
 
 WORKTREE_ROOT="${XDG_DATA_HOME:-$HOME/.local/share}/git-worktrees"
+# collect_locals and git-poi-all find nothing deeper than
+# $CLONE_ROOT/<org>/<repo>.
+CLONE_ROOT="$HOME/Projects"
 
 # split_petdir PETDIR: emit "<org>\t<repo>\t<petname>" for a worktree at
 # $WORKTREE_ROOT/<org>/<repo>/<petname>.
@@ -321,22 +324,15 @@ gen_petname() {
 }
 
 # Resolve the canonical clone for <org>/<repo>, cloning from GitHub if needed.
-# Caller may pass an existing-clone hint (the dir from collect_locals) so we
-# pick up checkouts at non-default paths. Without a hint, fresh clones follow
-# the host convention: own repos to $HOME/<repo>, other-org repos to
-# $HOME/<org>/<repo>.
+# The hint is a clone that collect_locals found, which may be outside
+# $CLONE_ROOT.
 ensure_canonical() {
     local org=$1 repo=$2 hint=${3:-}
     if [[ -n "$hint" && -d "$hint/.git" ]]; then
         printf '%s' "$hint"
         return
     fi
-    local dir
-    if [[ "$org" == "$ME" ]]; then
-        dir="$HOME/$repo"
-    else
-        dir="$HOME/$org/$repo"
-    fi
+    local dir="$CLONE_ROOT/$org/$repo"
     if [[ ! -d "$dir/.git" ]]; then
         mkdir -p "$(dirname "$dir")"
         gh repo clone "$org/$repo" "$dir"

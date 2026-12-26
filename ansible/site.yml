@@ -8,9 +8,31 @@
     - name: Update apt cache
       ansible.builtin.apt:
         update_cache: true
+
+    - name: Restart tailscaled
+      ansible.builtin.systemd_service:
+        name: tailscaled
+        state: restarted
   tasks:
     - name: Install apt repositories and packages
       ansible.builtin.import_tasks: tasks/apt.yml
+
+    - name: Install OpenSSH from backports on bookworm
+      ansible.builtin.include_tasks: tasks/openssh.yml
+      when: ansible_facts.distribution_release == 'bookworm'
+
+    # Crostini has no TUN device, so programs can't route to the tailnet
+    # directly. Login is manual: host-status prints the command.
+    - name: Run tailscaled with a SOCKS5 proxy
+      ansible.builtin.include_tasks:
+        file: tasks/etc.yml
+        apply:
+          notify: Restart tailscaled
+      vars:
+        etc_files:
+          - default/tailscaled
+        system_units:
+          - tailscaled.service
 
     - name: Install Docker
       ansible.builtin.import_role:

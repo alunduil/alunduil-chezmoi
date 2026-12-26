@@ -18,12 +18,14 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  check-renovate-commits:
-    name: Check Renovate branch commits
-    uses: alunduil/renovate-config/.github/workflows/check-renovate-commits.yml@e70595cb0a954352eeebee7db57271ca4af94c5b # main
+  fix-renovate-hooks:
+    name: Fix hooks on the Renovate branch
+    uses: alunduil/renovate-config/.github/workflows/fix-renovate-hooks.yml@d7d490d9729beb99929a2f59036938133b32abf7 # main
     permissions:
       contents: read
-      pull-requests: read
+      id-token: write
+    with:
+      hook-runner: prek
 
   hooks:
     name: Run pre-commit hooks

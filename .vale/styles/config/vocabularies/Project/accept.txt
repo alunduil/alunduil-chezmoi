@@ -42,7 +42,6 @@ trixie
 # Observability stack
 Grafana
 Alloy
-zellaude
 systemd
 sadc
 sar
