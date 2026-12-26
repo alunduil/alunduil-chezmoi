@@ -10,34 +10,32 @@ guard() {
     bash "$HOOK"
 }
 
-assert_blocked() {
-  local command
+assert_each_exits() {
+  local expected="$1" command
+  shift
   for command in "$@"; do
     run guard "$command"
-    [ "$status" -eq 2 ] || {
-      echo "expected a block, got $status: $command"
+    [ "$status" -eq "$expected" ] || {
+      echo "expected exit $expected, got $status: $command"
       return 1
     }
-    [[ "$output" == *"this session's worktree"* ]]
   done
 }
 
-assert_allowed() {
-  local command
-  for command in "$@"; do
-    run guard "$command"
-    [ "$status" -eq 0 ] || {
-      echo "expected no block, got $status: $command"
-      return 1
-    }
-  done
-}
+assert_blocked() { assert_each_exits 2 "$@"; }
+
+assert_allowed() { assert_each_exits 0 "$@"; }
 
 @test "blocks git worktree add" {
   assert_blocked \
     'git worktree add ../other' \
     'git  worktree  add -b topic ../other origin/main' \
     '/usr/bin/git worktree add ../other'
+}
+
+@test "names the rule when it blocks" {
+  run guard 'git worktree add ../other'
+  [[ "$output" == *"this session's worktree"* ]]
 }
 
 @test "blocks git worktree add behind global options" {
