@@ -243,10 +243,10 @@ url_api = "https://api.github.com/repos/j178/prek/releases/assets/914211540"
 provenance = "github-attestations"
 
 [[tools."pypi:beets"]]
-version = "2.14.1"
+version = "2.15.0"
 backend = "pypi:beets"
-specifiers = ["2.14.1"]
-uv = { path = ".mise/locks/pypi-beets/2.14.1~80ccb76d", digest = "sha256:ef4c4cb60277ff1935e876b58111f8fcf0f5f3ae22faa25879392d148c216b9a" }
+specifiers = ["2.15.0"]
+uv = { path = ".mise/locks/pypi-beets/2.15.0~80ccb76d", digest = "sha256:2c7df31b36a1ceefc08687949be521c3506c076a18efac0a577e35c6f0ed03a0" }
 
 [tools."pypi:beets".options]
 extras = "chroma,lastgenre"
