@@ -14,6 +14,20 @@ A DFD shows where data moves and what transforms it. Sequencing belongs
 in a flowchart, object structure in UML; a DFD carries neither. Control
 signals are not data — leave them out.
 
+## Input
+
+Draw from an asset register: the system's zones, principals, trust
+boundaries, assets, entry points, external dependencies, and
+credentials, each verified against the system under a stable ID. A gap
+found there is a missing row; found after drawing, it is a wrong
+diagram.
+
+Use the repo's register, usually `docs/reference/asset-register.md`. If
+it has none, write one there first, following
+<https://github.com/alunduil/alunduil-infrastructure/blob/main/docs/reference/asset-register.md>.
+Cite its IDs for the elements the diagram draws. When the drawing needs
+an element the register lacks, add it to the register first.
+
 ## Components
 
 Four, and only four:
@@ -113,15 +127,16 @@ under its own heading, so balancing is checkable in a single read.
 
 Draw:
 
-1. Fix the system boundary — what is inside, which external entities
+1. Read the asset register, or write it first (see *Input*).
+2. Fix the system boundary — what is inside, which external entities
    exchange data with it, and, for security work, which trust
    boundaries the data crosses. Draw the context diagram.
-2. List what each process consumes and produces before drawing its
+3. List what each process consumes and produces before drawing its
    flows. A process whose two lists you can't complete is the wrong
    process, or sits on the wrong side of the boundary.
-3. Decompose to Level 0, then further only where the question needs
-   it, repeating step 2 at each level.
-4. Name every element and every flow.
+4. Decompose to Level 0, then further only where the question needs
+   it, repeating step 3 at each level.
+5. Name every element and every flow.
 
 Check:
 
