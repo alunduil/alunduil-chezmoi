@@ -127,22 +127,23 @@ def decide(script: str, permissions: dict[str, list[str]]) -> tuple[str, str] | 
     return None
 
 
+def hook_response(decision: str, rule: str) -> dict[str, dict[str, str]]:
+    """Build the PreToolUse output that carries a decision."""
+    return {
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": decision,
+            "permissionDecisionReason": f"The {decision} rule {rule} "
+            "covers this command. Git's global options don't exempt it.",
+        }
+    }
+
+
 def main() -> None:
     script = json.load(sys.stdin)["tool_input"]["command"]
     permissions = json.loads(SETTINGS.read_text())["permissions"]
     if result := decide(script, permissions):
-        decision, rule = result
-        json.dump(
-            {
-                "hookSpecificOutput": {
-                    "hookEventName": "PreToolUse",
-                    "permissionDecision": decision,
-                    "permissionDecisionReason": f"The {decision} rule {rule} "
-                    "covers this command. Git's global options don't exempt it.",
-                }
-            },
-            sys.stdout,
-        )
+        json.dump(hook_response(*result), sys.stdout)
 
 
 if __name__ == "__main__":
