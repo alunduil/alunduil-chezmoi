@@ -49,6 +49,7 @@ Any one fires a go/no-go before writing code:
 - A maintainer comment narrows or vetoes the original scope and the body wasn't updated.
 - Repro fails on the default branch.
 - The issue lacks enough detail to start without guessing.
+- The issue or its open PR already has an assignee. If it's the authenticated login, another session may be working on it: check `git worktree list` and open PRs, and report what you find. If it's someone else, ask the user.
 
 An empty result counts as "no PR" only when the lookup succeeded; re-run one that errored.
 
@@ -57,6 +58,18 @@ An empty result counts as "no PR" only when the lookup succeeded; re-run one tha
 Name (1) the signal, (2) where you saw it (file:line, SHA, comment URL), (3) the proposed call: proceed as written / proceed with adjusted scope / close as obsolete / ask the filer.
 
 Raise in chat by default. Escalate to an issue comment when durability matters: the filer isn't the user, work will pause waiting on an answer, or the resolution is structural enough that future readers need the context.
+
+## Assignment
+
+An assignee means a session is working on the item now. Once the go/no-go is settled and before the first edit, assign the authenticated login to the issue, and on a takeover to the PR as well:
+
+```bash
+gh api repos/:owner/:repo/issues/<N>/assignees -f "assignees[]=$(gh api user --jq .login)" --jq '[.assignees[].login]'
+```
+
+The endpoint takes issue and PR numbers alike and keeps existing assignees. Confirm the login appears in the output: GitHub ignores the request silently without push access. On a repo the user doesn't control, skip assignment.
+
+If work stops with no open PR, remove the assignment with the same command plus `--method DELETE`.
 
 ## Working branch
 
@@ -73,4 +86,4 @@ Prefer existing context over creating new:
 2. For bug-typed issues, attempt repro.
 3. Scan recent commits in the named area.
 4. If any staleness signal fires, surface go/no-go and stop.
-5. Otherwise state intent, pick the working branch, and proceed. Commit incrementally for multi-step work. Open a draft PR with `Closes #<N>` (skip if takeover — push to the existing PR's branch).
+5. Otherwise state intent, assign the issue, pick the working branch, and proceed. Commit incrementally for multi-step work. Open a draft PR with `Closes #<N>` (skip if takeover — push to the existing PR's branch).
