@@ -228,6 +228,17 @@ jq --slurp '(.[0] // {}) + {
             "command": "{{ .chezmoi.homeDir }}/.claude/hooks/pr-draft-guard.sh"
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(git *)",
+            "command": "{{ .chezmoi.homeDir }}/.claude/hooks/git-global-options-guard.py",
+            "onFailure": "block"
+          }
+        ]
       }
     ],
     "PostToolUse": [
