@@ -10,7 +10,7 @@ ansible-core = "2.22.1"
 "github:grafana/alloy" = "v1.23.0"
 # The extras install the libraries that the chroma and lastgenre plugins in
 # dot_config/beets/config.yaml.tmpl import. chroma also needs fpcalc from apt.
-"pypi:beets" = { version = "2.14.1", extras = "chroma,lastgenre" }
+"pypi:beets" = { version = "2.15.0", extras = "chroma,lastgenre" }
 "github:tfausak/cabal-gild" = "1.8.4.2"
 "cargo:cargo-cache" = "0.8.3"
 chezmoi = "2.75.0"
@@ -34,7 +34,7 @@ node = "26.15.1"
 "npm:bats-support" = "0.3.0"
 "npm:bobbit" = "0.15.1"
 # Shells out to tesseract, ghostscript, unpaper, and pngquant from apt.
-"pypi:ocrmypdf" = "17.14.2"
+"pypi:ocrmypdf" = "17.15.1"
 ormolu = "0.9.0.0"
 pnpm = "12.30.1"
 prek = "0.6.2"
