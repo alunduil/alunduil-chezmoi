@@ -31,6 +31,15 @@ ghcup
 mise
 Ansible(?:'s)?
 Keybase
+Tailscale(?:'s)?
+Readwise
+Adoptium
+1Password
+ChromeOS
+GitHub
+Google Cloud
+OpenPGP
+Model Context Protocol
 numtide
 containerless
 (?i)devcontainers?
@@ -107,3 +116,6 @@ ANSI
 TUI
 TLS
 TOML
+OWASP(?:'s)?
+SOCKS
+GHC

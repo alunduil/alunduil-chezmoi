@@ -23,6 +23,7 @@ Organised by [Diátaxis](https://diataxis.fr):
   - [Recovering access](docs/how-to/recover-access.md): the Emergency Kit, and rebuilding without the 1Password account.
 - Reference
   - [Bootstrap rules](docs/reference/bootstrap-reference.md)—script prefixes, phases, install sources, secrets.
+  - [Asset register](docs/reference/asset-register.md)—trust boundaries, entry points, external dependencies, and credentials, for threat modeling.
 - Explanation
   - [Architecture](docs/explanation/architecture.md)—how a change travels from an edit to a configured host.
 
