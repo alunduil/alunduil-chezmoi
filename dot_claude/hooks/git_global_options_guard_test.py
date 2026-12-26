@@ -86,7 +86,7 @@ class DecideTest(unittest.TestCase):
             decision("git -C dir reset --hard && git -C dir push origin main"), "deny"
         )
 
-    def test_passes_commands_no_rule_covers(self) -> None:
+    def test_ignores_uncovered_commands(self) -> None:
         self.assert_decisions(
             None,
             [
@@ -140,7 +140,7 @@ class HookProtocolTest(unittest.TestCase):
             [self.hook], input=stdin, capture_output=True, text=True, check=False
         )
 
-    def test_reads_the_rules_from_the_settings_beside_it(self) -> None:
+    def test_reads_rules_from_settings_json(self) -> None:
         result = self.run_hook(
             json.dumps({"tool_input": {"command": "git -C dir push origin main"}})
         )

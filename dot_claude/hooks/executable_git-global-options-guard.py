@@ -5,8 +5,7 @@ Claude Code matches Bash rules against the command text, so
 "Bash(git push*main*)" misses "git -C dir push origin main". This hook removes
 the global options and applies the deny and ask rules from settings.json.
 
-The shell parsing is best effort. It handles the commands Claude usually
-writes, and a command can be written to evade it.
+The shell parsing is best effort. Deliberate evasion gets past it.
 
 An uncaught exception blocks the command, because settings.json sets
 onFailure to "block".
@@ -60,9 +59,9 @@ def substitutions(word: str) -> Iterator[str]:
 
 
 def simple_commands(script: str) -> Iterator[list[str]]:
-    """Split a shell script into commands, each a list of words with their quotes.
+    """Split a shell script into commands, and each command into words.
 
-    Includes commands inside substitutions. Omits redirections, comments, and
+    Words keep their quotes. Includes commands inside substitutions. Omits redirections, comments, and
     heredoc bodies.
     """
     script = HEREDOC.sub(r"\3", script.replace("\\\n", " "))
@@ -128,7 +127,7 @@ def decide(script: str, permissions: dict[str, list[str]]) -> tuple[str, str] | 
 
 
 def hook_response(decision: str, rule: str) -> dict[str, dict[str, str]]:
-    """Build the PreToolUse output that carries a decision."""
+    """Format a decision as PreToolUse hook output."""
     return {
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
