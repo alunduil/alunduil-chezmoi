@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
-# PreToolUse hook: Claude works only in its session's own worktree, so
-# `git worktree add` in a Bash call is blocked. settings.json's
-# blockWritesOutsideWorkingDirectories covers the file-editing tools and
-# removes EnterWorktree.
+# PreToolUse hook: keep Claude in its session's worktree by blocking
+# `git worktree add` in Bash. The blockWritesOutsideWorkingDirectories
+# setting covers the file-editing tools and removes EnterWorktree.
 #
-# Exit 0 = allow; exit 2 = block (per Claude Code's hook protocol).
-# Other non-zero is non-blocking, so parse failures exit 2 explicitly
-# to fail closed.
+# Claude Code blocks a call only on exit 2, so parse failures exit 2 too.
 #
-# This reads command text: a script that adds a worktree itself passes.
+# The hook sees only the command text. It misses a `git worktree add`
+# inside a script that the command runs.
 
 set -euo pipefail
 
@@ -17,8 +15,8 @@ block() {
   exit 2
 }
 
-# Matching only where a command can start lets commit messages and searches
-# mention the phrase.
+# Commit messages and searches can contain the phrase, so match it only
+# where a command can start.
 adds_worktree() {
   local blank=$'[ \t]+'
   local word=$'("[^"]*"|\'[^\']*\'|[^] \t\n;&|"\'])+'
@@ -40,7 +38,7 @@ adds_worktree() {
 command="$(jq -r '.tool_input.command // ""')" ||
   block 'worktree-guard: failed to parse PreToolUse JSON'
 
-# Join continuation lines, so an option and its value sit on one line.
+# The shell treats a backslash-newline as no break in the command.
 command="${command//$'\\\n'/ }"
 
 if adds_worktree "$command"; then
