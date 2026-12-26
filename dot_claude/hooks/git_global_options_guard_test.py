@@ -62,6 +62,8 @@ class DecideTest(unittest.TestCase):
                 "(git -C dir push origin main)",
                 'echo "$(git -C dir push origin main)"',
                 "echo `git -C dir push origin main`",
+                'echo "$(echo "$(echo "$(git -C dir push origin main)")")"',
+                'read -r out <<<"$(git -C dir push origin main)"',
                 "GIT_TRACE=1 timeout 5 /usr/bin/git -C dir push origin main",
                 "git -C dir push 2>&1 origin main",
                 "# don't\ngit -C dir push origin main",
@@ -134,6 +136,8 @@ class HookProtocolTest(unittest.TestCase):
         (root / "hooks").mkdir()
         self.hook = root / "hooks" / "guard.py"
         shutil.copy(SCRIPT, self.hook)
+        for module in ("git_options.py", "shell_commands.py"):
+            shutil.copy(SCRIPT.with_name(module), root / "hooks")
 
     def run_hook(self, stdin: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(

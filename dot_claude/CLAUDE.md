@@ -212,6 +212,11 @@ state outside this checkout.
   Bash as well as the edit tools. For a host config change, file an issue
   in `alunduil-chezmoi`. Exception: edit your auto-memory directory
   (`~/.claude/projects/*/memory/`) freely.
+- Write to GitHub only in repositories owned by `alunduil`,
+  `dungeon-studio`, or `qua-world`. Track an upstream need as an issue in
+  the user's own repository. Draft upstream text for the user to post. A
+  hook blocks writes whose target it can't read, so spell out `OWNER/REPO`
+  in `gh` commands.
 - Installing tools: ask first. Prefer isolation (devcontainer, then
   language-native venv). When a new tool earns its place, decide
   whether it lives in the repo (isolated) or in `alunduil-chezmoi`
