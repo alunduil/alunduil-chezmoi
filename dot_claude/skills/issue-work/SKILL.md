@@ -60,22 +60,22 @@ Raise in chat by default. Escalate to an issue comment when durability matters: 
 
 ## Assignment
 
-An assignee means someone is working on the item now. On a repo the user doesn't control, skip this section.
+An assignee marks an item as in progress. On a repo the user doesn't control, skip this section.
 
 If the issue or its open PR already has an assignee:
 
 - Someone else: surface a go/no-go.
-- The authenticated login: look through the other worktrees in `git worktree list` for one with the PR's branch checked out, or with commits or uncommitted changes for the issue. If one exists, surface a go/no-go naming it. If none does, say so in one line and continue.
+- The authenticated login: check the other worktrees in `git worktree list`. If one has the PR's branch checked out, or holds commits or uncommitted changes for the issue, surface a go/no-go naming it. Otherwise say so in one line and continue.
 
-Then assign the authenticated login to the issue before the first edit, and on a takeover to the PR as well:
+Before the first edit, assign the issue to the authenticated login. On a takeover, assign the PR too:
 
 ```bash
 gh api repos/:owner/:repo/issues/<N>/assignees -f "assignees[]=$(gh api user --jq .login)" --jq '[.assignees[].login]'
 ```
 
-The endpoint takes issue and PR numbers alike and keeps existing assignees. Confirm the login appears in the output: GitHub ignores the request silently without push access.
+`<N>` is the issue or PR number. Existing assignees stay. Confirm the login appears in the output, because GitHub silently ignores the request without push access.
 
-If work stops with no open PR, remove the assignment with the same command plus `--method DELETE`.
+If work stops with no open PR, unassign by adding `--method DELETE` to the command.
 
 ## Working branch
 

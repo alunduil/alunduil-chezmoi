@@ -95,16 +95,16 @@ Push the branch, then open with `mcp__github__create_pull_request`:
   is inferred.
 - `draft: true` — `pr-draft-guard.sh` blocks the call without it.
 
-The create call has no assignee field. On a repo the user controls,
-assign the authenticated login once the PR is open:
+On a repo the user controls, assign the new PR to the authenticated
+login:
 
 ```bash
 gh api repos/:owner/:repo/issues/<PR#>/assignees \
   -f "assignees[]=$(gh api user --jq .login)" --jq '[.assignees[].login]'
 ```
 
-Confirm the login appears in the output: GitHub ignores the request
-silently without push access.
+Confirm the login appears in the output, because GitHub silently
+ignores the request without push access.
 
 ## Scaffold a repo template
 
