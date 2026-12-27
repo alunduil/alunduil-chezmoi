@@ -176,12 +176,12 @@ Other groupings use other tools:
    decimal: `Scored 0.8.` A committed objective below 1.0 adds its
    reason: `Scored 0.8: <reason>.`
 3. List the open issues in the canonical and supporting milestones.
-   While any is open, leave all of the objective's milestones open
-   and its issues in place.
+   The objective closes only when there are none. Otherwise its
+   milestones stay open and its issues stay in place.
 4. Show the user the title, the draft description, the open issues,
    and whether the objective closes. Wait for a yes before any write.
-5. Update the description. With no open issues, close the supporting
-   milestones, then the canonical one.
+5. Update the description. If the objective closes, close the
+   supporting milestones, then the canonical one.
 
 The score is velocity data. Record it as measured. When an objective
 closes short of 1.0 and still matters, carry it into a later-ranked
