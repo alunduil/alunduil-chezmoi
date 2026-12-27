@@ -12,8 +12,8 @@ playbook](https://www.whatmatters.com/resources/google-okr-playbook).
 
 The month prefix ranks objectives by priority: an earlier month ranks
 higher. Work goes to the highest-ranked objective with an open,
-unblocked issue. The objective is scored and closed on the ranked
-month's last day.
+unblocked issue. The objective is scored on the ranked month's last
+day, and closed once none of its issues are open.
 
 ## Shape
 
@@ -175,18 +175,17 @@ Other groupings use other tools:
 2. Append the objective's score, the mean of its key results to one
    decimal: `Scored 0.8.` A committed objective below 1.0 adds its
    reason: `Scored 0.8: <reason>.`
-3. Pick a destination for each open issue in the canonical and
-   supporting milestones: a later-ranked milestone or unset.
-4. Show the user the title, the draft description, and each open
-   issue with its destination. Wait for a yes before any write.
-   Closing can't be undone.
-5. Apply, in order: update the description, move or unset the open
-   issues, close the supporting milestones, close the canonical one.
+3. List the open issues in the canonical and supporting milestones.
+   While any is open, leave all of the objective's milestones open
+   and its issues in place.
+4. Show the user the title, the draft description, the open issues,
+   and whether the objective closes. Wait for a yes before any write.
+5. Update the description. With no open issues, close the supporting
+   milestones, then the canonical one.
 
-The score is velocity data. Record it as measured and close whatever
-it says. When the objective still matters, carry
-it into a later-ranked milestone, restating the key results short of
-1.0.
+The score is velocity data. Record it as measured. When an objective
+closes short of 1.0 and still matters, carry it into a later-ranked
+milestone, restating the key results short of 1.0.
 
 ## Operations
 
