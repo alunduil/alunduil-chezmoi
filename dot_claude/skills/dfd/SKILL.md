@@ -16,17 +16,16 @@ signals are not data — leave them out.
 
 ## Input
 
-Draw from an asset register: the system's zones, principals, trust
-boundaries, assets, entry points, external dependencies, and
-credentials, each verified against the system under a stable ID. A gap
-found there is a missing row; found after drawing, it is a wrong
-diagram.
+Draw from an asset register: a list of the system's zones, principals,
+trust boundaries, assets, entry points, external dependencies, and
+credentials. Each entry has a stable ID and is verified against the
+system.
 
 Use the repo's register, usually `docs/reference/asset-register.md`. If
 it has none, write one there first, following
 <https://github.com/alunduil/alunduil-infrastructure/blob/main/docs/reference/asset-register.md>.
-Cite its IDs for the elements the diagram draws. When the drawing needs
-an element the register lacks, add it to the register first.
+Cite its IDs in the diagram. Before drawing an element the register
+lacks, add it to the register.
 
 ## Components
 

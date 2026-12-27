@@ -56,11 +56,10 @@ check_logins() {
     check_login signal signal-desktop test -s "$HOME/.config/Signal/sql/db.sqlite"
 }
 
-# check_tailscale_setting <setting> <problem>: report <problem> unless
-# <setting> is on.
 check_tailscale_setting() {
-    [[ "$(tailscale get "$1" 2>/dev/null)" == true ]] ||
-        report "tailscale: $2" "sudo tailscale set --$1"
+    local setting=$1 problem=$2
+    [[ "$(tailscale get "$setting" 2>/dev/null)" == true ]] ||
+        report "tailscale: $problem" "sudo tailscale set --$setting"
 }
 
 check_tailscale() {
