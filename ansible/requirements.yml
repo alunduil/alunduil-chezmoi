@@ -1,5 +1,7 @@
 ---
 roles:
   - name: geerlingguy.docker
+    src: https://github.com/geerlingguy/ansible-role-docker
+    scm: git
     version: 8.0.1
 collections: []
