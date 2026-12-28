@@ -247,8 +247,8 @@ behaviour:
 - **Per-project sensors** (tests, linters, type-checkers) — detect
   violations after the fact. Live with the project.
 
-`alunduil/agent-plugins` owns any skill, hook, or MCP server that any
-host could use.
+`alunduil/agent-plugins` owns every skill, hook, or MCP server that
+doesn't depend on one host's setup.
 
 Web and cloud sessions load only the repo checkout, so they can't read
 `~/.claude/` or memory. Put a rule those sessions need in the repo's
