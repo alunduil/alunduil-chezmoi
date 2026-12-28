@@ -22,3 +22,7 @@ gui:
       - yellow
     authorColors:
       "*": cyan
+
+# Renovate already updates lazygit.
+update:
+  days: 0
