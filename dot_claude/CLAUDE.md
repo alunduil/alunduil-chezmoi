@@ -252,6 +252,9 @@ behaviour:
 - **Per-project sensors** (tests, linters, type-checkers) — detect
   violations after the fact. Live with the project.
 
+Build every skill, hook, or MCP server in `alunduil/agent-plugins`
+unless it depends on one host's setup.
+
 Web and cloud sessions load only the repo checkout, so they can't read
 `~/.claude/` or memory. Put a rule those sessions need in the repo's
 `CLAUDE.md`, `.claude/rules/`, or `.claude/skills/`, and make it
