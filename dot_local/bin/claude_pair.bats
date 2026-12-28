@@ -171,7 +171,7 @@ assert_container_stopped() {
 
   run_pair
   [ "$status" -eq 0 ]
-  [[ "$output" == "args:[--model opus --append-system-prompt "*"no GitHub credentials"*"Leave SSH host trust and credentials to the operator"*"] author:[Pair Person]" ]]
+  [[ "$output" == "args:[--model claude-opus-5-5 --append-system-prompt "*"no GitHub credentials"*"Leave SSH host trust and credentials to the operator"*"] author:[Pair Person]" ]]
 }
 
 @test "devcontainer: resumes from CLAUDE_CONFIG_DIR" {
