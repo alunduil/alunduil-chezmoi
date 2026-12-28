@@ -63,7 +63,8 @@ A per-repo `CLAUDE.md` overrides anything here.
 - Before implementing an issue, read its comments and scan recent
   commits in the area to confirm relevance. Surface a go/no-go before
   writing code if anything looks stale, such as tooling the repo no
-  longer uses.
+  longer uses. When an issue asks for Codespace work, treat that part
+  as out of scope and say so.
 
 ## GitHub API budget
 
@@ -216,6 +217,10 @@ state outside this checkout.
   language-native venv). When a new tool earns its place, decide
   whether it lives in the repo (isolated) or in `alunduil-chezmoi`
   (host-wide), and ask the user to confirm.
+- Run devcontainers with the `devcontainer` CLI, locally and in CI.
+  Leave Codespaces out of suggestions, tasks, acceptance criteria, and
+  next steps. Keep `devcontainer.json` standard so contributors can
+  still open the repo in Codespaces.
 - Permission allowlists in `settings.json`: propose read-only commands
   freely, get review for commands that change local state, and leave
   commands that reach remote systems manual.
