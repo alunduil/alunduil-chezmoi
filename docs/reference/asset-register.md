@@ -56,21 +56,13 @@ open the same files and sockets.
 
 Privilege changes inside the host.
 
-| ID | Boundary | Separates |
-| --- | --- | --- |
-| WB-1 | Crostini container | The host from WT-1 |
-| WB-2 | root | WP-4 from the user account |
-| WB-3 | 1Password authorization | The vault in WA-02 from the user account |
-| WB-4 | Development container | WP-5 from the user account |
-| WB-5 | Claude Code permissions | WP-2 from the rest of the user account |
-
-| ID | Enforced by | Crossed without a prompt by |
-| --- | --- | --- |
-| WB-1 | ChromeOS | WP-6, which controls the container |
-| WB-2 | Nothing: `sudo` asks for no password | Any process of the user account |
-| WB-3 | A dialog in WA-02 | A terminal session with a current authorization |
-| WB-4 | Docker | Writes to WA-06's two mounts |
-| WB-5 | Permission rules and WE-04 | A command the rules allow |
+| ID | Boundary | Separates | Enforced by | Crossed without a prompt by |
+| --- | --- | --- | --- | --- |
+| WB-1 | Crostini container | The host from WT-1 | ChromeOS | WP-6, which controls the container |
+| WB-2 | root | WP-4 from the user account | Nothing: `sudo` asks for no password | Any process of the user account |
+| WB-3 | 1Password authorization | The vault in WA-02 from the user account | A dialog in WA-02 | A terminal session with a current authorization |
+| WB-4 | Development container | WP-5 from the user account | Docker | Writes to WA-06's two mounts |
+| WB-5 | Claude Code permissions | WP-2 from the rest of the user account | Permission rules and WE-04 | A command the rules allow |
 
 - WB-2: the user account is also in the `docker` group, which grants root
   through WA-15.
