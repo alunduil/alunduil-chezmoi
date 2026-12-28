@@ -268,13 +268,6 @@ WA-26 are data stores, so they have no `Runs as`.
   when ChromeOS mounts one
 - Exposed to: WE-10
 
-### WA-27: Home Assistant bridge for Claude Code
-
-- Description: a local `mcp-proxy` process each Claude Code session starts.
-  It calls the MCP Server on A-02 over plain HTTP through WA-14's proxy
-- Runs as: WP-2
-- Exposed to: no inbound path
-
 ## Entry points
 
 Interfaces where data or code arrives.
@@ -355,6 +348,7 @@ Third parties the host relies on, and the data each receives.
 | WD-08 | Readwise | Queries from its command-line tool |
 | WD-22 | MusicBrainz and the other services beets queries | Album and track lookups, audio fingerprints |
 | WD-23 | Microsoft | VS Code's extension requests and telemetry (`Unverified`) |
+| WD-25 | Nabu Casa | Claude Code's connections to A-02's MCP Server, with TLS ending on A-02 (`Unverified`) |
 | D-02 | Google Drive | Files written to WA-26 |
 | D-04 | UptimeRobot | Monitor queries and changes |
 | D-07 | Google Cloud | Terraform state and secret reads, run by hand |
@@ -380,7 +374,7 @@ The servers WA-01 registers for Claude Code.
 | --- | --- | --- |
 | `github` | D-09 | WC-05 |
 | `truenas` | WA-05 | WC-07 |
-| `home-assistant` | WA-27 | WC-22 |
+| `home-assistant` | A-02, through WD-25 | WC-22 |
 | `uptimerobot` | D-04 | WC-08 |
 | `cloudflare-dns-analytics`, `cloudflare-graphql` | D-08 | WC-13 |
 | `cloudflare-docs` | D-08 | None |
@@ -624,7 +618,7 @@ host.
 - Scope: its owner's privileges on A-02, administrator, since the MCP Server
   requires one. The integration's Read-only option limits the tools it lists
 - Held in: WA-20, WA-21
-- Consumer: WA-27
+- Consumer: WA-04
 - Unattended: no
 - Source: 1Password
 

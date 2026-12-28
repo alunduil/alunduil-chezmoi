@@ -1,0 +1,3 @@
+{{- $host := includeTemplate "onepassword-read" .onepassword.homeassistant_host | trim -}}
+{{- if $host }}https://{{ $host }}/api/mcp
+{{ end -}}

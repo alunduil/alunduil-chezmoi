@@ -251,15 +251,6 @@ uv = { path = ".mise/locks/pypi-beets/2.15.0~80ccb76d", digest = "sha256:2c7df31
 [tools."pypi:beets".options]
 extras = "chroma,lastgenre"
 
-[[tools."pypi:mcp-proxy"]]
-version = "0.15.4"
-backend = "pypi:mcp-proxy"
-specifiers = ["0.15.4"]
-uv = { path = ".mise/locks/pypi-mcp-proxy/0.15.4~fde0f61c", digest = "sha256:672efd6be19abd09d95bd0e28b20c64932790cdb779db03aeaa7f03276c5b4be" }
-
-[tools."pypi:mcp-proxy".options]
-with = '["socksio"]'
-
 [[tools."pypi:ocrmypdf"]]
 version = "17.15.1"
 backend = "pypi:ocrmypdf"
