@@ -1,8 +1,7 @@
 # Asset register
 
-Lists the workstation for threat modeling: zones, principals, trust
-boundaries, assets, entry points, external dependencies, and
-credentials. The workstation is A-06, `penguin`, in the
+What the workstation runs, holds, and exposes, for threat modeling. It's
+A-06, `penguin`, in the
 [infrastructure asset register](https://github.com/alunduil/alunduil-infrastructure/blob/main/docs/reference/asset-register.md),
 which covers the rest of the estate.
 
@@ -10,15 +9,12 @@ Verified 2026-12-26.
 
 ## Scope
 
-Follows the enumeration [OWASP's threat modeling
-process](https://community.owasp.org/Threat_Modeling_Process) asks for.
-
-Every ID defined here starts with `W`, for workstation. An ID without it,
-such as T-3 or D-09, belongs to the infrastructure register.
+The workstation's IDs start with `W`. An ID without it, such as T-3 or D-09,
+belongs to the infrastructure register.
 
 Out of scope:
 
-- Anything the infrastructure register owns. This page cites its ID.
+- Anything the infrastructure register owns.
 - Software this repository doesn't install, such as browsers and Podman.
 - ChromeOS itself, beyond what it can reach in the container.
 - Repositories cloned onto the host, and what their own tools fetch.
@@ -68,14 +64,12 @@ Privilege changes inside the host.
 | WB-4 | Development container | WP-5 from the user account |
 | WB-5 | Claude Code permissions | WP-2 from the rest of the user account |
 
-How each boundary holds:
-
 | ID | Enforced by | Crossed without a prompt by |
 | --- | --- | --- |
 | WB-1 | ChromeOS | WP-6, which controls the container |
 | WB-2 | Nothing: `sudo` asks for no password | Any process of the user account |
 | WB-3 | A dialog in WA-02 | A terminal session with a current authorization |
-| WB-4 | Docker | Writes to the two mounts WA-06 lists |
+| WB-4 | Docker | Writes to WA-06's two mounts |
 | WB-5 | Permission rules and WE-04 | A command the rules allow |
 
 - WB-2: the user account is also in the `docker` group, which grants root
@@ -366,8 +360,7 @@ Anthropic also receives the hostname of each page a session fetches. It relays
 queries to the services connected to the claude.ai account, such as
 Gmail, Google Drive, Notion, Todoist, and Readwise.
 
-Claude Code's documentation describes [what reaches
-WD-03](https://code.claude.com/docs/en/data-usage) and [its
+See [what reaches WD-03](https://code.claude.com/docs/en/data-usage) and [its
 hosts](https://code.claude.com/docs/en/network-config). `Unverified`:
 whether this account sends error reports.
 
@@ -408,15 +401,15 @@ over HTTPS. That package adds the apt source.
 
 ## Credentials
 
-Covers the credentials this repository deploys and those its installed tools
-store. Fields with a specific meaning:
+Credentials this repository deploys, and those its installed tools store.
 
 - `Held in`: where this host stores it, by asset ID where one exists.
 - `Unattended`: whether a process spends it with nobody present.
 - `Source`: where it comes from. `1Password` means WA-01 reads it from the
   vault, and rotation is an edit there.
 
-`Unverified`: whether a provider's console lists a credential missing here.
+`Unverified`: whether a provider's console holds another credential for this
+host.
 
 ### WC-01: 1Password account
 
