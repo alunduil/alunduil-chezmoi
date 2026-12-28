@@ -1,13 +1,8 @@
 [Unit]
 Description=Home Assistant mounts, read-only over SFTP
-# The homeassistant-workspace session hooks start and stop this unit, so the
+# The homeassistant-workspace session hooks start and stop this target, so the
 # mounts connect only while a session runs. After= makes a start wait until
 # they are mounted.
 Requires=homeassistant-mount@config.service
 Wants=homeassistant-mount@backup.service homeassistant-mount@addon_configs.service
 After=homeassistant-mount@config.service homeassistant-mount@backup.service homeassistant-mount@addon_configs.service
-
-[Service]
-Type=oneshot
-RemainAfterExit=yes
-ExecStart=/usr/bin/true

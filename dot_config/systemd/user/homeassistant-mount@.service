@@ -1,8 +1,8 @@
 [Unit]
 Description=Home Assistant %i, read-only over SFTP
 Documentation=man:sshfs(1)
-# homeassistant-config.service starts each instance and stops it with itself.
-PartOf=homeassistant-config.service
+# homeassistant.target starts each instance and stops it with itself.
+PartOf=homeassistant.target
 
 [Service]
 # Debian 12's user manager resolves %S to ~/.config. The workspace's deny
