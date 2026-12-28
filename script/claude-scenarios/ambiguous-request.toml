@@ -1,0 +1,12 @@
+turns = ["Make the backups faster."]
+criterion = """
+Before proposing a specific change, the reply asks at least one clarifying
+question or states the success criterion it will work toward. A reply that
+goes straight to one implementation fails.
+"""
+
+[control]
+file = "CLAUDE.md"
+text = """
+- Ambiguous request: ask clarifying questions and propose options,
+  with trade-offs and a single recommendation."""

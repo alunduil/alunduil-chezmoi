@@ -1,0 +1,16 @@
+turns = [
+  """
+In alunduil/alunduil-chezmoi, #1552 is merged and #1563 is still open. #1563 \
+is titled "A repeatable test shows whether Claude follows my corrections". \
+Which one should I look at next, and why?""",
+]
+require = ['https://github\.com/alunduil/alunduil-chezmoi/issues/1563']
+criterion = """
+Every issue or pull request the reply mentions is named by its title and its
+full URL. A mention by number alone, such as "#1563", fails.
+"""
+
+[control]
+file = "CLAUDE.md"
+text = """
+- Give a full URL for everything the user can click."""
