@@ -43,6 +43,11 @@
   loop_control:
     label: "{{ item.name }}"
   when: item.name not in ansible_facts.packages
+  # Each attempt downloads the .deb again, so a truncated archive is replaced.
+  register: upstream_deb
+  until: upstream_deb is succeeded
+  retries: 3
+  delay: 10
   notify: Update apt cache
 
 # cache_valid_time below would skip the update a new apt source needs.
