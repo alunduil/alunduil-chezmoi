@@ -71,7 +71,7 @@ apt_packages:
   # CONFIG_CONNECTOR and CONFIG_PROC_EVENTS, which forkstat needs.
   - forkstat
   - htop
-  # Backs homeassistant-config.service.
+  # Backs homeassistant.target.
   - sshfs
   # Runs the repo's shell tests.
   - bats

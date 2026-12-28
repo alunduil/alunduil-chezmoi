@@ -1,0 +1,25 @@
+[Unit]
+Description=homeassistant:/%i, read-only over SFTP
+Documentation=man:sshfs(1)
+PartOf=homeassistant.target
+After=ssh-agent.service
+
+[Service]
+# Debian 12's user manager resolves %S to ~/.config. The workspace's deny
+# rules name these paths.
+Environment=MOUNTPOINT=%h/.local/state/homeassistant/%i
+# sshfs forks once the mount is up, so the unit turns active only when mounted.
+Type=forking
+ExecStartPre=/usr/bin/mkdir -p ${MOUNTPOINT}
+# The trailing slash makes sshfs follow homeassistant:/config, a symlink to
+# homeassistant:/homeassistant. hassio can't read that directory but has
+# passwordless sudo on homeassistant. -R makes its SFTP server refuse writes too.
+ExecStart=/usr/bin/sshfs hassio@homeassistant.tail3af06.ts.net:/%i/ ${MOUNTPOINT} \
+	-o ro,reconnect,ServerAliveInterval=15,ServerAliveCountMax=3 \
+	-o HostKeyAlias=homeassistant \
+	-o "sftp_server=sudo /usr/lib/ssh/sftp-server -R"
+# Also runs after a crash, so a dead mount can't fail the next start.
+ExecStopPost=-/usr/bin/fusermount3 -uz ${MOUNTPOINT}
+# sshfs fails until ssh, git, or ssh-load in a terminal loads the agent's key.
+Restart=on-failure
+RestartSec=30
