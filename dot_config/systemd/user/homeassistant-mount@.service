@@ -1,15 +1,22 @@
 [Unit]
-Description=Home Assistant /%i, read-only over SFTP
+Description=Home Assistant %i, read-only over SFTP
 Documentation=man:sshfs(1)
-# homeassistant-config.service pulls in each instance and stops it with itself.
+# homeassistant-config.service starts each instance and stops it with itself.
 PartOf=homeassistant-config.service
 
 [Service]
+# Debian 12's user manager resolves %S to ~/.config. The workspace's deny
+# rules name these paths.
 Environment=MOUNTPOINT=%h/.local/state/homeassistant/%i
+Environment=REMOTE=/%i
+# sshfs forks once the mount is up, so a starting session waits for it.
 Type=forking
 ExecStartPre=/usr/bin/mkdir -p ${MOUNTPOINT}
-ExecStart=/usr/bin/sshfs hassio@homeassistant.tail3af06.ts.net:/%i ${MOUNTPOINT} \
+# hassio can't read /homeassistant but has passwordless sudo. -R makes the
+# box refuse writes too.
+ExecStart=/usr/bin/sshfs hassio@homeassistant.tail3af06.ts.net:${REMOTE} ${MOUNTPOINT} \
 	-o ro,reconnect,ServerAliveInterval=15,ServerAliveCountMax=3 \
 	-o HostKeyAlias=homeassistant \
 	-o "sftp_server=sudo /usr/lib/ssh/sftp-server -R"
+# Also runs after a crash, so a dead mount can't fail the next start.
 ExecStopPost=-/usr/bin/fusermount3 -uz ${MOUNTPOINT}
