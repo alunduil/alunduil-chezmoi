@@ -49,6 +49,7 @@ Any one fires a go/no-go before writing code:
 - A maintainer comment narrows or vetoes the original scope and the body wasn't updated.
 - Repro fails on the default branch.
 - The issue lacks enough detail to start without guessing.
+- The issue's scope conflicts with an Accepted ADR.
 
 An empty result counts as "no PR" only when the lookup succeeded; re-run one that errored.
 

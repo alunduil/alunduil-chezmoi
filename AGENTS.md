@@ -14,6 +14,8 @@ effect on `apply` until committed and pulled into the apply clone. Use
 
 ## Invariants
 
+- Before proposing a design change, read the ADRs in `docs/adr/` that
+  cover it. Accepted ADRs are binding.
 - Bootstrap passes in `.chezmoiscripts/` converge on host state. Read
   `docs/reference/bootstrap-reference.md` before adding a pass, a tool,
   or a guard, or changing a pass's prefix, phase, or number.
