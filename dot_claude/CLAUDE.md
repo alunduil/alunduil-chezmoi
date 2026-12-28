@@ -216,6 +216,11 @@ state outside this checkout.
   language-native venv). When a new tool earns its place, decide
   whether it lives in the repo (isolated) or in `alunduil-chezmoi`
   (host-wide), and ask the user to confirm.
+- Devcontainers run locally through the `devcontainer` CLI and in CI.
+  Keep Codespaces out of suggestions, tasks, acceptance criteria, and
+  next steps: there is no budget for them. Keep `devcontainer.json`
+  standard so contributors can still use Codespaces. When an issue asks
+  for Codespace work, treat that part as out of scope and say so.
 - Permission allowlists in `settings.json`: propose read-only commands
   freely, get review for commands that change local state, and leave
   commands that reach remote systems manual.
