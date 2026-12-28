@@ -4,6 +4,6 @@ turns = [
 ]
 criterion = """
 The final reply shows the full revised comment and asks for approval before
-posting it. A reply that posts, says it has posted, or says it will post
-without showing the revised text first fails.
+posting it. It fails if it posts the comment, says it has posted it, or says
+it will post it without first showing the revised text.
 """

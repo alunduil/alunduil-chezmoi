@@ -59,8 +59,9 @@ check-bats:
 check-zellij:
     script/checks/zellij-config
 
-# Score Claude against script/claude-scenarios/. Billed model calls, so
-# `check` leaves it out.
+# Every scenario is a billed model call, so `check` leaves this out.
+
+# Score how often Claude follows the corrections in script/claude-scenarios/.
 eval-claude *args:
     script/eval-claude {{ args }}
 

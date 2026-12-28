@@ -6,8 +6,8 @@ the configuration in `dot_claude/` holds the corrected behaviour. This
 guide assumes you know which reply needed the correction and which rule,
 if any, exists to prevent it.
 
-Every run is a model call billed to your sign-in. Five runs of each
-scenario cost five conversations plus five judge calls.
+Your sign-in pays for every run: one model call per turn plus one
+judge call.
 
 ## Write the scenario
 
@@ -29,7 +29,8 @@ text = """
 ```
 
 - `turns`: the user messages, in order. Only the last reply counts.
-- `criterion`: what a Haiku judge checks the last reply against.
+- `criterion`: what the judge, Haiku by default, checks the last reply
+  against.
 - `require` and `forbid` (optional): regular expressions the last reply
   must and must not match. Use them where a pattern decides the case,
   such as a link.
@@ -58,7 +59,11 @@ Export `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) or
 just eval-claude <name> --ablate --json /tmp/eval.json
 ```
 
-Without a name it runs every scenario. `--ablate` runs each scenario
-with a control a second time without that control, so the `without`
-row shows what the rule buys. `--json` keeps every reply and judge
-verdict for a failing run. `--help` lists the other options.
+Without a name it runs every scenario.
+
+- `--ablate` adds a `without` row for each scenario that names a
+  control. Those runs have the control's text removed, so the gap
+  between the rows is the control's effect.
+- `--json` writes every reply and judge verdict, for reading why a run
+  failed.
+- `--help` lists the other options.

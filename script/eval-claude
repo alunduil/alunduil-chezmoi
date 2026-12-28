@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """Score how often Claude follows the corrections in this repo's dot_claude/.
 
-Each scenario in script/claude-scenarios/ replays a conversation that once
-needed a correction and grades Claude's last reply. The runner renders
+Each scenario in script/claude-scenarios/ is a conversation that tests one
+correction; the runner grades Claude's last reply. The runner renders
 dot_claude/ into a temporary CLAUDE_CONFIG_DIR, so the configuration under
 test is this checkout's, loaded the way Claude Code loads ~/.claude. Claude
 runs with no tools and no MCP servers, so a scenario can only produce text.
 
-With --ablate, a scenario that names its control runs a second time with that
-control's text cut from the rendered configuration. The drop in pass rate is
-what the control buys.
+With --ablate, a scenario that names its control also runs with that
+control's text cut from the rendered configuration. The difference in pass
+rate is the control's effect.
 
 Every run and every judge call is a model call on the caller's credential.
-The fresh config directory holds no login, so CLAUDE_CODE_OAUTH_TOKEN or
-ANTHROPIC_API_KEY has to be set.
+The fresh config directory holds no login, so set CLAUDE_CODE_OAUTH_TOKEN or
+ANTHROPIC_API_KEY.
 """
 
 import argparse
@@ -120,7 +120,7 @@ class Tally:
 
 # One model call: (prompt, config dir, session to resume) -> (reply, session).
 Claude = Callable[[str, pathlib.Path, str | None], tuple[str, str]]
-# One judge call: prompt -> the judge's full answer.
+# One judge call: prompt -> reasoning, then a verdict line.
 Judge = Callable[[str], str]
 
 
@@ -309,7 +309,7 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
         action="store_true",
         help="also run each scenario without the control it names",
     )
-    parser.add_argument("--model", help="model under test (default: Claude's own)")
+    parser.add_argument("--model", help="model under test (default: the claude CLI's)")
     parser.add_argument(
         "--judge-model", default="haiku", help="grading model (default: haiku)"
     )
