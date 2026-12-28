@@ -54,9 +54,10 @@ on an unmarked `exit 0`.
 - An `after` pass enables user units through `enable_user_units`. With
   no user systemd manager running, it records them for
   `zz-report-skipped-units`.
-- `host-status` checks only the units in its `system_units` and
-  `user_units` arrays, so a pass or playbook task that enables a unit
-  adds it there.
+- `host-status` checks only the units in its `system_units`,
+  `user_units`, and `upheld_units` arrays, so a pass or playbook task that
+  enables a unit adds it there. A unit that a `default.target.d` drop-in
+  upholds goes in `upheld_units`.
 
 [ADR 0006](../adr/0006-run-units-at-least-privilege.md) sets which
 systemd manager a unit belongs in and what it runs as.

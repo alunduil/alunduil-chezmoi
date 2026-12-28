@@ -35,6 +35,9 @@ user_units=(
     ssh-agent.service systemd-tmpfiles-clean.timer
 )
 
+# default.target upholds these, so they have nothing to enable.
+upheld_units=(run-user-1000-homeassistant-config.mount)
+
 report() {
     printf '%-40s %s\n' "$1" "$2"
 }
@@ -95,9 +98,7 @@ check_units() {
         return
     fi
     check_unit_list --user "$user_enable" "${user_units[@]}"
-    # default.target upholds the mount, so it has nothing to enable.
-    check_unit_list --user 'systemctl --user start' \
-        run-user-1000-homeassistant-config.mount
+    check_unit_list --user 'systemctl --user start' "${upheld_units[@]}"
     # The unit exits at once when 1Password is already running.
     pgrep -x 1password >/dev/null 2>&1 ||
         check_unit_list --user "$user_enable" 1password.service
