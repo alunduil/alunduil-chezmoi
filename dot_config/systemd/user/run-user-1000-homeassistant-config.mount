@@ -1,8 +1,8 @@
 [Unit]
 Description=Home Assistant configuration, read-only over SFTP
 Documentation=man:sshfs(1)
-# default.target.d/homeassistant-config.conf retries the mount while the box
-# is unreachable. Without this limit, it retries every few seconds.
+# default.target retries the mount while the box is unreachable. Unlimited,
+# the retries come every few seconds.
 StartLimitIntervalSec=1min
 StartLimitBurst=1
 
