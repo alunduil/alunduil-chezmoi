@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "Scores how often Claude follows the corrections in dot_claude/.",
+  "devDependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.3.358",
+    "promptfoo": "0.128.0"
+  }
+}

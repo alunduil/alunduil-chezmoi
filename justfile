@@ -61,7 +61,7 @@ check-zellij:
 
 # Model calls cost plan usage, so `check` leaves this out.
 
-# Score how often Claude follows the corrections in script/claude-scenarios/.
+# Score how often Claude follows the corrections in script/claude-eval/.
 eval-claude *args:
     script/eval-claude {{ args }}
 

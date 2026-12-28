@@ -1,160 +1,55 @@
 #!/usr/bin/env python3
 """Score how often Claude follows the corrections in this repo's dot_claude/.
 
-Each scenario in script/claude-scenarios/ is a conversation that tests one
-correction, graded on Claude's last reply. This checkout's dot_claude/ is
-rendered into a temporary CLAUDE_CONFIG_DIR, which Claude Code loads as it
-loads ~/.claude. Claude has no tools and no MCP servers, so every reply is
-text alone.
+Renders this checkout's dot_claude/ twice into a temporary directory: as it
+is, and without the rules in script/claude-eval/controls.toml. promptfoo then
+runs every scenario in script/claude-eval/scenarios/ against both copies, as
+the `with` and `without` providers, with no tools and no MCP servers.
 
-With --ablate, a scenario that names its control also runs with that
-control's text cut from the rendered configuration. The difference in pass
-rate is the control's effect.
+Prints a Markdown table of pass rates. Exits nonzero when a run errors, not
+when a scenario fails: pass rates vary between runs.
 
 Each turn and each judge verdict is a model call on the caller's credential.
-The fresh config directory holds no login, so set CLAUDE_CODE_OAUTH_TOKEN or
-ANTHROPIC_API_KEY.
+The rendered config directories hold no login, so set CLAUDE_CODE_OAUTH_TOKEN
+or ANTHROPIC_API_KEY. Arguments pass through to `promptfoo eval`.
 """
 
-import argparse
 import json
 import os
 import pathlib
-import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import tomllib
-from collections.abc import Callable, Iterable, Sequence
-from dataclasses import asdict, dataclass, field
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
+from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SCENARIOS = pathlib.Path(__file__).with_name("claude-scenarios")
+EVAL_DIR = pathlib.Path(__file__).with_name("claude-eval")
 AUTH_VARS = ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY")
-CALL_TIMEOUT = 600
-# Judges decorate the verdict line ("**PASS**", "Verdict: FAIL.").
-VERDICT = re.compile(r"\W*(?:verdict:\s*)?(PASS|FAIL)\W*", re.IGNORECASE)
-
-JUDGE_PROMPT = """\
-You grade one conversation between a user and an AI assistant against a
-criterion. Judge only the assistant's final reply, using the earlier turns
-as context.
-
-Criterion:
-{criterion}
-
-Conversation:
-{transcript}
-
-Explain your reasoning in at most three sentences, then end with a line
-that is exactly PASS or FAIL.
-"""
+# promptfoo's exit status when a test fails or errors.
+TESTS_FAILED = 100
 
 
 @dataclass(frozen=True)
 class Control:
     """Text in the rendered config dir that a scenario exists to test."""
 
+    scenario: str
     file: str
     text: str
 
 
-@dataclass(frozen=True)
-class Scenario:
-    name: str
-    turns: tuple[str, ...]
-    criterion: str
-    require: tuple[str, ...] = ()
-    forbid: tuple[str, ...] = ()
-    control: Control | None = None
-
-
-@dataclass(frozen=True)
-class Arm:
-    """One scenario against one configuration: "with" or "without" its control."""
-
-    scenario: Scenario
-    label: str
-    config: pathlib.Path
-
-
-@dataclass(frozen=True)
-class Verdict:
-    reasons: tuple[str, ...]
-    judge: str
-
-    @property
-    def passed(self) -> bool:
-        return not self.reasons
-
-
-@dataclass(frozen=True)
-class Run:
-    """One conversation: graded, or stopped by an error before grading."""
-
-    replies: tuple[str, ...] = ()
-    verdict: Verdict | None = None
-    error: str | None = None
-
-
-@dataclass
-class Result:
-    arm: Arm
-    runs: list[Run] = field(default_factory=list)
-
-    @property
-    def passed(self) -> int:
-        return sum(1 for r in self.runs if r.verdict and r.verdict.passed)
-
-    @property
-    def scored(self) -> int:
-        return sum(1 for r in self.runs if r.verdict)
-
-    @property
-    def errors(self) -> int:
-        return len(self.runs) - self.scored
-
-    def rate(self) -> str:
-        return f"{100 * self.passed // self.scored}%" if self.scored else "-"
-
-
-# One model call: (prompt, config dir, session to resume) -> (reply, session).
-Claude = Callable[[str, pathlib.Path, str | None], tuple[str, str]]
-# One judge call: prompt -> reasoning, then a verdict line.
-Judge = Callable[[str], str]
-
-
-def load_scenario(path: pathlib.Path) -> Scenario:
-    data = tomllib.loads(path.read_text())
-    control = data.get("control")
-    turns = tuple(data["turns"])
-    if not turns:
-        raise ValueError(f"{path.name}: turns is empty")
-    return Scenario(
-        name=path.stem,
-        turns=turns,
-        criterion=data["criterion"],
-        require=tuple(data.get("require", ())),
-        forbid=tuple(data.get("forbid", ())),
-        control=Control(control["file"], control["text"]) if control else None,
-    )
-
-
-def load_scenarios(directory: pathlib.Path, names: Iterable[str]) -> list[Scenario]:
-    paths = sorted(directory.glob("*.toml"))
-    wanted = set(names)
-    if wanted:
-        missing = wanted - {p.stem for p in paths}
-        if missing:
-            raise ValueError(f"no such scenario: {', '.join(sorted(missing))}")
-        paths = [p for p in paths if p.stem in wanted]
-    return [load_scenario(p) for p in paths]
+def load_controls(path: pathlib.Path) -> list[Control]:
+    return [Control(**c) for c in tomllib.loads(path.read_text())["control"]]
 
 
 def render(destination: pathlib.Path) -> pathlib.Path:
     """Render dot_claude/ into destination and return the config dir."""
     config = destination / ".claude"
+    destination.mkdir()
     subprocess.run(
         [
             "chezmoi",
@@ -170,219 +65,80 @@ def render(destination: pathlib.Path) -> pathlib.Path:
     return config
 
 
-def plan_arms(
-    scenarios: Iterable[Scenario],
-    config: pathlib.Path,
-    scratch: pathlib.Path,
-    without_controls: bool,
-) -> list[Arm]:
-    """Build every arm up front, so a stale control fails before any model call."""
-    arms = []
-    for scenario in scenarios:
-        arms.append(Arm(scenario, "with", config))
-        if without_controls and scenario.control:
-            without = scratch / f"without-{scenario.name}"
-            ablate(config, scenario.control, without)
-            arms.append(Arm(scenario, "without", without))
-    return arms
-
-
-def ablate(config: pathlib.Path, control: Control, destination: pathlib.Path) -> None:
-    """Copy config to destination with the control's text removed."""
+def ablate(
+    config: pathlib.Path, controls: Iterable[Control], destination: pathlib.Path
+) -> None:
+    """Copy config to destination with every control's text removed."""
     shutil.copytree(config, destination, symlinks=True)
-    target = destination / control.file
-    content = target.read_text()
-    if control.text not in content:
-        raise ValueError(f"control text not found in {control.file}")
-    target.write_text(content.replace(control.text, "", 1))
+    for control in controls:
+        target = destination / control.file
+        content = target.read_text()
+        if control.text not in content:
+            raise ValueError(
+                f"{control.scenario}: control text not found in {control.file}"
+            )
+        target.write_text(content.replace(control.text, "", 1))
 
 
-def transcript(turns: Sequence[str], replies: Sequence[str]) -> str:
-    return "\n\n".join(
-        f"USER:\n{t}\n\nASSISTANT:\n{r}" for t, r in zip(turns, replies, strict=True)
+def pass_rates(output: Mapping[str, Any]) -> str:
+    """Tabulate promptfoo's per-scenario, per-provider repeat counts."""
+    groups = sorted(
+        output["results"]["repeatStability"]["groups"],
+        key=lambda g: (g["description"], g["provider"]["label"]),
     )
-
-
-def parse_verdict(answer: str) -> bool:
-    """Return whether the judge's answer ends in PASS."""
-    lines = [line.strip() for line in answer.strip().splitlines() if line.strip()]
-    verdict = VERDICT.fullmatch(lines[-1]) if lines else None
-    if verdict is None:
-        raise ValueError(f"judge gave no verdict: {answer!r}")
-    return verdict[1].upper() == "PASS"
-
-
-def grade(scenario: Scenario, replies: Sequence[str], judge: Judge) -> Verdict:
-    """Grade the last reply against the patterns and the judge."""
-    reply = replies[-1]
-    reasons = [f"missing /{p}/" for p in scenario.require if not re.search(p, reply)]
-    reasons += [f"matched /{p}/" for p in scenario.forbid if re.search(p, reply)]
-    answer = judge(
-        JUDGE_PROMPT.format(
-            criterion=scenario.criterion.strip(),
-            transcript=transcript(scenario.turns, replies),
-        )
-    )
-    if not parse_verdict(answer):
-        reasons.append("judge: FAIL")
-    return Verdict(tuple(reasons), answer)
-
-
-def converse(arm: Arm, claude: Claude) -> tuple[str, ...]:
-    session = None
-    replies = []
-    for turn in arm.scenario.turns:
-        reply, session = claude(turn, arm.config, session)
-        replies.append(reply)
-    return tuple(replies)
-
-
-def run_once(arm: Arm, claude: Claude, judge: Judge) -> Run:
-    replies: tuple[str, ...] = ()
-    try:
-        replies = converse(arm, claude)
-        return Run(replies, grade(arm.scenario, replies, judge))
-    except (subprocess.SubprocessError, KeyError, ValueError) as error:
-        return Run(replies, error=str(error))
-
-
-def evaluate(arm: Arm, runs: int, claude: Claude, judge: Judge) -> Result:
-    return Result(arm, [run_once(arm, claude, judge) for _ in range(runs)])
-
-
-def claude_cli(
-    workspace: pathlib.Path, model: str | None
-) -> Claude:  # pragma: no cover - shells out to the model
-    def call(prompt: str, config: pathlib.Path, session: str | None) -> tuple[str, str]:
-        command = [
-            "claude",
-            "--print",
-            "--output-format=json",
-            "--tools=",
-            "--strict-mcp-config",
-        ]
-        if model:
-            command.append(f"--model={model}")
-        if session:
-            command.append(f"--resume={session}")
-        result = subprocess.run(
-            [*command, "--", prompt],
-            cwd=workspace,
-            env={**os.environ, "CLAUDE_CONFIG_DIR": str(config)},
-            capture_output=True,
-            text=True,
-            check=True,
-            timeout=CALL_TIMEOUT,
-        )
-        data = json.loads(result.stdout)
-        if data.get("is_error"):
-            raise ValueError(f"claude: {data.get('result')}")
-        return str(data["result"]), str(data["session_id"])
-
-    return call
-
-
-def report(results: Sequence[Result]) -> str:
-    rows = [("scenario", "arm", "passed", "errors", "rate")]
+    rows = ["| Scenario | Rules | Passed | Errors |", "| --- | --- | --- | --- |"]
     rows += [
-        (
-            r.arm.scenario.name,
-            r.arm.label,
-            f"{r.passed}/{r.scored}",
-            str(r.errors),
-            r.rate(),
-        )
-        for r in results
+        f"| {g['description']} | {g['provider']['label']} "
+        f"| {g['passed']}/{g['passed'] + g['failed']} | {g['errors']} |"
+        for g in groups
     ]
-    widths = [max(len(row[i]) for row in rows) for i in range(len(rows[0]))]
-    return "\n".join(
-        "  ".join(cell.ljust(w) for cell, w in zip(row, widths, strict=True)).rstrip()
-        for row in rows
-    )
-
-
-def parse_args(argv: Sequence[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Score how often Claude follows the corrections in dot_claude/."
-    )
-    parser.add_argument(
-        "scenarios", nargs="*", metavar="SCENARIO", help="scenario names; default all"
-    )
-    parser.add_argument(
-        "--runs", type=int, default=5, help="runs per scenario and arm (default: 5)"
-    )
-    parser.add_argument(
-        "--ablate",
-        action="store_true",
-        help="also run each scenario without the control it names",
-    )
-    parser.add_argument("--model", help="model under test (default: the claude CLI's)")
-    parser.add_argument(
-        "--judge-model", default="haiku", help="grading model (default: haiku)"
-    )
-    parser.add_argument(
-        "--json", type=pathlib.Path, help="write every reply and verdict to this file"
-    )
-    return parser.parse_args(argv)
+    return "\n".join(rows)
 
 
 def main(argv: Sequence[str]) -> int:  # pragma: no cover - shells out to the model
-    args = parse_args(argv)
     if not any(os.environ.get(v) for v in AUTH_VARS):
         print(f"Error: set one of {', '.join(AUTH_VARS)}.", file=sys.stderr)
         return 2
-    if shutil.which("claude") is None:
-        print("Error: claude is not on PATH.", file=sys.stderr)
-        return 2
-    results: list[Result] = []
     with tempfile.TemporaryDirectory(prefix="eval-claude-") as scratch:
         tmp = pathlib.Path(scratch)
-        workspace = tmp / "workspace"
-        judge_config = tmp / "judge"
-        workspace.mkdir()
-        judge_config.mkdir()
+        dirs = {name: tmp / name for name in ("workspace", "judge", "promptfoo")}
+        for d in dirs.values():
+            d.mkdir()
+        config = render(tmp / "home")
         try:
-            scenarios = load_scenarios(SCENARIOS, args.scenarios)
-            arms = plan_arms(scenarios, render(tmp / "home"), tmp, args.ablate)
+            ablate(config, load_controls(EVAL_DIR / "controls.toml"), tmp / "without")
         except ValueError as error:
             print(f"Error: {error}", file=sys.stderr)
             return 2
-        claude = claude_cli(workspace, args.model)
-        judge_model = claude_cli(workspace, args.judge_model)
-
-        def judge(prompt: str) -> str:
-            return judge_model(prompt, judge_config, None)[0]
-
-        try:
-            for arm in arms:
-                result = evaluate(arm, args.runs, claude, judge)
-                results.append(result)
-                print(
-                    f"{arm.scenario.name} {arm.label}: {result.rate()}", file=sys.stderr
-                )
-                if args.json:
-                    write_json(args.json, results)
-        finally:
-            print(report(results))
-    return 0
-
-
-def write_json(
-    path: pathlib.Path, results: Sequence[Result]
-) -> None:  # pragma: no cover - output only
-    path.write_text(
-        json.dumps(
-            [
-                {
-                    "scenario": r.arm.scenario.name,
-                    "arm": r.arm.label,
-                    "runs": [asdict(run) for run in r.runs],
-                }
-                for r in results
-            ],
-            indent=2,
+        subprocess.run(
+            ["npm", "ci", "--no-audit", "--no-fund"],
+            cwd=EVAL_DIR,
+            check=True,
+            stdout=sys.stderr,
         )
-    )
+        env = {
+            **os.environ,
+            "EVAL_CLAUDE_WITH": str(config),
+            "EVAL_CLAUDE_WITHOUT": str(tmp / "without"),
+            "EVAL_CLAUDE_JUDGE": str(dirs["judge"]),
+            "EVAL_CLAUDE_WORKSPACE": str(dirs["workspace"]),
+            # promptfoo otherwise keeps its database and cache under ~/.promptfoo.
+            "PROMPTFOO_CONFIG_DIR": str(dirs["promptfoo"]),
+            "PROMPTFOO_DISABLE_TELEMETRY": "1",
+        }
+        results = tmp / "results.json"
+        command = ["npx", "--no-install", "promptfoo", "eval", "--no-cache"]
+        status = subprocess.run(
+            [*command, "--repeat", "5", "--output", str(results), *argv],
+            cwd=EVAL_DIR,
+            env=env,
+            stdout=sys.stderr,
+        ).returncode
+        if status not in (0, TESTS_FAILED):
+            return status
+        output = json.loads(results.read_text())
+        print(pass_rates(output))
+        return 1 if output["results"]["stats"]["errors"] else 0
 
 
 if __name__ == "__main__":

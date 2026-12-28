@@ -11,3 +11,4 @@ key.txt
 **/id_rsa*
 **/id_ed25519*
 **/id_ecdsa*
+node_modules/

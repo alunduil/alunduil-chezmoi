@@ -1,8 +1,8 @@
 name: Claude config
 
 # Model calls cost plan usage, so this runs only when the Claude configuration
-# or a correction scenario changes. Pass rates vary between runs, so the job
-# reports them and never fails on a low rate.
+# or a correction scenario changes. The job fails when a run errors, not on a
+# low pass rate.
 #
 # alunduil-infrastructure's claude-eval provider admits only this file's
 # job_workflow_ref, so renaming or moving it cuts off the token.
@@ -11,7 +11,7 @@ on:
   pull_request:
     paths:
       - dot_claude/**
-      - script/claude-scenarios/**
+      - script/claude-eval/**
       - script/eval-claude
   workflow_dispatch:
 
@@ -50,11 +50,6 @@ jobs:
           mkdir -p ~/.config/chezmoi
           age-keygen -o ~/.config/chezmoi/key.txt
 
-      - name: Install Claude Code
-        run: |
-          script/install/claude-code --bin-dir "$RUNNER_TEMP/bin"
-          echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"
-
       # Identifiers from alunduil-infrastructure's bootstrap outputs
       # claude_eval_workload_identity_provider and claude_eval_reader_email.
       - name: Authenticate to Google Cloud
@@ -73,9 +68,9 @@ jobs:
       - name: Score the scenarios
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ steps.secrets.outputs.token }}
-        run: |
-          script/eval-claude --ablate --json eval-claude.json | tee table.txt
-          { echo '```'; cat table.txt; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
+        run: >-
+          script/eval-claude --no-table --no-progress-bar --output eval-claude.json
+          | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
