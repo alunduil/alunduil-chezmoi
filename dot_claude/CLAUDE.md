@@ -247,8 +247,8 @@ behaviour:
 - **Per-project sensors** (tests, linters, type-checkers) — detect
   violations after the fact. Live with the project.
 
-A skill, hook, or MCP server that any host could use lives in
-`alunduil/agent-plugins`: file its issue there and build it there.
+`alunduil/agent-plugins` owns any skill, hook, or MCP server that any
+host could use.
 `alunduil-chezmoi` keeps only what's specific to this host.
 
 Web and cloud sessions load only the repo checkout, so they can't read
