@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Unit hashes below re-run this script whenever a unit changes.
-# homeassistant target:   {{ include "dot_config/systemd/user/homeassistant.target" | sha256sum }}
-# homeassistant-mount@:   {{ include "dot_config/systemd/user/homeassistant-mount@.service" | sha256sum }}
-# config remote drop-in:  {{ include "dot_config/systemd/user/homeassistant-mount@config.service.d/remote.conf" | sha256sum }}
+# homeassistant target: {{ include "dot_config/systemd/user/homeassistant.target" | sha256sum }}
+# homeassistant-mount@: {{ include "dot_config/systemd/user/homeassistant-mount@.service" | sha256sum }}
 
 set -euo pipefail
 
