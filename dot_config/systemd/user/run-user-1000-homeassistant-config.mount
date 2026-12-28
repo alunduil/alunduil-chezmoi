@@ -11,7 +11,7 @@ StartLimitBurst=1
 What=hassio@homeassistant.tail3af06.ts.net:/homeassistant
 # The homeassistant-workspace deny rules name this path. The unit's file name
 # has to match it, so the UID is fixed at 1000.
-Where=%t/homeassistant/config
+Where=/run/user/1000/homeassistant/config
 Type=fuse.sshfs
 # hassio can't read /homeassistant but has passwordless sudo. -R makes the
 # box refuse writes too.
