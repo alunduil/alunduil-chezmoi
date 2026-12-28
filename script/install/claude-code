@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# For CI. The host's Claude Code comes from Anthropic's installer and updates
+# itself, so it never reads this pin.
+# renovate: datasource=npm depName=@anthropic-ai/claude-code
+CLAUDE_CODE_VERSION="2.1.358"
+
+if [ $# -ne 2 ] || [ "$1" != --bin-dir ]; then
+  echo "usage: ${0##*/} --bin-dir DIR" >&2
+  exit 2
+fi
+BIN_DIR="$2"
+
+prefix="$BIN_DIR/.claude-code"
+npm install --global --prefix "$prefix" "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+ln -sf "$prefix/bin/claude" "$BIN_DIR/claude"
