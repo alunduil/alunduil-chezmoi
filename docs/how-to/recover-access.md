@@ -30,8 +30,8 @@ Without the account, nothing in this repo can restore the vault. Replace each cr
    key item in it. Register the public key in the Home Assistant SSH
    add-on, and on GitHub as both an authentication and a signing key.
 2. Replace the `signingkey` public key in `dot_gitconfig`.
-3. Issue a new token at Codecov, GitHub, Grafana Cloud, TrueNAS, and
-   UptimeRobot, and store each as an API Credential item with the token
-   in its `credential` field.
+3. Issue a new token at Codecov, GitHub, Grafana Cloud, Home Assistant,
+   TrueNAS, and UptimeRobot, and store each as an API Credential item with
+   the token in its `credential` field.
 4. Replace each item ID in `.chezmoidata/onepassword.yaml`.
 5. Revoke every old token at its service.

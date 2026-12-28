@@ -4,7 +4,7 @@ What the workstation runs, holds, and exposes, for threat modeling. The
 [infrastructure asset register](https://github.com/alunduil/alunduil-infrastructure/blob/main/docs/reference/asset-register.md)
 lists the workstation as A-06, `penguin`, and covers the rest of the estate.
 
-Verified 2026-12-26.
+Verified 2026-12-28.
 
 ## Scope
 
@@ -268,6 +268,13 @@ WA-26 are data stores, so they have no `Runs as`.
   when ChromeOS mounts one
 - Exposed to: WE-10
 
+### WA-27: Home Assistant bridge for Claude Code
+
+- Description: a local `mcp-proxy` process each Claude Code session starts.
+  It calls the MCP Server on A-02 over plain HTTP through WA-14's proxy
+- Runs as: WP-2
+- Exposed to: no inbound path
+
 ## Entry points
 
 Interfaces where data or code arrives.
@@ -373,6 +380,7 @@ The servers WA-01 registers for Claude Code.
 | --- | --- | --- |
 | `github` | D-09 | WC-05 |
 | `truenas` | WA-05 | WC-07 |
+| `home-assistant` | WA-27 | WC-22 |
 | `uptimerobot` | D-04 | WC-08 |
 | `cloudflare-dns-analytics`, `cloudflare-graphql` | D-08 | WC-13 |
 | `cloudflare-docs` | D-08 | None |
@@ -609,6 +617,16 @@ host.
 - Consumer: none in this repository, which signs with WC-02
 - Unattended: no
 - Source: the operator
+
+### WC-22: Home Assistant token for Claude Code
+
+- Kind: Home Assistant long-lived access token
+- Scope: its owner's privileges on A-02, administrator, since the MCP Server
+  requires one. The integration's Read-only option limits the tools it lists
+- Held in: WA-20, WA-21
+- Consumer: WA-27
+- Unattended: no
+- Source: 1Password
 
 ## Maintenance
 

@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Registers Home Assistant's MCP Server with Claude Code through a stdio
+# bridge. Claude Code bakes the -e values, token included, into
+# ~/.claude.json.
+#
+# Why run_onchange_after instead of a converging run_before pass:
+#   - _after_: ~/.config/homeassistant/ exists only once files are applied.
+#   - run_onchange, keyed on the hashes below: a change to either input reruns
+#     this script and replaces the stale entry in ~/.claude.json.
+# token-hash: {{ includeTemplate "onepassword-read" .onepassword.homeassistant | sha256sum }}
+# url-hash: {{ include "dot_config/homeassistant/url" | sha256sum }}
+
+set -euo pipefail
+
+# shellcheck source=script/lib/bootstrap.sh
+. "{{ .chezmoi.sourceDir }}/script/lib/bootstrap.sh"
+use_local_bin
+
+read_setting() {
+  local label="$1" file="$HOME/.config/homeassistant/$2"
+  if [ ! -s "$file" ]; then
+    log "home-assistant-mcp: $label missing or empty at $file, skipping"
+    return 1
+  fi
+  cat -- "$file"
+}
+
+url="$(read_setting url url)" || exit 0 # rerun-on: url-hash
+token="$(read_setting token token)" || exit 0 # rerun-on: token-hash
+
+# The registration outlives this apply's PATH, and the shim's path outlives
+# mise bumps.
+mise_bin="$mise_shims/mise"
+if [ ! -x "$mise_bin" ]; then
+  log "home-assistant-mcp: mise not installed, registration retries on the next apply"
+  exit 1
+fi
+if ! "$mise_bin" -C "$HOME" which mcp-proxy >/dev/null 2>&1; then
+  log "home-assistant-mcp: mcp-proxy not installed under mise, registration retries on the next apply"
+  exit 1
+fi
+
+# ALL_PROXY: the tailnet name resolves and routes only inside tailscaled, so
+# the bridge reaches it through tailscaled's SOCKS proxy, with socksio
+# installed alongside mcp-proxy. The port matches etc/default/tailscaled.
+# The traffic stays inside WireGuard, so plain HTTP on 8123 is acceptable.
+#
+# The URL is the integration's main /api/mcp. A per-set /api/mcp/<set> URL
+# ignores the Read-only option.
+#
+# Claude Code starts the server in the session's checkout, whose mise.toml may
+# be untrusted; `-C $HOME` keeps mise from reading it. mise resolves the version
+# on each launch, so a bump leaves ~/.claude.json unchanged.
+reregister_mcp home-assistant \
+  -e "API_ACCESS_TOKEN=${token}" \
+  -e "ALL_PROXY=socks5://localhost:1055" \
+  -- "$mise_bin" -C "$HOME" x -- mcp-proxy --transport streamablehttp "$url"
