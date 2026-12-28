@@ -103,8 +103,8 @@ user_manager_remedy() {
 }
 
 # prepare_user_units NAME UNIT...: reload the user manager so it sees each
-# UNIT. Without a user manager, it records the UNITs under NAME for
-# report_skipped_units and fails.
+# UNIT. Without a user manager, it returns 1 after recording the UNITs under
+# NAME for report_skipped_units.
 prepare_user_units() {
   local name="$1"
   shift
