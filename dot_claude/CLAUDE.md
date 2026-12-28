@@ -63,7 +63,8 @@ A per-repo `CLAUDE.md` overrides anything here.
 - Before implementing an issue, read its comments and scan recent
   commits in the area to confirm relevance. Surface a go/no-go before
   writing code if anything looks stale, such as tooling the repo no
-  longer uses.
+  longer uses. When an issue asks for Codespace work, treat that part
+  as out of scope and say so.
 
 ## GitHub API budget
 
@@ -212,15 +213,14 @@ state outside this checkout.
   Bash as well as the edit tools. For a host config change, file an issue
   in `alunduil-chezmoi`. Exception: edit your auto-memory directory
   (`~/.claude/projects/*/memory/`) freely.
-- Installing tools: ask first. Prefer isolation (devcontainer, then
-  language-native venv). When a new tool earns its place, decide
-  whether it lives in the repo (isolated) or in `alunduil-chezmoi`
-  (host-wide), and ask the user to confirm.
-- Devcontainers run locally through the `devcontainer` CLI and in CI.
-  Keep Codespaces out of suggestions, tasks, acceptance criteria, and
-  next steps: there is no budget for them. Keep `devcontainer.json`
-  standard so contributors can still use Codespaces. When an issue asks
-  for Codespace work, treat that part as out of scope and say so.
+- Installing tools: ask first. Prefer isolation (devcontainer through
+  the `devcontainer` CLI locally and in CI, then language-native venv).
+  When a new tool earns its place, decide whether it lives in the repo
+  (isolated) or in `alunduil-chezmoi` (host-wide), and ask the user to
+  confirm.
+- Leave Codespaces out of suggestions, tasks, acceptance criteria, and
+  next steps. Keep `devcontainer.json` standard so contributors can
+  still use them.
 - Permission allowlists in `settings.json`: propose read-only commands
   freely, get review for commands that change local state, and leave
   commands that reach remote systems manual.
