@@ -1,13 +1,15 @@
 import json
 import pathlib
-import runpy
 import subprocess
 import tempfile
 import unittest
-from types import SimpleNamespace
+
+from github_owner_guard.mcp import check_mcp
+from github_owner_guard.owners import Blocked
+from github_owner_guard.shell import Shell
+from shell_commands import simple_commands
 
 SCRIPT = pathlib.Path(__file__).with_name("executable_github-owner-guard.py")
-guard = SimpleNamespace(**runpy.run_path(str(SCRIPT)))
 
 
 class BashTest(unittest.TestCase):
@@ -32,11 +34,11 @@ class BashTest(unittest.TestCase):
             )
 
     def reason(self, script: str, cwd: str = "own", gh_repo: str = "") -> str:
-        shell = guard.Shell(str(self.root / cwd), gh_repo)
+        shell = Shell(str(self.root / cwd), gh_repo)
         try:
-            for words in guard.simple_commands(script):
+            for words in simple_commands(script):
                 shell.run(words)
-        except guard.Blocked as blocked:
+        except Blocked as blocked:
             return str(blocked)
         return ""
 
@@ -246,8 +248,8 @@ class BashTest(unittest.TestCase):
 class McpTest(unittest.TestCase):
     def blocked(self, tool: str, **arguments: str) -> bool:
         try:
-            guard.check_mcp(tool, arguments)
-        except guard.Blocked:
+            check_mcp(tool, arguments)
+        except Blocked:
             return True
         return False
 

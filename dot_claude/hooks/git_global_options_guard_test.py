@@ -62,7 +62,6 @@ class DecideTest(unittest.TestCase):
                 "(git -C dir push origin main)",
                 'echo "$(git -C dir push origin main)"',
                 "echo `git -C dir push origin main`",
-                'echo "$(echo "$(echo "$(git -C dir push origin main)")")"',
                 'read -r out <<<"$(git -C dir push origin main)"',
                 "GIT_TRACE=1 timeout 5 /usr/bin/git -C dir push origin main",
                 "git -C dir push 2>&1 origin main",
@@ -70,6 +69,12 @@ class DecideTest(unittest.TestCase):
                 "cat <<EOF\ndon't\nEOF\ngit -C dir push origin main",
             ],
         )
+
+    def test_reads_nested_substitutions(self) -> None:
+        script = "git -C dir push origin main"
+        for _ in range(3):
+            script = f'echo "$({script})"'
+        self.assert_decisions("deny", [script])
 
     def test_asks_for_ask_rules(self) -> None:
         self.assert_decisions(
