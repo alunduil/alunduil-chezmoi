@@ -1,9 +1,8 @@
 # Asset register
 
-What the workstation runs, holds, and exposes, for threat modeling. It's
-A-06, `penguin`, in the
-[infrastructure asset register](https://github.com/alunduil/alunduil-infrastructure/blob/main/docs/reference/asset-register.md),
-which covers the rest of the estate.
+What the workstation runs, holds, and exposes, for threat modeling. The
+[infrastructure asset register](https://github.com/alunduil/alunduil-infrastructure/blob/main/docs/reference/asset-register.md)
+lists the workstation as A-06, `penguin`, and covers the rest of the estate.
 
 Verified 2026-12-26.
 
@@ -25,7 +24,7 @@ on the verification date.
 
 ## Zones
 
-Network positions with a path to the host, beyond T-1 to T-3.
+Network positions other than T-1, T-2, and T-3 with a path to the host.
 
 | ID | Name | Who is in it |
 | --- | --- | --- |
@@ -49,8 +48,8 @@ Identities that act on the host.
 | WP-5 | Container session | The user of a development container | WA-06 |
 | WP-6 | ChromeOS | The container's host | WT-1 |
 
-WP-1, WP-2, and WP-3 are the same Linux user. Each can
-open the same files and sockets.
+WP-1, WP-2, and WP-3 are the same Linux user, so each can open whatever the
+others can.
 
 ## Trust boundaries
 
@@ -113,9 +112,9 @@ WA-26 are data stores, so they have no `Runs as`.
 
 ### WA-05: TrueNAS server for Claude Code
 
-- Description: local process that each Claude Code session starts, which
-  calls A-01's API through WA-14's proxy. It doesn't verify A-01's
-  certificate (#1151)
+- Description: a local process each Claude Code session starts. It calls
+  A-01's API through WA-14's proxy, without verifying A-01's certificate
+  (#1151)
 - Runs as: WP-2
 - Exposed to: no inbound path
 
@@ -123,15 +122,16 @@ WA-26 are data stores, so they have no `Runs as`.
 
 - Description: opt-in Claude Code sessions inside a repository's development
   container. The container mounts the worktree and its clone's Git directory,
-  both writable. It receives WC-12 and no other credential from this host
+  both writable. The container receives WC-12 and no other credential from
+  this host
 - Runs as: WP-5
 - Exposed to: WE-05
 
 ### WA-07: Zellij
 
-- Description: terminal multiplexer. Its status bar plugin runs scripts that
-  call GitHub every 60 seconds in each tab that uses the pair layout. A
-  hook script picks the command to restore in each pane
+- Description: terminal multiplexer. In each tab with the pair layout, its
+  status bar plugin calls GitHub every minute. A hook script picks the command
+  to restore in each pane
 - Runs as: WP-1
 - Exposed to: no inbound path
 
@@ -154,16 +154,15 @@ WA-26 are data stores, so they have no `Runs as`.
 
 - Description: `git-worktree-poi` hourly and `git-poi-all` weekly. Both ask
   GitHub for pull request state, then delete branches, worktrees, and
-  development containers. A trash directory keeps a deleted worktree's untracked
-  and ignored files for 14 days, except build directories such as
-  `node_modules`
+  development containers. Untracked and ignored files from a deleted worktree,
+  such as `.env`, stay in a trash directory for 14 days
 - Runs as: WP-3
 - Exposed to: no inbound path
 
 ### WA-11: Cache and temporary file cleanup
 
-- Description: `dev-cache-gc` daily, and the systemd cleaners for the user's
-  caches, downloads, and trash, and for `/tmp`
+- Description: `dev-cache-gc`, and the systemd cleaners for `/tmp` and for
+  the user's caches, downloads, and trash
 - Runs as: WP-3, and WP-4 for `/tmp`
 - Exposed to: no inbound path
 
@@ -263,8 +262,8 @@ WA-26 are data stores, so they have no `Runs as`.
 ### WA-26: ChromeOS shares
 
 - Description: folders ChromeOS mounts into the container. The user account can
-  write to the operator's Google Drive through one. Beets looks for a media
-  share in another
+  write to the operator's Google Drive through one. Beets uses a media share
+  when ChromeOS mounts one
 - Exposed to: WE-10
 
 ## Entry points
@@ -287,7 +286,7 @@ Interfaces where data or code arrives.
 ### WE-01: Loopback ports
 
 No TCP port on the host listens beyond loopback. Unless `shields-up` is on,
-WA-14 forwards inbound T-3 connections there anyway. `host-status` reports a
+WA-14 still forwards inbound T-3 connections to those ports. `host-status` reports a
 host with the setting off.
 
 With the setting off, a T-3 device can use WA-14's proxy to connect onward as
@@ -311,8 +310,8 @@ Each hook runs as the user account.
 | `worktree-guard` | Before a shell command | Blocks `git worktree add` |
 | `hook-edit-guard` | After a file edit | Runs the pre-commit hooks of the edited file's repository |
 
-Editing a file therefore runs code chosen by the repository's hook
-configuration.
+Editing a file in a repository runs code that repository's hook
+configuration chooses.
 
 ### WE-05: Content a session reads
 
@@ -359,8 +358,9 @@ Anthropic also receives the hostname of each page a session fetches. It relays
 queries to the services connected to the claude.ai account, such as
 Gmail, Google Drive, Notion, Todoist, and Readwise.
 
-See [what reaches WD-03](https://code.claude.com/docs/en/data-usage) and [its
-hosts](https://code.claude.com/docs/en/network-config). `Unverified`:
+Claude Code documents [what reaches
+WD-03](https://code.claude.com/docs/en/data-usage) and [the hosts it
+contacts](https://code.claude.com/docs/en/network-config). `Unverified`:
 whether this account sends error reports.
 
 ### Model Context Protocol servers
@@ -610,6 +610,6 @@ host.
 
 ## Maintenance
 
-Adding or removing an asset, entry point, dependency, or credential
-updates this register in the same pull request, and the verification
-date at the top changes with it. IDs aren't reused.
+When a pull request adds or removes an asset, entry point, dependency, or
+credential, update this register and its verification date in the same pull
+request. Don't reuse IDs.
