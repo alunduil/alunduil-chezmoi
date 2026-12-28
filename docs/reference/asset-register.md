@@ -137,7 +137,8 @@ principal. `Exposed to` lists paths from outside the user account.
 ### WA-07: Zellij
 
 - Description: terminal multiplexer. Its status bar plugin runs scripts that
-  call GitHub every 60 seconds in each tab that uses the pair layout
+  call GitHub every 60 seconds in each tab that uses the pair layout. A
+  hook script picks the command to restore in each pane
 - Runs as: WP-1
 - Exposed to: no inbound path
 
@@ -161,7 +162,8 @@ principal. `Exposed to` lists paths from outside the user account.
 - Description: `git-worktree-poi` hourly and `git-poi-all` weekly. Both ask
   GitHub for pull request state, then delete branches, worktrees, and
   development containers. A trash directory keeps a deleted worktree's untracked
-  and ignored files for 14 days
+  and ignored files for 14 days, except build directories such as
+  `node_modules`
 - Runs as: WP-3
 - Exposed to: no inbound path
 
@@ -294,6 +296,10 @@ Interfaces where data or code arrives.
 No TCP port on the host listens beyond loopback. Unless `shields-up` is on,
 WA-14 forwards inbound T-3 connections there anyway. `host-status` reports a
 host with the setting off.
+
+With the setting off, a T-3 device can use WA-14's proxy to connect onward as
+this host. Development servers and published container ports are exposed too,
+while they run.
 
 ### WE-02: Tailscale's own ports
 
