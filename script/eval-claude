@@ -2,16 +2,16 @@
 """Score how often Claude follows the corrections in this repo's dot_claude/.
 
 Each scenario in script/claude-scenarios/ is a conversation that tests one
-correction; the runner grades Claude's last reply. The runner renders
-dot_claude/ into a temporary CLAUDE_CONFIG_DIR, so the configuration under
-test is this checkout's, loaded the way Claude Code loads ~/.claude. Claude
-runs with no tools and no MCP servers, so a scenario can only produce text.
+correction, graded on Claude's last reply. This checkout's dot_claude/ is
+rendered into a temporary CLAUDE_CONFIG_DIR, which Claude Code loads as it
+loads ~/.claude. Claude has no tools and no MCP servers, so every reply is
+text alone.
 
 With --ablate, a scenario that names its control also runs with that
 control's text cut from the rendered configuration. The difference in pass
 rate is the control's effect.
 
-Every run and every judge call is a model call on the caller's credential.
+Each turn and each judge verdict is a model call on the caller's credential.
 The fresh config directory holds no login, so set CLAUDE_CODE_OAUTH_TOKEN or
 ANTHROPIC_API_KEY.
 """

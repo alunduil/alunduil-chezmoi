@@ -1,11 +1,11 @@
 name: Claude config
 
-# Scores the Claude configuration against its correction scenarios. Every
-# scenario is a billed model call, so this runs only when the configuration or
-# a scenario changes, and it reports without failing on a low pass rate.
+# Model calls cost plan usage, so this runs only when the Claude configuration
+# or a correction scenario changes. Pass rates vary between runs, so the job
+# reports them and never fails on a low rate.
 #
 # alunduil-infrastructure's claude-eval provider admits only this file's
-# job_workflow_ref, so renaming or moving it revokes the token.
+# job_workflow_ref, so renaming or moving it cuts off the token.
 
 on:
   pull_request:

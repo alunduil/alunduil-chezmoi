@@ -59,7 +59,7 @@ check-bats:
 check-zellij:
     script/checks/zellij-config
 
-# Every scenario is a billed model call, so `check` leaves this out.
+# Model calls cost plan usage, so `check` leaves this out.
 
 # Score how often Claude follows the corrections in script/claude-scenarios/.
 eval-claude *args:

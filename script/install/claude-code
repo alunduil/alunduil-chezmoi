@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# For CI. The host's Claude Code comes from Anthropic's installer and updates
-# itself, so it never reads this pin.
+# CI installs Claude Code at this pin. The host's copy comes from Anthropic's
+# installer and updates itself.
 # renovate: datasource=npm depName=@anthropic-ai/claude-code
 CLAUDE_CODE_VERSION="2.1.358"
 

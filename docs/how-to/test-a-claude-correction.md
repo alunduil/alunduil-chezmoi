@@ -52,9 +52,9 @@ control text no longer matches its file. Copy it again.
 
 ## Run the scenarios
 
-A pull request that changes `dot_claude/` or a scenario runs every
-scenario with `--ablate` in CI. The pass rates appear in the job summary
-of the **Score Claude against its corrections** check.
+CI runs every scenario with `--ablate` on a pull request that changes
+`dot_claude/` or a scenario. The pass rates appear in the job summary of
+the **Score Claude against its corrections** check.
 
 To run them yourself, export `CLAUDE_CODE_OAUTH_TOKEN` (from
 `claude setup-token`) or `ANTHROPIC_API_KEY`, then run:
