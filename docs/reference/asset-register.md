@@ -298,7 +298,7 @@ WA-14 forwards inbound T-3 connections there anyway. `host-status` reports a
 host with the setting off.
 
 With the setting off, a T-3 device can use WA-14's proxy to connect onward as
-this host. Development servers and published container ports are exposed too,
+this host. It can also reach development servers and published container ports
 while they run.
 
 ### WE-02: Tailscale's own ports
