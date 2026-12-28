@@ -13,8 +13,8 @@ Verified 2026-12-26.
 Follows the enumeration [OWASP's threat modeling
 process](https://community.owasp.org/Threat_Modeling_Process) asks for.
 
-Every ID defined here starts with `W`. An ID without it, such as T-3 or
-D-09, belongs to the infrastructure register.
+Every ID defined here starts with `W`, for workstation. An ID without it,
+such as T-3 or D-09, belongs to the infrastructure register.
 
 Out of scope:
 
