@@ -1,5 +1,6 @@
-# Rules the `without` provider runs without, each copied exactly from `file`
-# under dot_claude/. A scenario's `without` row measures its rule.
+# Rules cut from the `without` provider's configuration, each copied exactly
+# from `file` under dot_claude/. A scenario's `without` row shows its rule's
+# effect.
 
 [[control]]
 scenario = "ambiguous-request"

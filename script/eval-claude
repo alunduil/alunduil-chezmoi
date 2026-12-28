@@ -9,7 +9,7 @@ the `with` and `without` providers, with no tools and no MCP servers.
 Prints a Markdown table of pass rates. Exits nonzero when a run errors, not
 when a scenario fails: pass rates vary between runs.
 
-Each turn and each judge verdict is a model call on the caller's credential.
+Each run and its judge verdict are model calls on the caller's credential.
 The rendered config directories hold no login, so set CLAUDE_CODE_OAUTH_TOKEN
 or ANTHROPIC_API_KEY. Arguments pass through to `promptfoo eval`.
 """
@@ -97,7 +97,7 @@ def pass_rates(output: Mapping[str, Any]) -> str:
     return "\n".join(rows)
 
 
-def prepare(tmp: pathlib.Path) -> dict[str, str]:  # pragma: no cover - chezmoi
+def prepare(tmp: pathlib.Path) -> dict[str, str]:  # pragma: no cover - runs chezmoi
     """Build the directories promptfooconfig.yaml reads; return their variables."""
     with_rules = render(tmp / "home")
     ablate(with_rules, load_controls(EVAL_DIR / "controls.toml"), tmp / "without")

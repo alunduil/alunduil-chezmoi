@@ -1,5 +1,6 @@
 # script/eval-claude sets the EVAL_CLAUDE_* paths: two rendered copies of
-# dot_claude/, and an empty working directory so no project CLAUDE.md loads.
+# dot_claude/, an empty config for the judge, and an empty working directory
+# so no project CLAUDE.md loads.
 description: Claude follows the corrections in dot_claude/
 
 prompts:

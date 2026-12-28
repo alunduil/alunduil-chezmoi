@@ -7,8 +7,8 @@ with and without the rule written for it. This guide assumes you know
 which reply needed the correction and which rule, if any, exists to
 prevent it.
 
-Your sign-in pays for every run: one model call per scenario plus one
-judge call.
+Your sign-in pays for every run: one model call for the reply and one
+for the judge.
 
 ## Write the scenario
 
