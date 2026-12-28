@@ -6,4 +6,4 @@ set -euo pipefail
 . "{{ .chezmoi.sourceDir }}/script/lib/bootstrap.sh"
 
 # Starting now would fail the apply wherever the box is unreachable.
-enable_user_units --at-login homeassistant-config homeassistant-config.service
+enable_user_units_at_login homeassistant-config homeassistant-config.service

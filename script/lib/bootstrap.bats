@@ -104,7 +104,7 @@ with_user_manager() { systemctl() { printf '%s\n' "$*" >>"$WORK/systemctl.log"; 
 
 @test "an at-login unit is enabled without starting" {
   with_user_manager
-  enable_user_units --at-login homeassistant-config homeassistant-config.service
+  enable_user_units_at_login homeassistant-config homeassistant-config.service
   grep -qx -- '--user enable homeassistant-config.service' "$WORK/systemctl.log"
 }
 
