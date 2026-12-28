@@ -56,8 +56,8 @@ A pull request that changes `dot_claude/` or a scenario runs every
 scenario with `--ablate` in CI. The pass rates appear in the job summary
 of the **Score Claude against its corrections** check.
 
-To run them yourself, export `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) or
-`ANTHROPIC_API_KEY`, then run:
+To run them yourself, export `CLAUDE_CODE_OAUTH_TOKEN` (from
+`claude setup-token`) or `ANTHROPIC_API_KEY`, then run:
 
 ```bash
 just eval-claude <name> --ablate --json /tmp/eval.json
