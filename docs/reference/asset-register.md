@@ -76,7 +76,8 @@ Privilege changes inside the host.
 ## Assets
 
 What this repository installs or configures. `Runs as` names the
-principal. `Exposed to` lists paths from outside the user account.
+principal. `Exposed to` lists paths from outside the user account. WA-19 to
+WA-26 are data stores, so they have no `Runs as`.
 
 ### WA-01: Home and system apply
 
