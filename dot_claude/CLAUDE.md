@@ -13,6 +13,13 @@ A per-repo `CLAUDE.md` overrides anything here.
 - When a change embeds a non-obvious decision (architecture, naming,
   trade-off, scope), present the options and wait for an answer before
   editing files.
+- Before recommending a design, read the committed ADRs, configuration,
+  and docs in each repository the design touches. Recommend only
+  options that every Accepted ADR allows.
+- Treat open issues, open PRs, and Proposed ADRs as proposals.
+  Committed decisions outrank them.
+- To depart from an Accepted ADR, first propose superseding it. Cite
+  the part of its reasoning that no longer holds.
 
 ## Messages
 
