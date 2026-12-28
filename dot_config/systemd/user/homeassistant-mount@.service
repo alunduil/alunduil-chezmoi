@@ -3,6 +3,7 @@ Description=Home Assistant %i, read-only over SFTP
 Documentation=man:sshfs(1)
 # homeassistant.target starts each instance and stops it with itself.
 PartOf=homeassistant.target
+After=ssh-agent.service
 
 [Service]
 # Debian 12's user manager resolves %S to ~/.config. The workspace's deny
@@ -20,3 +21,7 @@ ExecStart=/usr/bin/sshfs hassio@homeassistant.tail3af06.ts.net:${REMOTE} ${MOUNT
 	-o "sftp_server=sudo /usr/lib/ssh/sftp-server -R"
 # Also runs after a crash, so a dead mount can't fail the next start.
 ExecStopPost=-/usr/bin/fusermount3 -uz ${MOUNTPOINT}
+# Only a terminal can load the agent's key, so sshfs fails until someone runs
+# ssh, git, or ssh-load there. Retrying mounts within RestartSec of that.
+Restart=on-failure
+RestartSec=30

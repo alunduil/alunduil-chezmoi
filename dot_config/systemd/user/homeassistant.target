@@ -1,7 +1,8 @@
 [Unit]
 Description=Home Assistant mounts, read-only over SFTP
-# Not enabled, so the mounts connect only while it is started by hand. After=
-# makes a start wait until they are mounted.
-Requires=homeassistant-mount@config.service
-Wants=homeassistant-mount@backup.service homeassistant-mount@addon_configs.service
-After=homeassistant-mount@config.service homeassistant-mount@backup.service homeassistant-mount@addon_configs.service
+# Wants= rather than Requires=, so the target stays up while a mount waits
+# for its key.
+Wants=homeassistant-mount@config.service homeassistant-mount@backup.service homeassistant-mount@addon_configs.service
+
+[Install]
+WantedBy=default.target
