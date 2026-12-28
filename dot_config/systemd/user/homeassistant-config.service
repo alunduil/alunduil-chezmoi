@@ -1,8 +1,8 @@
 [Unit]
 Description=Home Assistant /config, read-only over SFTP
 Documentation=man:sshfs(1)
-# The homeassistant-workspace session hooks start and stop this unit, so it
-# connects only while a session runs.
+# Runs from login, so the workspace sessions always find the mount without
+# starting or stopping it.
 
 [Service]
 # Debian 12's user manager resolves %S to ~/.config. The workspace's deny
@@ -19,3 +19,10 @@ ExecStart=/usr/bin/sshfs hassio@homeassistant.tail3af06.ts.net:/config ${MOUNTPO
 	-o "sftp_server=sudo /usr/lib/ssh/sftp-server -R"
 # Also runs after a crash, so a dead mount can't fail the next start.
 ExecStopPost=-/usr/bin/fusermount3 -uz ${MOUNTPOINT}
+# Retries while the box is down at login. The delay keeps the restarts under
+# systemd's start rate limit, which would stop them for good.
+Restart=on-failure
+RestartSec=1min
+
+[Install]
+WantedBy=default.target
