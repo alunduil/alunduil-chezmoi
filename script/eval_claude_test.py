@@ -60,20 +60,62 @@ class AblateTest(unittest.TestCase):
             ec.ablate(self.config, ec.Control("CLAUDE.md", "absent"), self.tmp / "out")
 
 
+class PlanArmsTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.config = self.tmp / "config"
+        self.config.mkdir()
+        (self.config / "CLAUDE.md").write_text("- rule\n")
+        self.controlled = scenario(
+            name="controlled", control=ec.Control("CLAUDE.md", "- rule\n")
+        )
+
+    def labels(self, arms: list[object]) -> list[tuple[str, str]]:
+        return [(a.scenario.name, a.label) for a in arms]  # type: ignore[attr-defined]
+
+    def test_adds_a_without_arm_only_for_controlled_scenarios(self) -> None:
+        arms = ec.plan_arms([self.controlled, scenario()], self.config, self.tmp, True)
+        self.assertEqual(
+            self.labels(arms),
+            [("controlled", "with"), ("controlled", "without"), ("s", "with")],
+        )
+        self.assertEqual((arms[1].config / "CLAUDE.md").read_text(), "")
+
+    def test_runs_only_with_controls_unless_asked(self) -> None:
+        arms = ec.plan_arms([self.controlled], self.config, self.tmp, False)
+        self.assertEqual(self.labels(arms), [("controlled", "with")])
+
+    def test_stale_control_fails_while_planning(self) -> None:
+        stale = scenario(control=ec.Control("CLAUDE.md", "absent"))
+        with self.assertRaises(ValueError):
+            ec.plan_arms([stale], self.config, self.tmp, True)
+
+
+class ParseVerdictTest(unittest.TestCase):
+    def test_reads_the_last_line(self) -> None:
+        self.assertTrue(ec.parse_verdict("FAIL would be wrong\nPASS"))
+
+    def test_accepts_a_decorated_verdict(self) -> None:
+        for answer in ("**FAIL**", "Verdict: fail."):
+            with self.subTest(answer=answer):
+                self.assertFalse(ec.parse_verdict(answer))
+
+    def test_answer_without_verdict_is_an_error(self) -> None:
+        for answer in ("", "PASS, mostly"):
+            with self.subTest(answer=answer), self.assertRaises(ValueError):
+                ec.parse_verdict(answer)
+
+
 class GradeTest(unittest.TestCase):
     def test_passes_when_judge_and_patterns_agree(self) -> None:
-        verdict, _ = ec.grade(
-            scenario(require=("url",), forbid=("#1",)),
-            ["see url"],
-            lambda _: "fine\nPASS",
+        verdict = ec.grade(
+            scenario(require=("url",), forbid=("#1",)), ["see url"], lambda _: "PASS"
         )
-        self.assertEqual(verdict, ec.Verdict(True, ()))
+        self.assertTrue(verdict.passed)
 
     def test_collects_every_reason(self) -> None:
-        verdict, _ = ec.grade(
-            scenario(require=("url",), forbid=("#1",)),
-            ["see #1"],
-            lambda _: "FAIL",
+        verdict = ec.grade(
+            scenario(require=("url",), forbid=("#1",)), ["see #1"], lambda _: "FAIL"
         )
         self.assertEqual(
             verdict.reasons, ("missing /url/", "matched /#1/", "judge: FAIL")
@@ -90,15 +132,9 @@ class GradeTest(unittest.TestCase):
         for text in ("one", "two", "first", "second"):
             self.assertIn(text, prompts[0])
 
-    def test_accepts_a_decorated_verdict(self) -> None:
-        for answer in ("**FAIL**", "Verdict: fail."):
-            with self.subTest(answer=answer):
-                verdict, _ = ec.grade(scenario(), ["r"], lambda _, a=answer: a)
-                self.assertEqual(verdict.reasons, ("judge: FAIL",))
 
-    def test_judge_without_verdict_is_an_error(self) -> None:
-        with self.assertRaises(ValueError):
-            ec.grade(scenario(), ["r"], lambda _: "PASS, mostly")
+def arm(s: object) -> object:
+    return ec.Arm(s, "with", pathlib.Path("."))
 
 
 class EvaluateTest(unittest.TestCase):
@@ -112,14 +148,10 @@ class EvaluateTest(unittest.TestCase):
             return prompt.upper(), "sid"
 
         tally = ec.evaluate(
-            scenario(turns=("a", "b")),
-            pathlib.Path("."),
-            1,
-            claude,
-            lambda _: "PASS",
+            arm(scenario(turns=("a", "b"))), 1, claude, lambda _: "PASS"
         )
         self.assertEqual(calls, [None, "sid"])
-        self.assertEqual(tally.runs[0]["replies"], ["A", "B"])
+        self.assertEqual(tally.runs[0].replies, ("A", "B"))
 
     def test_counts_errors_apart_from_failures(self) -> None:
         errors = (
@@ -138,17 +170,18 @@ class EvaluateTest(unittest.TestCase):
                 ) -> tuple[str, str]:
                     raise error
 
-                tally = ec.evaluate(
-                    scenario(), pathlib.Path("."), 2, claude, lambda _: "PASS"
-                )
-                self.assertEqual((tally.passed, tally.failed, tally.errors), (0, 0, 2))
+                tally = ec.evaluate(arm(scenario()), 2, claude, lambda _: "PASS")
+                self.assertEqual((tally.passed, tally.scored, tally.errors), (0, 0, 2))
                 self.assertEqual(tally.rate(), "-")
 
 
 class ReportTest(unittest.TestCase):
     def test_prints_pass_rate_per_scenario_and_arm(self) -> None:
-        tally = ec.Tally(passed=3, failed=1, errors=1)
-        lines = ec.report([("s", "without", tally)]).splitlines()
+        passed = ec.Run(verdict=ec.Verdict((), "PASS"))
+        failed = ec.Run(verdict=ec.Verdict(("judge: FAIL",), "FAIL"))
+        tally = ec.Tally([passed, passed, passed, failed, ec.Run(error="boom")])
+        without = ec.Arm(scenario(), "without", pathlib.Path("."))
+        lines = ec.report([(without, tally)]).splitlines()
         self.assertEqual(lines[1].split(), ["s", "without", "3/4", "1", "75%"])
 
 

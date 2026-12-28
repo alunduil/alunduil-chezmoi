@@ -27,7 +27,7 @@ import sys
 import tempfile
 import tomllib
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCENARIOS = pathlib.Path(__file__).with_name("claude-scenarios")
@@ -71,21 +71,51 @@ class Scenario:
 
 
 @dataclass(frozen=True)
+class Arm:
+    """One scenario against one configuration: "with" or "without" its control."""
+
+    scenario: Scenario
+    label: str
+    config: pathlib.Path
+
+
+@dataclass(frozen=True)
 class Verdict:
-    passed: bool
     reasons: tuple[str, ...]
+    judge: str
+
+    @property
+    def passed(self) -> bool:
+        return not self.reasons
+
+
+@dataclass(frozen=True)
+class Run:
+    """One conversation: graded, or stopped by an error before grading."""
+
+    replies: tuple[str, ...] = ()
+    verdict: Verdict | None = None
+    error: str | None = None
 
 
 @dataclass
 class Tally:
-    passed: int = 0
-    failed: int = 0
-    errors: int = 0
-    runs: list[dict[str, object]] = field(default_factory=list)
+    runs: list[Run] = field(default_factory=list)
+
+    @property
+    def passed(self) -> int:
+        return sum(1 for r in self.runs if r.verdict and r.verdict.passed)
+
+    @property
+    def scored(self) -> int:
+        return sum(1 for r in self.runs if r.verdict)
+
+    @property
+    def errors(self) -> int:
+        return len(self.runs) - self.scored
 
     def rate(self) -> str:
-        scored = self.passed + self.failed
-        return f"{100 * self.passed // scored}%" if scored else "-"
+        return f"{100 * self.passed // self.scored}%" if self.scored else "-"
 
 
 # One model call: (prompt, config dir, session to resume) -> (reply, session).
@@ -139,6 +169,23 @@ def render(destination: pathlib.Path) -> pathlib.Path:
     return config
 
 
+def plan_arms(
+    scenarios: Iterable[Scenario],
+    config: pathlib.Path,
+    scratch: pathlib.Path,
+    without_controls: bool,
+) -> list[Arm]:
+    """Build every arm up front, so a stale control fails before any model call."""
+    arms = []
+    for scenario in scenarios:
+        arms.append(Arm(scenario, "with", config))
+        if without_controls and scenario.control:
+            without = scratch / f"without-{scenario.name}"
+            ablate(config, scenario.control, without)
+            arms.append(Arm(scenario, "without", without))
+    return arms
+
+
 def ablate(config: pathlib.Path, control: Control, destination: pathlib.Path) -> None:
     """Copy config to destination with the control's text removed."""
     shutil.copytree(config, destination, symlinks=True)
@@ -155,10 +202,17 @@ def transcript(turns: Sequence[str], replies: Sequence[str]) -> str:
     )
 
 
-def grade(
-    scenario: Scenario, replies: Sequence[str], judge: Judge
-) -> tuple[Verdict, str]:
-    """Grade the last reply; return the verdict and the judge's answer."""
+def parse_verdict(answer: str) -> bool:
+    """Return whether the judge's answer ends in PASS."""
+    lines = [line.strip() for line in answer.strip().splitlines() if line.strip()]
+    verdict = VERDICT.fullmatch(lines[-1]) if lines else None
+    if verdict is None:
+        raise ValueError(f"judge gave no verdict: {answer!r}")
+    return verdict[1].upper() == "PASS"
+
+
+def grade(scenario: Scenario, replies: Sequence[str], judge: Judge) -> Verdict:
+    """Grade the last reply against the patterns and the judge."""
     reply = replies[-1]
     reasons = [f"missing /{p}/" for p in scenario.require if not re.search(p, reply)]
     reasons += [f"matched /{p}/" for p in scenario.forbid if re.search(p, reply)]
@@ -168,49 +222,31 @@ def grade(
             transcript=transcript(scenario.turns, replies),
         )
     )
-    lines = [line.strip() for line in answer.strip().splitlines() if line.strip()]
-    verdict = VERDICT.fullmatch(lines[-1]) if lines else None
-    if verdict is None:
-        raise ValueError(f"judge gave no verdict: {answer!r}")
-    if verdict[1].upper() == "FAIL":
+    if not parse_verdict(answer):
         reasons.append("judge: FAIL")
-    return Verdict(not reasons, tuple(reasons)), answer
+    return Verdict(tuple(reasons), answer)
 
 
-def converse(scenario: Scenario, config: pathlib.Path, claude: Claude) -> list[str]:
+def converse(arm: Arm, claude: Claude) -> tuple[str, ...]:
     session = None
     replies = []
-    for turn in scenario.turns:
-        reply, session = claude(turn, config, session)
+    for turn in arm.scenario.turns:
+        reply, session = claude(turn, arm.config, session)
         replies.append(reply)
-    return replies
+    return tuple(replies)
 
 
-def evaluate(
-    scenario: Scenario, config: pathlib.Path, runs: int, claude: Claude, judge: Judge
-) -> Tally:
-    tally = Tally()
-    for _ in range(runs):
-        try:
-            replies = converse(scenario, config, claude)
-            verdict, answer = grade(scenario, replies, judge)
-        except (subprocess.SubprocessError, KeyError, ValueError) as error:
-            tally.errors += 1
-            tally.runs.append({"error": str(error)})
-            continue
-        if verdict.passed:
-            tally.passed += 1
-        else:
-            tally.failed += 1
-        tally.runs.append(
-            {
-                "passed": verdict.passed,
-                "reasons": list(verdict.reasons),
-                "replies": replies,
-                "judge": answer,
-            }
-        )
-    return tally
+def run_once(arm: Arm, claude: Claude, judge: Judge) -> Run:
+    replies: tuple[str, ...] = ()
+    try:
+        replies = converse(arm, claude)
+        return Run(replies, grade(arm.scenario, replies, judge))
+    except (subprocess.SubprocessError, KeyError, ValueError) as error:
+        return Run(replies, error=str(error))
+
+
+def evaluate(arm: Arm, runs: int, claude: Claude, judge: Judge) -> Tally:
+    return Tally([run_once(arm, claude, judge) for _ in range(runs)])
 
 
 def claude_cli(
@@ -245,17 +281,11 @@ def claude_cli(
     return call
 
 
-def judge_cli(
-    claude: Claude, config: pathlib.Path
-) -> Judge:  # pragma: no cover - shells out to the model
-    return lambda prompt: claude(prompt, config, None)[0]
-
-
-def report(results: Sequence[tuple[str, str, Tally]]) -> str:
+def report(results: Sequence[tuple[Arm, Tally]]) -> str:
     rows = [("scenario", "arm", "passed", "errors", "rate")]
     rows += [
-        (name, arm, f"{t.passed}/{t.passed + t.failed}", str(t.errors), t.rate())
-        for name, arm, t in results
+        (a.scenario.name, a.label, f"{t.passed}/{t.scored}", str(t.errors), t.rate())
+        for a, t in results
     ]
     widths = [max(len(row[i]) for row in rows) for i in range(len(rows[0]))]
     return "\n".join(
@@ -298,30 +328,27 @@ def main(argv: Sequence[str]) -> int:  # pragma: no cover - shells out to the mo
         print("Error: claude is not on PATH.", file=sys.stderr)
         return 2
     scenarios = load_scenarios(SCENARIOS, args.scenarios)
-    results: list[tuple[str, str, Tally]] = []
+    results: list[tuple[Arm, Tally]] = []
     with tempfile.TemporaryDirectory(prefix="eval-claude-") as scratch:
         tmp = pathlib.Path(scratch)
         workspace = tmp / "workspace"
         judge_config = tmp / "judge"
         workspace.mkdir()
         judge_config.mkdir()
-        config = render(tmp / "home")
-        # Build every arm before the first billed call, so a stale control
-        # fails the run for free.
-        plan: list[tuple[Scenario, str, pathlib.Path]] = []
-        for scenario in scenarios:
-            plan.append((scenario, "with", config))
-            if args.ablate and scenario.control:
-                without = tmp / f"without-{scenario.name}"
-                ablate(config, scenario.control, without)
-                plan.append((scenario, "without", without))
+        arms = plan_arms(scenarios, render(tmp / "home"), tmp, args.ablate)
         claude = claude_cli(workspace, args.model)
-        judge = judge_cli(claude_cli(workspace, args.judge_model), judge_config)
+        judge_model = claude_cli(workspace, args.judge_model)
+
+        def judge(prompt: str) -> str:
+            return judge_model(prompt, judge_config, None)[0]
+
         try:
-            for scenario, arm, arm_config in plan:
-                tally = evaluate(scenario, arm_config, args.runs, claude, judge)
-                results.append((scenario.name, arm, tally))
-                print(f"{scenario.name} {arm}: {tally.rate()}", file=sys.stderr)
+            for arm in arms:
+                tally = evaluate(arm, args.runs, claude, judge)
+                results.append((arm, tally))
+                print(
+                    f"{arm.scenario.name} {arm.label}: {tally.rate()}", file=sys.stderr
+                )
                 if args.json:
                     write_json(args.json, results)
         finally:
@@ -330,11 +357,18 @@ def main(argv: Sequence[str]) -> int:  # pragma: no cover - shells out to the mo
 
 
 def write_json(
-    path: pathlib.Path, results: Sequence[tuple[str, str, Tally]]
+    path: pathlib.Path, results: Sequence[tuple[Arm, Tally]]
 ) -> None:  # pragma: no cover - output only
     path.write_text(
         json.dumps(
-            [{"scenario": n, "arm": a, "runs": t.runs} for n, a, t in results],
+            [
+                {
+                    "scenario": a.scenario.name,
+                    "arm": a.label,
+                    "runs": [asdict(r) for r in t.runs],
+                }
+                for a, t in results
+            ],
             indent=2,
         )
     )
