@@ -32,8 +32,7 @@ system_units=(
 user_units=(
     alloy.service cgroup-pids-textfile.timer
     dev-cache-gc.timer git-poi-all.timer git-worktree-poi.timer
-    homeassistant-config.service ssh-agent.service
-    systemd-tmpfiles-clean.timer
+    ssh-agent.service systemd-tmpfiles-clean.timer
 )
 
 report() {
@@ -96,6 +95,9 @@ check_units() {
         return
     fi
     check_unit_list --user "$user_enable" "${user_units[@]}"
+    # default.target upholds the mount, so it has nothing to enable.
+    check_unit_list --user 'systemctl --user start' \
+        run-user-1000-homeassistant-config.mount
     # The unit exits at once when 1Password is already running.
     pgrep -x 1password >/dev/null 2>&1 ||
         check_unit_list --user "$user_enable" 1password.service

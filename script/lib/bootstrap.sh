@@ -102,35 +102,20 @@ user_manager_remedy() {
   printf 're-run chezmoi apply from a login session, or after sudo loginctl enable-linger %s' "$(id -un)"
 }
 
-# prepare_user_units NAME UNIT...: reload the user manager so it sees each
-# UNIT. Without a user manager, it returns 1 after recording the UNITs under
-# NAME for report_skipped_units.
-prepare_user_units() {
+# enable_user_units NAME UNIT...: enable and start each UNIT. Without a user
+# manager, it records the UNITs under NAME for report_skipped_units instead.
+enable_user_units() {
   local name="$1"
   shift
   if ! has_user_manager; then
     log "$name: no user systemd session; leaving $* disabled — $(user_manager_remedy)"
     mkdir -p "$_bootstrap_skipped"
     printf '%s\n' "$@" >"$_bootstrap_skipped/$name"
-    return 1
+    return 0
   fi
   rm -f "$_bootstrap_skipped/$name"
   systemctl --user daemon-reload
-}
-
-# enable_user_units NAME UNIT...: enable and start each UNIT.
-enable_user_units() {
-  prepare_user_units "$@" || return 0
-  shift
   systemctl --user enable --now "$@"
-}
-
-# enable_user_units_at_login NAME UNIT...: enable each UNIT without starting
-# it, so it first starts at the next login.
-enable_user_units_at_login() {
-  prepare_user_units "$@" || return 0
-  shift
-  systemctl --user enable "$@"
 }
 
 # Prints the units enable_user_units left disabled, if any.

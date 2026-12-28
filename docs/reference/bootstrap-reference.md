@@ -53,9 +53,7 @@ on an unmarked `exit 0`.
   which lists the units the others couldn't enable.
 - An `after` pass enables user units through `enable_user_units`. With
   no user systemd manager running, it records them for
-  `zz-report-skipped-units`. A unit whose start can fail during apply goes
-  through `enable_user_units_at_login`, which enables it without starting
-  it.
+  `zz-report-skipped-units`.
 - `host-status` checks only the units in its `system_units` and
   `user_units` arrays, so a pass or playbook task that enables a unit
   adds it there.

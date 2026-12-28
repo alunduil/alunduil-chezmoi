@@ -1,0 +1,20 @@
+[Unit]
+Description=Home Assistant configuration, read-only over SFTP
+Documentation=man:sshfs(1)
+# default.target.d/homeassistant-config.conf retries the mount while the box
+# is unreachable. Without this limit, it retries every few seconds.
+StartLimitIntervalSec=1min
+StartLimitBurst=1
+
+[Mount]
+# sshfs refuses /config because it is a symlink.
+What=hassio@homeassistant.tail3af06.ts.net:/homeassistant
+# The homeassistant-workspace deny rules name this path. The unit's file name
+# has to match it, so the UID is fixed at 1000.
+Where=%t/homeassistant/config
+Type=fuse.sshfs
+# hassio can't read /homeassistant but has passwordless sudo. -R makes the
+# box refuse writes too.
+Options=ro,reconnect,ServerAliveInterval=15,ServerAliveCountMax=3,HostKeyAlias=homeassistant,sftp_server=sudo /usr/lib/ssh/sftp-server -R
+# A dead connection can't block the next mount.
+LazyUnmount=yes

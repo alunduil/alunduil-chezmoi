@@ -102,12 +102,6 @@ with_user_manager() { systemctl() { printf '%s\n' "$*" >>"$WORK/systemctl.log"; 
   [ -z "$stderr" ]
 }
 
-@test "an at-login unit is enabled without starting" {
-  with_user_manager
-  enable_user_units_at_login homeassistant-config homeassistant-config.service
-  grep -qx -- '--user enable homeassistant-config.service' "$WORK/systemctl.log"
-}
-
 @test "the pinned mise comes ahead of any other mise on PATH" {
   local pin="$WORK/installs/github-jdx-mise/1.0.0/bin"
   mise_shims="$WORK/shims"

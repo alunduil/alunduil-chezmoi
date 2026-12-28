@@ -40,7 +40,7 @@ system_dir="etc/systemd/system"
 # and systemd-analyze fails on the pattern itself rather than reporting an
 # empty set. Removing the last unit of a kind is a normal thing to do.
 shopt -s nullglob
-user_units=("$user_dir"/*.service "$user_dir"/*.target "$user_dir"/*.timer)
+user_units=("$user_dir"/*.mount "$user_dir"/*.service "$user_dir"/*.target "$user_dir"/*.timer)
 system_units=("$system_dir"/*.service "$system_dir"/*.timer)
 service_units=("$user_dir"/*.service "$system_dir"/*.service)
 shopt -u nullglob
