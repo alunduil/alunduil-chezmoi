@@ -1,0 +1,15 @@
+[Unit]
+Description=Home Assistant /%i, read-only over SFTP
+Documentation=man:sshfs(1)
+# homeassistant-config.service pulls in each instance and stops it with itself.
+PartOf=homeassistant-config.service
+
+[Service]
+Environment=MOUNTPOINT=%h/.local/state/homeassistant/%i
+Type=forking
+ExecStartPre=/usr/bin/mkdir -p ${MOUNTPOINT}
+ExecStart=/usr/bin/sshfs hassio@homeassistant.tail3af06.ts.net:/%i ${MOUNTPOINT} \
+	-o ro,reconnect,ServerAliveInterval=15,ServerAliveCountMax=3 \
+	-o HostKeyAlias=homeassistant \
+	-o "sftp_server=sudo /usr/lib/ssh/sftp-server -R"
+ExecStopPost=-/usr/bin/fusermount3 -uz ${MOUNTPOINT}

@@ -3,6 +3,9 @@ Description=Home Assistant configuration, read-only over SFTP
 Documentation=man:sshfs(1)
 # The homeassistant-workspace session hooks start and stop this unit, so it
 # connects only while a session runs.
+# After= makes a start wait until /backup and /addon_configs are mounted too.
+Wants=homeassistant-mount@backup.service homeassistant-mount@addon_configs.service
+After=homeassistant-mount@backup.service homeassistant-mount@addon_configs.service
 
 [Service]
 # Debian 12's user manager resolves %S to ~/.config. The workspace's deny
