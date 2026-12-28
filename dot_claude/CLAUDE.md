@@ -247,6 +247,10 @@ behaviour:
 - **Per-project sensors** (tests, linters, type-checkers) — detect
   violations after the fact. Live with the project.
 
+A skill, hook, or MCP server that any host could use lives in
+`alunduil/agent-plugins`: file its issue there and build it there.
+`alunduil-chezmoi` keeps only what's specific to this host.
+
 Web and cloud sessions load only the repo checkout, so they can't read
 `~/.claude/` or memory. Put a rule those sessions need in the repo's
 `CLAUDE.md`, `.claude/rules/`, or `.claude/skills/`, and make it
