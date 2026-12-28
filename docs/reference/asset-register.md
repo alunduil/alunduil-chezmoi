@@ -169,8 +169,8 @@ WA-26 are data stores, so they have no `Runs as`.
 ### WA-12: Home Assistant configuration mounts
 
 - Description: read-only SSH mounts of A-02's configuration, backup archives,
-  and app configuration, mounted only while a homeassistant-workspace session
-  of WA-04 runs
+  and app configuration, mounted only while `homeassistant.target` runs.
+  Nothing starts it, so it runs only when started by hand
 - Runs as: WP-3
 - Exposed to: no inbound path
 
