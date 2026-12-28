@@ -1,7 +1,6 @@
 [Unit]
 Description=Home Assistant mounts, read-only over SFTP
-# Wants= rather than Requires=, so the target stays up while a mount waits
-# for its key.
+# Wants= keeps the target up while a mount waits for the agent's key.
 Wants=homeassistant-mount@config.service homeassistant-mount@backup.service homeassistant-mount@addon_configs.service
 
 [Install]

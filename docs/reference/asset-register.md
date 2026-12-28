@@ -166,11 +166,11 @@ WA-26 are data stores, so they have no `Runs as`.
 - Runs as: WP-3, and WP-4 for `/tmp`
 - Exposed to: no inbound path
 
-### WA-12: Home Assistant configuration mounts
+### WA-12: Home Assistant directory mounts
 
-- Description: read-only SSH mounts of A-02's configuration, backup archives,
-  and app configuration. `homeassistant.target` starts them at login, and
-  each retries every 30 seconds until WA-03 holds the SSH key
+- Description: read-only SSH mounts of A-02's configuration, backups, and app
+  configuration. `homeassistant.target` starts them at login. Each retries
+  every 30 seconds until WA-03 holds the SSH key
 - Runs as: WP-3
 - Exposed to: no inbound path
 

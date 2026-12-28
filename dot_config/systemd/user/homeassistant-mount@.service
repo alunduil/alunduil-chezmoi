@@ -1,7 +1,6 @@
 [Unit]
 Description=Home Assistant /%i, read-only over SFTP
 Documentation=man:sshfs(1)
-# homeassistant.target starts each instance and stops it with itself.
 PartOf=homeassistant.target
 After=ssh-agent.service
 
@@ -21,7 +20,6 @@ ExecStart=/usr/bin/sshfs hassio@homeassistant.tail3af06.ts.net:/%i/ ${MOUNTPOINT
 	-o "sftp_server=sudo /usr/lib/ssh/sftp-server -R"
 # Also runs after a crash, so a dead mount can't fail the next start.
 ExecStopPost=-/usr/bin/fusermount3 -uz ${MOUNTPOINT}
-# Only a terminal can load the agent's key, so sshfs fails until someone runs
-# ssh, git, or ssh-load there; retrying mounts within 30 seconds of that.
+# sshfs fails until ssh, git, or ssh-load in a terminal loads the agent's key.
 Restart=on-failure
 RestartSec=30
