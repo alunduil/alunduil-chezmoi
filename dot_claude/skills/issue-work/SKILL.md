@@ -65,7 +65,7 @@ An assignee marks an item as in progress. On a repo the user doesn't control, sk
 If the issue or its open PR already has an assignee:
 
 - Someone else: surface a go/no-go.
-- The authenticated login: check the other worktrees in `git worktree list`. If one has the PR's branch checked out, or holds commits or uncommitted changes for the issue, surface a go/no-go naming it. Otherwise say so in one line and continue.
+- The authenticated login: check the other worktrees in `git worktree list`. If one has the PR's branch checked out, or holds commits or uncommitted changes for the issue, surface a go/no-go naming it. Otherwise note in one line that no worktree holds it, and continue.
 
 Before the first edit, assign the issue to the authenticated login. On a takeover, assign the PR too:
 
@@ -73,7 +73,7 @@ Before the first edit, assign the issue to the authenticated login. On a takeove
 gh api repos/:owner/:repo/issues/<N>/assignees -f "assignees[]=$(gh api user --jq .login)" --jq '[.assignees[].login]'
 ```
 
-`<N>` is the issue or PR number. Existing assignees stay. Confirm the login appears in the output, because GitHub silently ignores the request without push access.
+`<N>` is the issue or PR number. Confirm the login appears in the output, because GitHub silently ignores the request without push access.
 
 If work stops with no open PR, unassign by adding `--method DELETE` to the command.
 
