@@ -4,6 +4,8 @@ This repo is the chezmoi source directory. Files deploy to `$HOME` via `chezmoi 
 names follow chezmoi rules (`dot_` → `.`, `executable_` → +x, `.tmpl` →
 Go template, `.chezmoiscripts/run_*_before_NN-…` → ordered convergent bootstrap).
 `docs/tutorials/bootstrap.md` has the bootstrap walkthrough; `docs/explanation/architecture.md` has the human-facing rationale; `docs/reference/bootstrap-reference.md` has the lookup tables.
+`docs/adr/` has the decisions. Read the ones that cover a design
+before recommending it. Accepted ADRs are binding.
 
 ## Source vs. apply path
 
@@ -14,8 +16,6 @@ effect on `apply` until committed and pulled into the apply clone. Use
 
 ## Invariants
 
-- Before proposing a design change, read the ADRs in `docs/adr/` that
-  cover it. Accepted ADRs are binding.
 - Bootstrap passes in `.chezmoiscripts/` converge on host state. Read
   `docs/reference/bootstrap-reference.md` before adding a pass, a tool,
   or a guard, or changing a pass's prefix, phase, or number.

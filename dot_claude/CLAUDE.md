@@ -16,10 +16,10 @@ A per-repo `CLAUDE.md` overrides anything here.
 - Before recommending a design, read the committed ADRs, configuration,
   and docs in each repository it touches. Recommend only options that
   every Accepted ADR allows.
-- To depart from an Accepted ADR, first propose superseding it. Cite
-  the part of its reasoning that no longer holds.
 - Treat open issues, open PRs, and Proposed ADRs as proposals.
   Committed decisions outrank them.
+- To depart from an Accepted ADR, first propose superseding it. Cite
+  the part of its reasoning that no longer holds.
 
 ## Messages
 
