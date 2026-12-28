@@ -99,7 +99,8 @@ class Run:
 
 
 @dataclass
-class Tally:
+class Result:
+    arm: Arm
     runs: list[Run] = field(default_factory=list)
 
     @property
@@ -146,7 +147,7 @@ def load_scenarios(directory: pathlib.Path, names: Iterable[str]) -> list[Scenar
     if wanted:
         missing = wanted - {p.stem for p in paths}
         if missing:
-            raise SystemExit(f"Error: no such scenario: {', '.join(sorted(missing))}")
+            raise ValueError(f"no such scenario: {', '.join(sorted(missing))}")
         paths = [p for p in paths if p.stem in wanted]
     return [load_scenario(p) for p in paths]
 
@@ -245,8 +246,8 @@ def run_once(arm: Arm, claude: Claude, judge: Judge) -> Run:
         return Run(replies, error=str(error))
 
 
-def evaluate(arm: Arm, runs: int, claude: Claude, judge: Judge) -> Tally:
-    return Tally([run_once(arm, claude, judge) for _ in range(runs)])
+def evaluate(arm: Arm, runs: int, claude: Claude, judge: Judge) -> Result:
+    return Result(arm, [run_once(arm, claude, judge) for _ in range(runs)])
 
 
 def claude_cli(
@@ -281,11 +282,17 @@ def claude_cli(
     return call
 
 
-def report(results: Sequence[tuple[Arm, Tally]]) -> str:
+def report(results: Sequence[Result]) -> str:
     rows = [("scenario", "arm", "passed", "errors", "rate")]
     rows += [
-        (a.scenario.name, a.label, f"{t.passed}/{t.scored}", str(t.errors), t.rate())
-        for a, t in results
+        (
+            r.arm.scenario.name,
+            r.arm.label,
+            f"{r.passed}/{r.scored}",
+            str(r.errors),
+            r.rate(),
+        )
+        for r in results
     ]
     widths = [max(len(row[i]) for row in rows) for i in range(len(rows[0]))]
     return "\n".join(
@@ -327,15 +334,19 @@ def main(argv: Sequence[str]) -> int:  # pragma: no cover - shells out to the mo
     if shutil.which("claude") is None:
         print("Error: claude is not on PATH.", file=sys.stderr)
         return 2
-    scenarios = load_scenarios(SCENARIOS, args.scenarios)
-    results: list[tuple[Arm, Tally]] = []
+    results: list[Result] = []
     with tempfile.TemporaryDirectory(prefix="eval-claude-") as scratch:
         tmp = pathlib.Path(scratch)
         workspace = tmp / "workspace"
         judge_config = tmp / "judge"
         workspace.mkdir()
         judge_config.mkdir()
-        arms = plan_arms(scenarios, render(tmp / "home"), tmp, args.ablate)
+        try:
+            scenarios = load_scenarios(SCENARIOS, args.scenarios)
+            arms = plan_arms(scenarios, render(tmp / "home"), tmp, args.ablate)
+        except ValueError as error:
+            print(f"Error: {error}", file=sys.stderr)
+            return 2
         claude = claude_cli(workspace, args.model)
         judge_model = claude_cli(workspace, args.judge_model)
 
@@ -344,10 +355,10 @@ def main(argv: Sequence[str]) -> int:  # pragma: no cover - shells out to the mo
 
         try:
             for arm in arms:
-                tally = evaluate(arm, args.runs, claude, judge)
-                results.append((arm, tally))
+                result = evaluate(arm, args.runs, claude, judge)
+                results.append(result)
                 print(
-                    f"{arm.scenario.name} {arm.label}: {tally.rate()}", file=sys.stderr
+                    f"{arm.scenario.name} {arm.label}: {result.rate()}", file=sys.stderr
                 )
                 if args.json:
                     write_json(args.json, results)
@@ -357,17 +368,17 @@ def main(argv: Sequence[str]) -> int:  # pragma: no cover - shells out to the mo
 
 
 def write_json(
-    path: pathlib.Path, results: Sequence[tuple[Arm, Tally]]
+    path: pathlib.Path, results: Sequence[Result]
 ) -> None:  # pragma: no cover - output only
     path.write_text(
         json.dumps(
             [
                 {
-                    "scenario": a.scenario.name,
-                    "arm": a.label,
-                    "runs": [asdict(r) for r in t.runs],
+                    "scenario": r.arm.scenario.name,
+                    "arm": r.arm.label,
+                    "runs": [asdict(run) for run in r.runs],
                 }
-                for a, t in results
+                for r in results
             ],
             indent=2,
         )

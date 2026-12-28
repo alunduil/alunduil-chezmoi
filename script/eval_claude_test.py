@@ -32,7 +32,7 @@ class ScenarioFilesTest(unittest.TestCase):
 
 class LoadScenariosTest(unittest.TestCase):
     def test_rejects_unknown_name(self) -> None:
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(ValueError):
             ec.load_scenarios(ec.SCENARIOS, ["no-such-scenario"])
 
     def test_rejects_empty_turns(self) -> None:
@@ -147,11 +147,11 @@ class EvaluateTest(unittest.TestCase):
             calls.append(session)
             return prompt.upper(), "sid"
 
-        tally = ec.evaluate(
+        result = ec.evaluate(
             arm(scenario(turns=("a", "b"))), 1, claude, lambda _: "PASS"
         )
         self.assertEqual(calls, [None, "sid"])
-        self.assertEqual(tally.runs[0].replies, ("A", "B"))
+        self.assertEqual(result.runs[0].replies, ("A", "B"))
 
     def test_counts_errors_apart_from_failures(self) -> None:
         errors = (
@@ -170,18 +170,20 @@ class EvaluateTest(unittest.TestCase):
                 ) -> tuple[str, str]:
                     raise error
 
-                tally = ec.evaluate(arm(scenario()), 2, claude, lambda _: "PASS")
-                self.assertEqual((tally.passed, tally.scored, tally.errors), (0, 0, 2))
-                self.assertEqual(tally.rate(), "-")
+                result = ec.evaluate(arm(scenario()), 2, claude, lambda _: "PASS")
+                self.assertEqual(
+                    (result.passed, result.scored, result.errors), (0, 0, 2)
+                )
+                self.assertEqual(result.rate(), "-")
 
 
 class ReportTest(unittest.TestCase):
     def test_prints_pass_rate_per_scenario_and_arm(self) -> None:
         passed = ec.Run(verdict=ec.Verdict((), "PASS"))
         failed = ec.Run(verdict=ec.Verdict(("judge: FAIL",), "FAIL"))
-        tally = ec.Tally([passed, passed, passed, failed, ec.Run(error="boom")])
         without = ec.Arm(scenario(), "without", pathlib.Path("."))
-        lines = ec.report([(without, tally)]).splitlines()
+        result = ec.Result(without, [passed, passed, passed, failed, ec.Run(error="x")])
+        lines = ec.report([result]).splitlines()
         self.assertEqual(lines[1].split(), ["s", "without", "3/4", "1", "75%"])
 
 
