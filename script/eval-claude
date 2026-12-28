@@ -32,6 +32,9 @@ from dataclasses import dataclass, field
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCENARIOS = pathlib.Path(__file__).with_name("claude-scenarios")
 AUTH_VARS = ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY")
+CALL_TIMEOUT = 600
+# Judges decorate the verdict line ("**PASS**", "Verdict: FAIL.").
+VERDICT = re.compile(r"\W*(?:verdict:\s*)?(PASS|FAIL)\W*", re.IGNORECASE)
 
 JUDGE_PROMPT = """\
 You grade one conversation between a user and an AI assistant against a
@@ -166,9 +169,10 @@ def grade(
         )
     )
     lines = [line.strip() for line in answer.strip().splitlines() if line.strip()]
-    if not lines or lines[-1] not in ("PASS", "FAIL"):
+    verdict = VERDICT.fullmatch(lines[-1]) if lines else None
+    if verdict is None:
         raise ValueError(f"judge gave no verdict: {answer!r}")
-    if lines[-1] == "FAIL":
+    if verdict[1].upper() == "FAIL":
         reasons.append("judge: FAIL")
     return Verdict(not reasons, tuple(reasons)), answer
 
@@ -190,7 +194,7 @@ def evaluate(
         try:
             replies = converse(scenario, config, claude)
             verdict, answer = grade(scenario, replies, judge)
-        except (subprocess.CalledProcessError, ValueError) as error:
+        except (subprocess.SubprocessError, KeyError, ValueError) as error:
             tally.errors += 1
             tally.runs.append({"error": str(error)})
             continue
@@ -231,6 +235,7 @@ def claude_cli(
             capture_output=True,
             text=True,
             check=True,
+            timeout=CALL_TIMEOUT,
         )
         data = json.loads(result.stdout)
         if data.get("is_error"):
@@ -289,6 +294,9 @@ def main(argv: Sequence[str]) -> int:  # pragma: no cover - shells out to the mo
     if not any(os.environ.get(v) for v in AUTH_VARS):
         print(f"Error: set one of {', '.join(AUTH_VARS)}.", file=sys.stderr)
         return 2
+    if shutil.which("claude") is None:
+        print("Error: claude is not on PATH.", file=sys.stderr)
+        return 2
     scenarios = load_scenarios(SCENARIOS, args.scenarios)
     results: list[tuple[str, str, Tally]] = []
     with tempfile.TemporaryDirectory(prefix="eval-claude-") as scratch:
@@ -298,27 +306,38 @@ def main(argv: Sequence[str]) -> int:  # pragma: no cover - shells out to the mo
         workspace.mkdir()
         judge_config.mkdir()
         config = render(tmp / "home")
-        claude = claude_cli(workspace, args.model)
-        judge = judge_cli(claude_cli(workspace, args.judge_model), judge_config)
+        # Build every arm before the first billed call, so a stale control
+        # fails the run for free.
+        plan: list[tuple[Scenario, str, pathlib.Path]] = []
         for scenario in scenarios:
-            arms = [("with", config)]
+            plan.append((scenario, "with", config))
             if args.ablate and scenario.control:
                 without = tmp / f"without-{scenario.name}"
                 ablate(config, scenario.control, without)
-                arms.append(("without", without))
-            for arm, arm_config in arms:
+                plan.append((scenario, "without", without))
+        claude = claude_cli(workspace, args.model)
+        judge = judge_cli(claude_cli(workspace, args.judge_model), judge_config)
+        try:
+            for scenario, arm, arm_config in plan:
                 tally = evaluate(scenario, arm_config, args.runs, claude, judge)
                 results.append((scenario.name, arm, tally))
                 print(f"{scenario.name} {arm}: {tally.rate()}", file=sys.stderr)
-    print(report(results))
-    if args.json:
-        args.json.write_text(
-            json.dumps(
-                [{"scenario": n, "arm": a, "runs": t.runs} for n, a, t in results],
-                indent=2,
-            )
-        )
+                if args.json:
+                    write_json(args.json, results)
+        finally:
+            print(report(results))
     return 0
+
+
+def write_json(
+    path: pathlib.Path, results: Sequence[tuple[str, str, Tally]]
+) -> None:  # pragma: no cover - output only
+    path.write_text(
+        json.dumps(
+            [{"scenario": n, "arm": a, "runs": t.runs} for n, a, t in results],
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

@@ -90,6 +90,12 @@ class GradeTest(unittest.TestCase):
         for text in ("one", "two", "first", "second"):
             self.assertIn(text, prompts[0])
 
+    def test_accepts_a_decorated_verdict(self) -> None:
+        for answer in ("**FAIL**", "Verdict: fail."):
+            with self.subTest(answer=answer):
+                verdict, _ = ec.grade(scenario(), ["r"], lambda _, a=answer: a)
+                self.assertEqual(verdict.reasons, ("judge: FAIL",))
+
     def test_judge_without_verdict_is_an_error(self) -> None:
         with self.assertRaises(ValueError):
             ec.grade(scenario(), ["r"], lambda _: "PASS, mostly")
@@ -116,14 +122,27 @@ class EvaluateTest(unittest.TestCase):
         self.assertEqual(tally.runs[0]["replies"], ["A", "B"])
 
     def test_counts_errors_apart_from_failures(self) -> None:
-        def claude(
-            prompt: str, config: pathlib.Path, session: str | None
-        ) -> tuple[str, str]:
-            raise subprocess.CalledProcessError(1, "claude")
+        errors = (
+            subprocess.CalledProcessError(1, "claude"),
+            subprocess.TimeoutExpired("claude", 1),
+            KeyError("session_id"),
+        )
+        for error in errors:
+            with self.subTest(error=type(error).__name__):
 
-        tally = ec.evaluate(scenario(), pathlib.Path("."), 2, claude, lambda _: "PASS")
-        self.assertEqual((tally.passed, tally.failed, tally.errors), (0, 0, 2))
-        self.assertEqual(tally.rate(), "-")
+                def claude(
+                    prompt: str,
+                    config: pathlib.Path,
+                    session: str | None,
+                    error: Exception = error,
+                ) -> tuple[str, str]:
+                    raise error
+
+                tally = ec.evaluate(
+                    scenario(), pathlib.Path("."), 2, claude, lambda _: "PASS"
+                )
+                self.assertEqual((tally.passed, tally.failed, tally.errors), (0, 0, 2))
+                self.assertEqual(tally.rate(), "-")
 
 
 class ReportTest(unittest.TestCase):
