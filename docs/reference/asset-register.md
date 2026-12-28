@@ -40,10 +40,6 @@ Tailscale's policy lets every device in T-3 connect to every other
 (alunduil/alunduil-infrastructure#515). Two people's accounts own those
 devices.
 
-No Transmission Control Protocol (TCP) port listens beyond loopback. WE-02
-listens on every interface, including a public IPv6 address. `Unverified`:
-whether ChromeOS lets T-1 or T-2 reach it.
-
 ## Principals
 
 Identities that act on the host.
@@ -125,8 +121,8 @@ principal. `Exposed to` lists paths from outside the user account.
   and the servers under [Model Context Protocol
   servers](#model-context-protocol-servers). Updates itself
 - Runs as: WP-2
-- Exposed to: WE-05 and WE-08. Each session also listens on a random loopback
-  port. What that port accepts is `Unverified`
+- Exposed to: WE-01, WE-05, WE-08. Each session listens on a random loopback
+  port, and what that port accepts is `Unverified`
 
 ### WA-05: TrueNAS server for Claude Code
 
@@ -156,7 +152,7 @@ principal. `Exposed to` lists paths from outside the user account.
 - Description: ships host metrics, the systemd journal, and Zellij logs to
   A-11. Its web interface listens on loopback port 12345 without a sign-in
 - Runs as: WP-3
-- Exposed to: T-3, unless `shields-up` is on
+- Exposed to: WE-01
 
 ### WA-09: Process count sampler
 
@@ -203,7 +199,7 @@ principal. `Exposed to` lists paths from outside the user account.
   also reaches T-2, through A-01's subnet route. Tailscale SSH and serve are
   off
 - Runs as: WP-4
-- Exposed to: T-3, via WE-02
+- Exposed to: WE-01, WE-02
 
 ### WA-15: Docker
 
@@ -288,12 +284,12 @@ Interfaces where data or code arrives.
 
 | ID | Interface | Asset | Reachable from |
 | --- | --- | --- | --- |
-| WE-01 | Every loopback TCP port, forwarded by WA-14 | WA-04, WA-08, WA-14 | T-3, unless `shields-up` is on |
+| WE-01 | Every loopback Transmission Control Protocol (TCP) port, forwarded by WA-14 | WA-04, WA-08, WA-14 | T-3, unless `shields-up` is on |
 | WE-02 | WireGuard on 41641, and Tailscale's peer interface | WA-14 | T-3. T-1 and T-2 are `Unverified` |
 | WE-03 | ChromeOS terminal, Files, and app launcher | The user account | WT-1 |
 | WE-04 | Claude Code hooks | WA-04 | WP-2 |
-| WE-05 | Content a Claude session reads | WA-04, WA-06 | T-1 |
-| WE-06 | `main` of this repository | WA-01 | A-09 |
+| WE-05 | Content a Claude session reads | WA-04, WA-06, WA-22 | T-1 |
+| WE-06 | `main` of this repository | WA-01, WA-19 | A-09 |
 | WE-07 | [Package](#package-sources) updates and installers | WA-01, WA-16 | T-1 |
 | WE-08 | Claude Code Remote Control | WA-04 | Holders of the claude.ai account |
 | WE-09 | Messages, files, and editor extensions | WA-18 | T-1 |
@@ -301,11 +297,15 @@ Interfaces where data or code arrives.
 
 ### WE-01: Loopback ports
 
-Unless `shields-up` is on, WA-14 forwards inbound T-3 connections to loopback.
-T-3 can then reach a program that listens only on `127.0.0.1`. `host-status`
-reports a host with the setting off.
+No TCP port on the host listens beyond loopback. Unless `shields-up` is on,
+WA-14 forwards inbound T-3 connections there anyway. `host-status` reports a
+host with the setting off.
 
-Tailscale's peer interface in WE-02 stays open either way.
+### WE-02: Tailscale's own ports
+
+WireGuard listens on every interface, including a public IPv6 address. Whether
+T-1 or T-2 reaches it depends on ChromeOS. The peer interface answers T-3 even
+with `shields-up` on.
 
 ### WE-04: Claude Code hooks
 
@@ -409,10 +409,9 @@ over HTTPS. That package adds the apt source.
 ## Credentials
 
 Covers the credentials this repository deploys and those its installed tools
-store.
-Fields with a specific meaning:
+store. Fields with a specific meaning:
 
-- `Held in`: the asset that stores it on this host.
+- `Held in`: where this host stores it, by asset ID where one exists.
 - `Unattended`: whether a process spends it with nobody present.
 - `Source`: where it comes from. `1Password` means WA-01 reads it from the
   vault, and rotation is an edit there.
@@ -474,7 +473,7 @@ Fields with a specific meaning:
   account can reach
 - Held in: WA-23
 - Consumer: `gh`, run by WP-1, WP-2, WA-07, and WA-10
-- Unattended: yes, by WA-07 every minute and WA-10 every hour
+- Unattended: yes, by WA-07 and WA-10
 - Source: `gh auth login`
 
 ### WC-07: TrueNAS key for Claude Code
