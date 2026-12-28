@@ -31,6 +31,8 @@ EVAL_DIR = pathlib.Path(__file__).with_name("claude-eval")
 AUTH_VARS = ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY")
 # promptfoo's exit status when a test fails or errors.
 TESTS_FAILED = 100
+# Runs per scenario and provider; `--repeat` overrides it.
+DEFAULT_REPEAT = 5
 
 
 @dataclass(frozen=True)
@@ -95,45 +97,55 @@ def pass_rates(output: Mapping[str, Any]) -> str:
     return "\n".join(rows)
 
 
+def prepare(tmp: pathlib.Path) -> dict[str, str]:  # pragma: no cover - chezmoi
+    """Build the directories promptfooconfig.yaml reads; return their variables."""
+    with_rules = render(tmp / "home")
+    ablate(with_rules, load_controls(EVAL_DIR / "controls.toml"), tmp / "without")
+    for name in ("judge", "workspace", "promptfoo"):
+        (tmp / name).mkdir()
+    return {
+        "EVAL_CLAUDE_WITH": str(with_rules),
+        "EVAL_CLAUDE_WITHOUT": str(tmp / "without"),
+        "EVAL_CLAUDE_JUDGE": str(tmp / "judge"),
+        "EVAL_CLAUDE_WORKSPACE": str(tmp / "workspace"),
+        # promptfoo otherwise keeps its database and cache under ~/.promptfoo.
+        "PROMPTFOO_CONFIG_DIR": str(tmp / "promptfoo"),
+        "PROMPTFOO_DISABLE_TELEMETRY": "1",
+    }
+
+
+def promptfoo(
+    args: Sequence[str], env: Mapping[str, str]
+) -> int:  # pragma: no cover - shells out to the model
+    """Run `promptfoo eval` in EVAL_DIR, with its console output on stderr."""
+    subprocess.run(
+        ["npm", "ci", "--no-audit", "--no-fund"],
+        cwd=EVAL_DIR,
+        check=True,
+        stdout=sys.stderr,
+    )
+    return subprocess.run(
+        ["npx", "--no-install", "promptfoo", "eval", "--no-cache", *args],
+        cwd=EVAL_DIR,
+        env={**os.environ, **env},
+        stdout=sys.stderr,
+    ).returncode
+
+
 def main(argv: Sequence[str]) -> int:  # pragma: no cover - shells out to the model
     if not any(os.environ.get(v) for v in AUTH_VARS):
         print(f"Error: set one of {', '.join(AUTH_VARS)}.", file=sys.stderr)
         return 2
     with tempfile.TemporaryDirectory(prefix="eval-claude-") as scratch:
         tmp = pathlib.Path(scratch)
-        dirs = {name: tmp / name for name in ("workspace", "judge", "promptfoo")}
-        for d in dirs.values():
-            d.mkdir()
-        config = render(tmp / "home")
         try:
-            ablate(config, load_controls(EVAL_DIR / "controls.toml"), tmp / "without")
+            env = prepare(tmp)
         except ValueError as error:
             print(f"Error: {error}", file=sys.stderr)
             return 2
-        subprocess.run(
-            ["npm", "ci", "--no-audit", "--no-fund"],
-            cwd=EVAL_DIR,
-            check=True,
-            stdout=sys.stderr,
-        )
-        env = {
-            **os.environ,
-            "EVAL_CLAUDE_WITH": str(config),
-            "EVAL_CLAUDE_WITHOUT": str(tmp / "without"),
-            "EVAL_CLAUDE_JUDGE": str(dirs["judge"]),
-            "EVAL_CLAUDE_WORKSPACE": str(dirs["workspace"]),
-            # promptfoo otherwise keeps its database and cache under ~/.promptfoo.
-            "PROMPTFOO_CONFIG_DIR": str(dirs["promptfoo"]),
-            "PROMPTFOO_DISABLE_TELEMETRY": "1",
-        }
         results = tmp / "results.json"
-        command = ["npx", "--no-install", "promptfoo", "eval", "--no-cache"]
-        status = subprocess.run(
-            [*command, "--repeat", "5", "--output", str(results), *argv],
-            cwd=EVAL_DIR,
-            env=env,
-            stdout=sys.stderr,
-        ).returncode
+        repeat = ["--repeat", str(DEFAULT_REPEAT)]
+        status = promptfoo([*repeat, "--output", str(results), *argv], env)
         if status not in (0, TESTS_FAILED):
             return status
         output = json.loads(results.read_text())
