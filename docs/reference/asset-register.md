@@ -397,7 +397,7 @@ The servers WA-01 registers for Claude Code.
 | WD-15 | GitHub, Node.js, and Haskell downloads | Pinned tools | Lockfile checksum | No |
 | WD-16 | npm and PyPI | Pinned tools | Lockfile | No |
 | WD-17 | crates.io, and the Rust and GHC toolchain hosts | Compilers and one crate | `Unverified` | No |
-| WD-18 | Ansible Galaxy | The Docker role | Version pin | No |
+| WD-18 | GitHub repository | The Docker role | Version pin | No |
 | WD-19 | GitHub releases | The Zellij status bar plugin | Version pin | On first load |
 | WD-20 | Anthropic's installer | Claude Code | `Unverified` | Yes |
 | WD-21 | `mise.run` | The first mise on a new host | HTTPS alone | No |
