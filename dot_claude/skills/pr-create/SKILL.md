@@ -1,6 +1,6 @@
 ---
 name: pr-create
-description: Open a GitHub PR with a tight body — why this change, what'll surprise the reviewer, how we know it's correct — or add a pull_request_template to a repo. Use when asked to open, create, or draft a pull request, compose or regenerate a PR description, or scaffold a repo's PR template. Composes the Summary/Gotchas/Verification structure and detects an existing template first.
+description: Open a GitHub PR with a tight body — why this change, what'll surprise the reviewer, how we know it's correct — or add a pull_request_template to a repo. Use when asked to open, create, or draft a pull request, compose or regenerate a PR description, or scaffold a repo's PR template. Composes the Summary/Gotchas/Verification structure, detects an existing template first, and watches the PR until its checks pass and it merges cleanly.
 ---
 
 # PR create
@@ -106,6 +106,69 @@ gh api repos/:owner/:repo/issues/<PR#>/assignees \
 Confirm the login appears in the output, because GitHub silently
 ignores the request without push access.
 
+## Watch until green
+
+After every push to the PR, watch it until every check passes and it
+merges cleanly with its base. Run the wait as a background Bash command
+(`run_in_background: true`); the harness re-invokes Claude when it
+exits. Right after a push no check runs exist yet, and a conflicting PR
+fires no `pull_request` workflows, so the loop waits for a workflow run
+on the head SHA and a known `mergeable` before reading zero pending as
+done. `gh event listen` wakes it on each finished check suite or a new
+conflict; its timeout catches events missed between reads.
+
+```bash
+pr=<N>
+url=$(gh api "repos/:owner/:repo/pulls/$pr" --jq .html_url)
+while [ "$SECONDS" -lt 3600 ]; do
+  read -r sha mergeable < <(gh api "repos/:owner/:repo/pulls/$pr" \
+    --jq '"\(.head.sha) \(.mergeable)"')
+  [ "$mergeable" = false ] && break
+  runs=$(gh api "repos/:owner/:repo/actions/runs?head_sha=$sha" --jq .total_count)
+  pending=$(gh api --paginate "repos/:owner/:repo/commits/$sha/check-runs" \
+    --jq '.check_runs[] | select(.status != "completed") | .name' | wc -l)
+  pending_status=$(gh api "repos/:owner/:repo/commits/$sha/status" \
+    --jq '[.statuses[] | select(.state == "pending")] | length')
+  [ "$mergeable" = true ] && [ "$runs" -gt 0 ] && [ "$pending" -eq 0 ] &&
+    [ "$pending_status" -eq 0 ] && break
+  gh event listen --resource "$url" --timeout 5m --event \
+    com.github.pull_request.check_suite.status.changed.v1,com.github.pull_request.merge_conflict.v1 \
+    >/dev/null || true
+done
+gh api "repos/:owner/:repo/pulls/$pr" --jq '{sha: .head.sha, mergeable}'
+gh api --paginate "repos/:owner/:repo/commits/$sha/check-runs" \
+  --jq '.check_runs[] | {id, name, conclusion, details_url}'
+gh api "repos/:owner/:repo/commits/$sha/status" --jq '.statuses[] | {context, state}'
+```
+
+Green means `mergeable: true`, every check run `success`, `neutral`,
+or `skipped`, and every status `success`, advisory ones such as
+`codecov/patch` included. A check-run count well below the PR's
+previous head, or the last merged PR's, means workflows didn't fire:
+find out why before calling it green.
+
+- **Conflict** (`mergeable: false`) → `git fetch origin` and
+  `git merge origin/<base>` into the branch, resolve, run the repo's
+  sensors, push, watch again.
+- **Failed Actions check** → read the job log:
+  `gh api repos/:owner/:repo/actions/jobs/<id>/logs | tail -200` (the
+  check run's `id` is the job's). Other checks: read `details_url`.
+- **Fix the mechanism that made the check red**, not the symptom: when
+  a generator demands rows, fix the generator. Run the sensors, commit,
+  push, regenerate the body if the outcome changed, and watch again.
+  File what would have caught or prevented the failure, amending the
+  issue that owns that automation.
+- **Red for a cause outside the PR's scope** → reshape the PR so it
+  goes green, or record it as blocked by the issue that fixes the cause.
+- **Red `renovate/*` PR** → leave its branch to Renovate. Carry the
+  update over on the session's own branch as a draft PR, and close the
+  Renovate PR with "Superseded by #N".
+- **Stop and ask** when the same check fails three times, the fix needs
+  a decision, or the loop times out.
+
+The watch ends at green, reported in one line. The user marks the PR
+ready and merges it.
+
 ## Scaffold a repo template
 
 When asked to add a PR template to a repo, write
@@ -144,5 +207,7 @@ it already uses `PULL_REQUEST_TEMPLATE.md` for other GitHub files.
 3. Compose the three blocks; surface non-obvious choices.
 4. Open as a draft with `Closes #<N>`; capture the URL.
 5. Assign the PR.
-6. Iterating later → check the live title and body for edits, then
+6. Watch until green; fix failures and conflicts, then watch again.
+7. Iterating later → check the live title and body for edits, then
    regenerate the whole body and retitle if needed, never append.
+   Watch again after the push.
