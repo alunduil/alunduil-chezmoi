@@ -120,4 +120,4 @@ TLS
 TOML
 SOCKS
 GHC
-tailnet
+(?i)tailnet
