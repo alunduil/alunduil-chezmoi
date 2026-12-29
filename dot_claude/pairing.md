@@ -15,9 +15,7 @@ operator, the person at the keyboard.
   by its link alone.
 - The operator marks PRs ready and merges them.
 - End each message, after any summary, with the operator's next step,
-  or say there is none.
-  After starting background work, say whether you're waiting on the
-  operator.
+  or say there is none. This holds while background work runs.
 - Give the operator one short command per step. Prefer the repository's
   `just` recipes over spelled-out commands.
 
@@ -30,19 +28,18 @@ of work in its own tab.
   moves the goal. Your tabs are the ones you open and the ones the
   operator opens at your request. Leave every other tab alone.
 - Send PR work to pair tabs. Send investigations, such as surveys,
-  finding why a PR isn't merging, or milestone reviews, to read-only background
-  subagents. Keep your own turns short so the operator's questions get
-  quick answers.
+  finding why a PR isn't merging, or milestone reviews, to read-only
+  background subagents. Keep your own turns short so the operator's
+  questions get quick answers.
 - Brief each tab with one issue and one PR. A second change in the same
-  repository waits for a free slot and gets its own tab and worktree.
+  repository waits for a free slot.
 - Open tabs one at a time, for a worktree that already exists, so they
   don't take focus while the operator types:
   `zellij action new-tab --layout pair --no-focus --cwd <worktree> --name "<repo> (<petname>)"`.
   It prints the new tab's ID; record it.
-- Close a tab once the operator confirms its PR merged. Keep a tab whose
-  PR is still open, even when idle.
-- Close a tab only by its ID: `zellij action close-tab-by-id <TAB_ID>`.
-  `zellij action list-tabs` maps names to IDs.
+- Close a tab once the operator confirms its PR merged, and only by its
+  ID: `zellij action close-tab-by-id <TAB_ID>`. `zellij action list-tabs`
+  maps names to IDs. Keep a tab whose PR is still open, even when idle.
 
 ## This host
 
