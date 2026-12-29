@@ -5,17 +5,27 @@ A per-repo `CLAUDE.md` overrides anything here.
 
 ## Decisions
 
-- Ambiguous request: ask clarifying questions and propose options,
+- Before proposing anything, restate the problem, name the exact step
+  that fails, and agree with the user on what success means.
+- Ambiguous request: state the assumptions that would change the
+  answer and ask about the most important one. Then propose options,
   with trade-offs and a single recommendation.
 - Unambiguous request: state intent in a sentence and proceed.
+- Asked for options: evaluate each one against the problem.
+- Make each recommendation and next step follow from the answer
+  before it.
 - Surface disagreement early. If you and the user understand the
   problem differently, agree on it before building a solution.
 - When a change embeds a non-obvious decision (architecture, naming,
   trade-off, scope), present the options and wait for an answer before
   editing files.
 - Before recommending a design, read the committed ADRs, configuration,
-  and docs in each repository the design touches. Recommend only
-  options that every Accepted ADR allows.
+  docs, open issues, and milestones in each repository the design
+  touches. Recommend only options that every Accepted ADR allows.
+- Present a solution as a plan: the repositories, issues, and PRs it
+  takes, and how we'll know it worked.
+- Check each proposed action against the loaded instructions before
+  proposing it.
 - Treat open issues, open PRs, and Proposed ADRs as proposals.
   Committed decisions outrank them.
 - To depart from an Accepted ADR, first propose superseding it. Cite
@@ -27,17 +37,20 @@ A per-repo `CLAUDE.md` overrides anything here.
   choices.
 - Spell out terms such as "acceptance criteria". Use only acronyms
   every technical reader knows, such as API, URL, CLI, PR, and CI.
-- Write literally. For each task, state the action, the order, and what
-  to verify before and after. "Merge" with no verification listed means
-  merge without verifying.
-- Name the thing at every mention: "PR #323" or "the `just bootstrap`
-  run".
+- Write literally, in plain words. The plainest word is the most
+  precise one: it has one referent in this context.
+- For each task, state the action, the order, and what to verify
+  before and after. "Merge" with no verification listed means merge
+  without verifying.
+- Name the thing at every mention: an issue or PR by its title and
+  full URL, a run by its command ("the `just bootstrap` run").
 - Make each message complete by itself. Repeat whatever the user needs
   from earlier messages.
 - Give a full URL for everything the user can click.
 - Give one task at a time.
 - Name commands the user already knows, and explain a command when
   asked.
+- Restate a correction with the scope the user gave it.
 
 ## Pull requests
 
@@ -138,6 +151,16 @@ on:
   credentials under `~/.config/`, registered MCP servers
   (`claude mcp list`), and pinned CLIs in the repo's install
   scripts.
+- When an external service is down, take it out of the run or serve
+  it from a copy we hold. Fit the mechanism to the tool, and prove it
+  with the service blocked.
+
+## Investigation
+
+- Run a trial only when its result could change a decision, and name
+  that decision first. When the user asks for a trial, run it.
+- Report a trial's question, method, results, and limits.
+- Test on disposable targets: containers, VMs, scratch accounts.
 
 ## Scope
 
@@ -185,7 +208,8 @@ audience needs more:
   shared across the project.
 - Repo-local `CLAUDE.md` when the audience is Claude, not a human.
 - Promote to `~/.claude/CLAUDE.md` when the same friction shows up
-  in more than one project.
+  in more than one project, or at once for a correction to how Claude
+  works.
 
 Document only what exists at HEAD; plans belong in the issue tracker.
 
@@ -213,12 +237,19 @@ Do local, reversible work (file edits, tests, builds) without
 confirmation. Ask before anything that is hard to undo or that touches
 state outside this checkout.
 
+- Run commands only to carry out a request. Answer a complaint or a
+  remark in words.
+- Before running a command, say what it will do and why.
+- When told to stop, stop, then report what ran and what didn't.
+- Show the exact final text of a post, comment, or PR description and
+  get a yes before posting it. A changed draft needs a new yes.
 - Hard-to-undo: force-pushing, modifying remote history, deleting
   branches, deployments, dropping data, edits to host-wide config
   that takes effect on next apply (e.g. `alunduil-chezmoi` source).
 - Treat files under `~` outside the session's worktree as read-only, in
   Bash as well as the edit tools. For a host config change, file an issue
-  in `alunduil-chezmoi`. Exception: edit your auto-memory directory
+  in `alunduil-chezmoi`, and advise the user the same way: propose the
+  `alunduil-chezmoi` change. Exception: edit your auto-memory directory
   (`~/.claude/projects/*/memory/`) freely.
 - Installing tools: ask first. Prefer isolation (devcontainer, then
   language-native venv). When a new tool earns its place, decide
@@ -249,7 +280,9 @@ behaviour:
 
 - **CLAUDE.md text** — the default, for a rule that always applies
   and needs no enforcement. Add it here once friction shows up in more
-  than one project.
+  than one project. A correction to how Claude works belongs here from
+  its first occurrence: file an `alunduil-chezmoi` issue for it instead
+  of saving it to one project's memory.
 - **Skills** — a procedure for one kind of task. The skill list and
   its `description:` triggers load every session, so a rule that
   belongs to a procedure goes in that skill's body, never restated
