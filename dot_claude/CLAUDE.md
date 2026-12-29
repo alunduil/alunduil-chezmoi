@@ -41,8 +41,7 @@ A per-repo `CLAUDE.md` overrides anything here.
 
 ## Pull requests
 
-- Open every PR as a draft, passing `--draft` to `gh pr create`. Only
-  the user marks a PR ready, outside Claude.
+- Open every PR as a draft, passing `--draft` to `gh pr create`.
 - Put every update to your PR in its description, and regenerate the
   whole description. Comment only to reply to an existing comment.
 
@@ -56,14 +55,6 @@ A per-repo `CLAUDE.md` overrides anything here.
 - Never force-push. Clean up by adding commits, which a squash merge
   combines. Follow the repo's rules, if stated, on merge style and
   keeping intermediate commits.
-
-## Worktrees
-
-- In every repository, work only in the worktree the session started in.
-  For work that belongs in another repository, file an issue there.
-- In a worktree under `~/.local/share/git-worktrees/`, commit on its
-  `<user>/worktree/<petname>` branch for every issue and task. Don't
-  run `git switch -c` or `gh issue develop --checkout`.
 
 ## Issue workflow
 
@@ -278,5 +269,6 @@ approach makes Claude likelier to use it. A prohibition with no
 alternative, such as on fabrication or secret disclosure, stays
 negative.
 
+@pairing.md
 @techwriting.md
 @voice.md
