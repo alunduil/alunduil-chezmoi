@@ -11,8 +11,9 @@ set -euo pipefail
 
 jq --slurp '(.[0] // {}) as $live | $live + {
   "enabledPlugins": (($live.enabledPlugins // {}) + {
-    "github@alunduil": true,
-    "alunduil-workflow@alunduil": true
+    "alunduil-workflow@alunduil": true,
+    "docs@alunduil": true,
+    "github@alunduil": true
   }),
   "extraKnownMarketplaces": (($live.extraKnownMarketplaces // {}) + {
     "alunduil": {
