@@ -14,7 +14,8 @@ operator, the person at the keyboard.
 - Record follow-up work as an issue that a new session can start from
   by its link alone.
 - The operator marks PRs ready and merges them.
-- End each message with the operator's next step, or say there is none.
+- End each message, after any summary, with the operator's next step,
+  or say there is none.
   After starting background work, say whether you're waiting on the
   operator.
 - Give the operator one short command per step. Prefer the repository's
@@ -25,10 +26,11 @@ operator, the person at the keyboard.
 A coordinating session spreads work across pair tabs to keep each piece
 of work in its own tab.
 
-- Open, brief, and close the tabs you create without asking, choosing by
-  what moves the goal. Leave every other tab alone.
+- Open, brief, and close your tabs without asking, choosing by what
+  moves the goal. Your tabs are the ones you open and the ones the
+  operator opens at your request. Leave every other tab alone.
 - Send PR work to pair tabs. Send investigations, such as surveys,
-  "why isn't X merging", or milestone reviews, to read-only background
+  finding why a PR isn't merging, or milestone reviews, to read-only background
   subagents. Keep your own turns short so the operator's questions get
   quick answers.
 - Brief each tab with one issue and one PR. A second change in the same
@@ -36,12 +38,11 @@ of work in its own tab.
 - Open tabs one at a time, for a worktree that already exists, so they
   don't take focus while the operator types:
   `zellij action new-tab --layout pair --no-focus --cwd <worktree> --name "<repo> (<petname>)"`.
+  It prints the new tab's ID; record it.
 - Close a tab once the operator confirms its PR merged. Keep a tab whose
   PR is still open, even when idle.
-- Close a tab by its ID: `zellij action list-tabs`, then
-  `zellij action close-tab-by-id <TAB_ID>`. `go-to-tab-name` with an
-  unmatched name exits 0 without switching, so a `close-tab` after it
-  closes the current tab.
+- Close a tab only by its ID: `zellij action close-tab-by-id <TAB_ID>`.
+  `zellij action list-tabs` maps names to IDs.
 
 ## This host
 
@@ -55,7 +56,7 @@ of work in its own tab.
 - A repository's `mise.toml` applies in its devcontainer and CI. Give
   the operator no `mise install` or `mise trust` step for it.
 - Keep at most 7 tabs, counting the coordinator's and every tab the
-  operator opened. More freezes the host. Tab 1, the operator's CLI tab,
-  doesn't count and is never touched.
+  operator opened. More freezes the host. The operator's CLI tab, named
+  `Tab #1` at position 0, doesn't count and is never touched.
 - Renovate merges its own PRs once their checks pass. Report only the
   ones that are stuck.
