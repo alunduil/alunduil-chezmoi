@@ -1,17 +1,17 @@
 # Data flow
 
-A `workstation` host moves data between its processes, its stores, and
+A host with the `workstation` role moves data between its processes, its stores, and
 the services outside it, including each Model Context Protocol (MCP)
 server a Claude Code session calls. Out of scope:
 
 - Cloud and home-network internals, which
   alunduil/alunduil-infrastructure#143 tracks. GitHub, Cloudflare, and the
   home network stay external entities here.
-- The `ha-terminal` role, which deploys only the Claude Code
+- Hosts with the `ha-terminal` role, which receive only the Claude Code
   configuration and a `.vimrc`.
 - `gcx` and `gcloud`, which keep their own logins (WC-15, WC-16) in
-  WA-24, and `readwise` (WC-20), including when a Claude Code session
-  (`4.0`) runs `gcx`.
+  WA-24, including when a Claude Code session (`4.0`) runs `gcx`.
+- `readwise` and its login (WC-20).
 - beets and the services it queries (WD-22).
 - The desktop apps (WA-18) and the ChromeOS shares (WA-26).
 - Cleanup and activity recording: WA-11, WA-15's prune timer, and WA-17.
@@ -29,8 +29,6 @@ the infrastructure register it links. The register's
 [Credentials](asset-register.md#credentials) gives each credential's
 scope, holder, and consumer. [Architecture](../explanation/architecture.md)
 explains why the host has this shape.
-
----
 
 ## Context
 
@@ -152,18 +150,17 @@ flowchart LR
 | Grafana Cloud | D-11 |
 | Nabu Casa | D-01 |
 | Package sources | WD-09 to WD-21, WD-24, and WD-25 |
-| Web hosts | T-1, reached through WE-05 |
+| Web hosts | T-1, whose content arrives through WE-05 |
 | Tailscale | D-10 |
 | TrueNAS | A-01 |
 | Home Assistant | A-02 |
 | Peers on the tailnet | T-3 |
 
----
-
 ## Level 0
 
-The workstation's processes and data stores sit across these trust
-boundaries:
+The diagram groups the workstation's processes and data stores inside
+these trust boundaries, and draws each external entity as its own
+boundary:
 
 - The Crostini container, WB-1, which ChromeOS controls.
 - The user account, which the operator controls. Every process except
@@ -172,9 +169,7 @@ boundaries:
   Claude Code session (`4.0`) reach the same stores.
 - root, WB-2. `sudo` asks for no password, so the user account controls
   it. The apply (`1.0`) crosses it to run its Ansible playbook as root.
-  The diagram draws that crossing as the `tailscaled settings` flow. The
-  system packages the playbook installs are out of scope with other
-  installed software.
+  The diagram draws that crossing as the `tailscaled settings` flow.
 - 1Password authorization, WB-3, which the operator controls. The
   1Password app (`2.0`) releases a secret only to a terminal session the
   operator has authorized.
@@ -183,12 +178,11 @@ boundaries:
   user account's full reach.
 - The development container, WB-4, which Docker controls, around the
   development container session (`5.0`). The container mounts the
-  worktree and receives one credential, the long-lived Claude token
-  (WC-12).
-- Each external entity is its own boundary. The home network, T-2, holds
-  TrueNAS and Home Assistant. The tailnet, T-3, lets every device connect
-  to every other (alunduil/alunduil-infrastructure#515). The tailnet
-  service (`11.0`) forwards a peer's connection to the host's loopback
+  worktree and its clone's Git directory, and receives one credential,
+  the long-lived Claude token (WC-12).
+- The home network, T-2, holds TrueNAS and Home Assistant. The tailnet, T-3, lets every device connect
+  to every other (alunduil/alunduil-infrastructure#515). Unless
+  `shields-up` is on, the tailnet service (`11.0`) forwards a peer's connection to the host's loopback
   ports (WE-01), where the Claude Code session (`4.0`) and Alloy (`10.0`)
   listen.
 
@@ -373,7 +367,7 @@ flowchart TB
   homeassistant -->|remote output| tools
   tools -->|tailnet login request| tailnetd
   mounts -->|Home Assistant file| tools
-  tools -->|Codecov, UptimeRobot, and Cloudflare tokens| session
+  tools -->|UptimeRobot and Cloudflare tokens| session
   tools -->|remote command to a tailnet host| tailnetd
   tailnetd -->|remote output| tools
   tailnetd -->|remote command to a tailnet host| peers
@@ -428,7 +422,7 @@ flowchart TB
 | --- | --- |
 | 1.0 Apply the home and system layer | WA-01 |
 | 2.0 Release 1Password secrets | WA-02 |
-| 3.0 Load and use the SSH key | WA-03, loaded by the operator's `ssh-load` command |
+| 3.0 Load and use the SSH key | WA-03, loaded by `ssh-load`, which every `ssh` connection runs |
 | 4.0 Run a Claude Code session | WA-04, with WA-05, WE-08, and the hooks in WE-04 |
 | 5.0 Run a development container session | WA-06, in WA-15 |
 | 6.0 Run shell and developer tools | WA-13 |
@@ -439,19 +433,22 @@ flowchart TB
 | 11.0 Serve the tailnet | WA-14 |
 | 12.0 Install package updates | WA-16 |
 
-The TrueNAS server in the Claude Code session (`4.0`, WA-05) sends the
-authenticated storage query without verifying TrueNAS's certificate
-(#1151).
+The shell (`6.0`) that starts a Claude Code session (`4.0`) passes it the
+UptimeRobot and Cloudflare tokens in its environment.
+
+The TrueNAS MCP server (WA-05) that the Claude Code session (`4.0`)
+starts sends the authenticated storage query without verifying TrueNAS's
+certificate (#1151).
 
 | Store | Register ID | Holds | At rest |
 | --- | --- | --- | --- |
 | D1 Apply clone | WA-19 | The chezmoi source, cloned from GitHub | Unencrypted, apart from WC-04 |
 | D2 Decryption key | WC-03 | The age identity, placed by hand on a new host | Unencrypted, readable by the user account |
 | D3 Service token files | WA-20 | WC-04, WC-05, WC-07 to WC-10, WC-12, and WC-22 | Unencrypted, readable by the user account |
-| D4 Claude Code state | WA-21 | Settings, installed plugins, the server registry with its tokens, WC-11, WC-13, transcripts, and memory | Unencrypted |
-| D5 Clones and worktrees | WA-22 | Repositories, their Git hooks, uncommitted work, and the trash of pruned worktrees | Unencrypted |
+| D4 Claude Code state | WA-21 | Settings, installed plugins, the server registry with its tokens, WC-11, WC-13, transcripts, and memory | Unencrypted, readable by the user account |
+| D5 Clones and worktrees | WA-22 | Repositories, their Git hooks, uncommitted work, and the trash of pruned worktrees | Unencrypted, readable by the user account |
 | D6 Keyring | WA-23 | WC-06 | Encrypted |
-| D7 Local telemetry | WA-25 | The journal, Zellij logs, the process count, and Alloy's unsent data | Unencrypted |
-| D8 Loaded SSH key | WC-02, in WA-03 | The signing key, for eight hours after the operator's `ssh-load` command | In memory |
+| D7 Local telemetry | WA-25 | The journal, Zellij logs, the process count, and Alloy's unsent data | Unencrypted, readable by the user account |
+| D8 Loaded SSH key | WC-02, in WA-03 | The signing key, for eight hours after `ssh-load` runs | In memory |
 | D9 Vault copy | In WA-02 | The vault from WD-01, including WC-02 | Encrypted by 1Password |
 | D10 Tailscale state | WC-14 | The node key and preferences | Readable by root |
