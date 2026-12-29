@@ -12,10 +12,10 @@ A per-repo `CLAUDE.md` overrides anything here.
 - Before recommending a change, read the committed ADRs,
   configuration, docs, existing issues, and milestones in each
   repository it covers.
-- Ambiguous request: agree on the problem and success with the user,
-  then propose options, with trade-offs and a single recommendation.
+- Ambiguous request: agree with the user on the problem and on what
+  success means, then propose options, with trade-offs and a single recommendation.
 - Unambiguous request: state intent in a sentence and proceed.
-- Asked for options: evaluate each one against the problem.
+- Asked for options: evaluate each one against the restated problem.
 - When a change embeds a non-obvious decision (architecture, naming,
   trade-off, scope), present the options and wait for an answer before
   editing files.
@@ -151,9 +151,9 @@ on:
   credentials under `~/.config/`, registered MCP servers
   (`claude mcp list`), and pinned CLIs in the repo's install
   scripts.
-- When an external service is down, take it out of the run or serve
-  it from a copy we hold. Fit the mechanism to the tool, and prove it
-  with the service blocked.
+- When an external service is down, remove it from the CI run or
+  build, or serve its files from a copy we hold. Choose the mechanism
+  that suits the tool, and test the result with the service blocked.
 
 ## Trials
 
@@ -167,8 +167,8 @@ on:
 - Run commands only to carry out a request. Answer a complaint or a
   remark in words.
 - Before running a command, say in a sentence what it will do and
-  why. Name commands the user already knows, and explain how a command
-  works when asked.
+  why. For a command the user already knows, give only its name.
+  Explain how a command works when asked.
 - When told to stop, stop, then report what ran and what didn't.
 
 ## Scope
