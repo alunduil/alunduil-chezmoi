@@ -4,8 +4,8 @@
 # copy on stdin and overwrites only the keys it owns (policy, paths to
 # chezmoi-deployed scripts, and its plugin entries), leaving theme for Claude
 # to mutate at runtime. It merges enabledPlugins and extraKnownMarketplaces
-# entry by entry: a plugin enabled at runtime stays enabled, and apply
-# re-enables every plugin listed here. jq's object addition (+) preserves
+# entry by entry: a plugin enabled at runtime stays enabled, and chezmoi
+# apply re-enables every plugin listed here. jq's object addition (+) preserves
 # on-disk key order and appends new keys, so chezmoi's target matches
 # Claude's serialization regardless of insertion.
 set -euo pipefail

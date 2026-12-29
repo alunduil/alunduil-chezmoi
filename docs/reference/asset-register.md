@@ -107,8 +107,8 @@ WA-26 are data stores, so they have no `Runs as`.
   and the servers under [Model Context Protocol
   servers](#model-context-protocol-servers). Updates itself
 - Runs as: WP-2
-- Exposed to: WE-01, WE-05, WE-07, WE-08. Each session listens on a random loopback
-  port, and what that port accepts is `Unverified`
+- Exposed to: WE-01, WE-05, WE-07, WE-08. Each session listens on a random
+  loopback port, and what that port accepts is `Unverified`
 
 ### WA-05: TrueNAS server for Claude Code
 
@@ -312,9 +312,8 @@ Each hook runs as the user account.
 | `worktree-guard` | Before a shell command | Blocks `git worktree add` |
 | `lint-on-edit`, from WD-25 | After a file edit, in a repository that enables the `prek` plugin | Runs the pre-commit hooks of the edited file's repository |
 
-When Claude edits a file in a repository that enables the `prek` plugin,
-`lint-on-edit` runs code that the repository's pre-commit configuration
-chooses.
+`lint-on-edit` runs code that the edited repository's pre-commit
+configuration chooses.
 
 ### WE-05: Content a session reads
 
