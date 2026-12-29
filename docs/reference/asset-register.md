@@ -404,8 +404,9 @@ The servers WA-01 registers for Claude Code.
 over HTTPS. That package adds the apt source.
 
 Whoever can merge to WD-25's default branch decides the skills and hooks of
-every Claude Code session on the host, with no apply. A session loads a merged
-change at its first start or `/reload-plugins` after WD-25's unattended update.
+every Claude Code session on the host, with no apply. After WD-25's unattended
+update, each new session loads the merged change. A running session loads it
+when the user runs `/reload-plugins`.
 
 ## Credentials
 
