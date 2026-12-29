@@ -53,7 +53,7 @@
 # The pair-tab rules for Copilot CLI, which this host doesn't install.
 .copilot/copilot-instructions.md
 
-# Skills, hooks, and the prose register that install from the
+# Skills, hooks, and techwriting.md, which install from the
 # alunduil/agent-plugins marketplace.
 .claude/skills/adr
 .claude/skills/changelog

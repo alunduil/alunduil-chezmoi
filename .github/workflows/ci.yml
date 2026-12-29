@@ -75,9 +75,9 @@ jobs:
 
       - uses: ./.github/actions/setup-kcov
 
-      # kcov only traces scripts run from the checkout, so tests that copy their
-      # subject to a temp path first (gh_wrapper) report as
-      # uncovered despite being tested.
+      # kcov only traces scripts run from the checkout, so a script whose test
+      # copies it to a temp path first reports as uncovered despite being
+      # tested.
       - name: Test
         run: |
           BATS_LIB_PATH="$(mise where npm:bats-support)/node_modules:$(mise where npm:bats-assert)/node_modules" \

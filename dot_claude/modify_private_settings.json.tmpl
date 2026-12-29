@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Manage ~/.claude/settings.json without re-syncing when a new key appears.
 # Claude rewrites this file in its own key order; chezmoi reads that live
-# copy on stdin and overwrites only the keys it owns (policy plus paths to
-# chezmoi-deployed scripts), leaving theme for Claude to mutate at runtime.
-# enabledPlugins and extraKnownMarketplaces are merged entry by entry, so a
-# plugin enabled at runtime stays enabled. jq + preserves on-disk key order
-# and appends new keys, so chezmoi's target matches Claude's serialization
-# regardless of insertion.
+# copy on stdin and overwrites only the keys it owns (policy, paths to
+# chezmoi-deployed scripts, and its plugin entries), leaving theme for Claude
+# to mutate at runtime. It merges enabledPlugins and extraKnownMarketplaces
+# entry by entry: a plugin enabled at runtime stays enabled, and apply
+# re-enables every plugin listed here. jq's object addition (+) preserves
+# on-disk key order and appends new keys, so chezmoi's target matches
+# Claude's serialization regardless of insertion.
 set -euo pipefail
 
 jq --slurp '(.[0] // {}) as $live | $live + {
