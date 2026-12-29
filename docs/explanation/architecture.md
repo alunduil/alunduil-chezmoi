@@ -87,8 +87,7 @@ dropped from it stays on the host until a task removes it.
 
 ## Secrets live in the vault
 
-Apart from one age-encrypted Cloudflare token, the repo holds no
-secrets. It names items in the `chezmoi` 1Password vault, and apply
+The repo holds no secrets. It names items in the `chezmoi` 1Password vault, and apply
 reads them through the 1Password desktop app on the way into `$HOME`.
 The repo is public, so a rotation leaves nothing behind in its history.
 

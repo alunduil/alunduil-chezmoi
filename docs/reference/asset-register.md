@@ -177,8 +177,8 @@ WA-26 are data stores, so they have no `Runs as`.
 ### WA-13: Shell and developer tools
 
 - Description: interactive shells and the tools they start. Each interactive
-  shell exports WC-04, WC-08, and WC-09, so everything started from it
-  inherits all three
+  shell exports WC-08 and WC-09, so everything started from it inherits
+  both
 - Runs as: WP-1
 - Exposed to: no inbound path
 
@@ -219,8 +219,7 @@ WA-26 are data stores, so they have no `Runs as`.
 
 ### WA-19: Apply clone
 
-- Description: the copy of this repository that WA-01 reads. Public,
-  including WC-04 in encrypted form
+- Description: the copy of this repository that WA-01 reads. Public
 - Exposed to: WE-06
 
 ### WA-20: Service token files
@@ -434,24 +433,6 @@ host.
 - Consumer: Git, `ssh`, and WA-12
 - Unattended: only while WA-03 holds it
 - Source: 1Password
-
-### WC-03: Decryption key for age
-
-- Kind: age identity
-- Scope: decrypts WC-04, whose encrypted form is public
-- Held in: a file readable by the user account
-- Consumer: WA-01
-- Unattended: no
-- Source: the operator, by hand on a new host
-
-### WC-04: Cloudflare token
-
-- Kind: Cloudflare API token
-- Scope: `Unverified`
-- Held in: WA-19 encrypted, WA-20
-- Consumer: none in this repository. WA-13 exports it
-- Unattended: no
-- Source: the operator, encrypted with WC-03
 
 ### WC-05: GitHub token for Claude Code
 

@@ -145,8 +145,7 @@ ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook --check --diff ansible/site.
 
 ## Secrets
 
-Every secret but the Cloudflare token lives in the `chezmoi` 1Password
-vault. Apply reads each through the 1Password desktop app, except the SSH
+Every secret lives in the `chezmoi` 1Password vault. Apply reads each through the 1Password desktop app, except the SSH
 key, which `ssh-load` reads into the OpenSSH agent for eight hours without
 writing it to disk.
 `.chezmoidata/onepassword.yaml` holds every vault reference. Setting
@@ -157,4 +156,3 @@ and the first bootstrap pass set it.
 | ------ | ------ | ------------ |
 | SSH and commit-signing key | `ssh-load` into `ssh-agent.service` | 1Password |
 | Service tokens | `dot_config/<service>/private_*.tmpl` | 1Password |
-| Cloudflare token | `dot_config/cloudflare/encrypted_private_token.age` | age key |
