@@ -16,19 +16,9 @@ set -euo pipefail
 . "{{ .chezmoi.sourceDir }}/script/lib/bootstrap.sh"
 use_local_bin
 
-read_setting() {
-  local label="$1" file="$HOME/.config/homeassistant/$2"
-  if [ ! -s "$file" ]; then
-    log "home-assistant-mcp: $label missing or empty at $file, skipping"
-    return 1
-  fi
-  cat -- "$file"
-}
-
-# The URL is the integration's main /api/mcp. A per-set /api/mcp/<set> URL
-# ignores the Read-only option.
-url="$(read_setting url url)" || exit 0 # rerun-on: host-hash
-token="$(read_setting token token)" || exit 0 # rerun-on: token-hash
+dir="$HOME/.config/homeassistant"
+url="$(read_setting home-assistant-mcp url "$dir/url")" || exit 0 # rerun-on: host-hash
+token="$(read_setting home-assistant-mcp token "$dir/token")" || exit 0 # rerun-on: token-hash
 
 reregister_mcp home-assistant --transport http "$url" \
   --header "Authorization: Bearer ${token}"

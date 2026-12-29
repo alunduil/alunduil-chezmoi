@@ -16,18 +16,10 @@ set -euo pipefail
 . "{{ .chezmoi.sourceDir }}/script/lib/bootstrap.sh"
 use_local_bin
 
-read_setting() {
-  local label="$1" file="$HOME/.config/truenas/$2"
-  if [ ! -s "$file" ]; then
-    log "truenas-mcp: $label missing or empty at $file, skipping"
-    return 1
-  fi
-  cat -- "$file"
-}
-
-url="$(read_setting url url)" || exit 0 # rerun-on: url-hash
-key="$(read_setting "api key" api_key)" || exit 0 # rerun-on: key-hash
-user="$(read_setting "api key user" user)" || exit 0 # rerun-on: user-hash
+dir="$HOME/.config/truenas"
+url="$(read_setting truenas-mcp url "$dir/url")" || exit 0 # rerun-on: url-hash
+key="$(read_setting truenas-mcp "api key" "$dir/api_key")" || exit 0 # rerun-on: key-hash
+user="$(read_setting truenas-mcp "api key user" "$dir/user")" || exit 0 # rerun-on: user-hash
 
 # The registration outlives this apply's PATH, and the shim's path outlives
 # mise bumps.
