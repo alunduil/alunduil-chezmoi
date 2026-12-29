@@ -5,7 +5,7 @@ By [@alunduil](https://github.com/alunduil)
 [![License: 0BSD](https://img.shields.io/github/license/alunduil/alunduil-chezmoi)](LICENSE)
 [![Managed with chezmoi](https://img.shields.io/badge/managed%20with-chezmoi-blue)](https://chezmoi.io)
 [![Platform: Debian / Crostini](https://img.shields.io/badge/platform-Debian%20%2F%20Crostini-A81D33?logo=debian&logoColor=white)](https://www.debian.org)
-[![Claude skills: shareable](https://img.shields.io/badge/Claude%20skills-shareable-262625?logo=claude&logoColor=D97757)](https://github.com/alunduil/agent-plugins)
+[![Claude plugins: alunduil/agent-plugins](https://img.shields.io/badge/Claude%20plugins-alunduil%2Fagent--plugins-262625?logo=claude&logoColor=D97757)](https://github.com/alunduil/agent-plugins)
 
 Personal [chezmoi](https://chezmoi.io)-managed dotfiles. Run one command on a fresh Debian/Crostini host to go from bare OS to a fully configured development environment with AI pair programming, terminal multiplexing, and git integration—layouts, keybinds, and guardrails included. Source: <https://github.com/alunduil/alunduil-chezmoi>.
 
