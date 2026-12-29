@@ -96,13 +96,10 @@ Balancing:
 
 Scope:
 
-- State what holds with no adversary: data at rest is plaintext or
-  encrypted, a flow carries a named credential, a process runs
-  unattended, one entity is the only inbound path. "No flow connects
-  the token store to the signing key" is a DFD fact; "so a stolen token
-  can't sign a commit" is the threat model's conclusion, which it
-  checks itself. Blast radius, attribution, and mitigations go there
-  too.
+- State facts that hold with no adversary: whether data at rest is
+  encrypted, which credential a flow carries, whether a process runs
+  unattended, which entity is the only inbound path. Leave conclusions,
+  blast radius, attribution, and mitigations to the threat model.
 - Link each defect the drawing exposes to its filed issue.
 - Name a credential store by what it holds, without its path on disk.
 
@@ -160,10 +157,11 @@ Answer each further question on its own reference page beside it,
 - Order and failure along a path: one sequence diagram per path.
 - Lookups across the diagram, such as each credential's source, holder,
   and reach: a table.
-- The representation data takes at each hop, and every rule applied in
-  more than one layer.
+- The form data takes at each hop, and each rule applied in more than
+  one layer: a table.
 
-Reasons stay out of all of them; link the explanation that carries them.
+Leave reasons out of these pages and link the explanation that gives
+them.
 
 ## Procedure
 

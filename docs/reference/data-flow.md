@@ -1,17 +1,16 @@
 # Data flow
 
-A `workstation` host's processes, stores, flows, and trust boundaries,
-including each Model Context Protocol (MCP) server a Claude Code session
-calls. Out of scope:
+A `workstation` host moves data between its processes, its stores, and
+the services outside it, including each Model Context Protocol (MCP)
+server a Claude Code session calls. Out of scope:
 
 - Cloud and home-network internals, which
   alunduil/alunduil-infrastructure#143 tracks. GitHub, Cloudflare, and the
   home network stay external entities here.
 - The `ha-terminal` role, which deploys only the Claude Code
   configuration and a `.vimrc`.
-- Command-line tools that keep their own login, and its store, WA-24:
-  `gcx` (WC-15), `gcloud` (WC-16), and `readwise` (WC-20). Sessions under
-  `4.0` also run `gcx`.
+- `gcx` (WC-15), `gcloud` (WC-16), and `readwise` (WC-20), which keep
+  their own logins in WA-24. Sessions under `4.0` also run `gcx`.
 - beets and the services it queries, WD-22.
 - The desktop apps, WA-18, and the ChromeOS shares, WA-26.
 - Cleanup and activity recording: WA-11, WA-15's prune timer, and WA-17.
@@ -22,13 +21,12 @@ calls. Out of scope:
 - Installed software as a store. The diagrams show only where it comes
   from.
 
-The tables under each level give every element's ID in the [asset
-register](asset-register.md). The order of a secret read, a tool call, and a signature, and the
-branches each can take, is in [Paths](data-flow-paths.md). Each
-credential's scope, holder, and consumer is in the asset register's
-[Credentials](asset-register.md#credentials).
-[Architecture](../explanation/architecture.md) explains why the host has
-this shape.
+Element IDs refer to the [asset register](asset-register.md).
+[Paths](data-flow-paths.md) orders a secret read, a tool call, and a
+signature, with the branches each can take. The register's
+[Credentials](asset-register.md#credentials) gives each credential's
+scope, holder, and consumer. [Architecture](../explanation/architecture.md)
+explains why the host has this shape.
 
 ---
 
@@ -166,11 +164,12 @@ trust boundaries:
   a model-driven session reach the same stores.
 - root, WB-2. `sudo` asks for no password, so the user account controls
   it. `1.0` runs its Ansible playbook as root.
-- 1Password authorization, WB-3, which the operator controls. `2.0` releases a secret only to a
-  terminal session the operator has authorized.
+- 1Password authorization, WB-3, which the operator controls. `2.0`
+  releases a secret only to a terminal session the operator has
+  authorized.
 - Claude Code permissions, WB-5, around `4.0`. The operator writes the
-  rules. A command they allow runs with the user account's full reach.
-- The development container, WB-4, around `5.0`, which Docker enforces.
+  rules. A command the rules allow runs with the user account's full reach.
+- The development container, WB-4, around `5.0`, which Docker controls.
   It mounts the worktree and receives one credential.
 - Each external entity is its own boundary. The home network, T-2, holds
   TrueNAS and Home Assistant. The tailnet, T-3, lets every device connect
@@ -425,13 +424,13 @@ flowchart TB
 | D6 Keyring | WA-23 | WC-06 | Encrypted |
 | D7 Local telemetry | WA-25 | The journal, Zellij logs, the process count, and Alloy's unsent data | Unencrypted |
 | D8 Loaded SSH key | WC-02, in WA-03 | The signing key, for eight hours after `ssh-load` | In memory |
-| D9 Vault copy | WD-01's copy in WA-02 | A local copy of the vault, including WC-02 | Encrypted by 1Password |
+| D9 Vault copy | In WA-02 | The vault from WD-01, including WC-02 | Encrypted by 1Password |
 | D10 Tailscale state | WC-14 | The node key and preferences | Readable by root |
 
 Five control signals carry no data:
 
-- A change to a token, address, or user a registration script hashes, seen on
-  the next apply, re-registers that MCP server. A change to the Grafana
+- On the next apply, a change to any token, address, or user that a
+  registration script hashes re-registers that MCP server. A change to the Grafana
   Cloud token restarts Alloy.
 - systemd timers start `8.0`, `10.0`'s process count, and `12.0`.
   `homeassistant.target` starts `9.0` at login, and each mount retries

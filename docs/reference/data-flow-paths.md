@@ -1,14 +1,14 @@
 # Paths
 
-The order of three paths across the [data flow](data-flow.md#level-0),
-and the branches each can take. In the sequence diagrams, an `alt`
-box runs exactly one of its bracketed branches, and an `opt` box runs
-only when its condition holds.
+Each sequence diagram orders one path across the [data
+flow](data-flow.md#level-0) and shows the branches it can take. An `alt`
+box runs exactly one of its branches, and an `opt` box runs only when
+its condition holds.
 
 ## Read a secret at apply
 
-Process `1.0`, through `2.0`, for every secret a deployed file embeds
-from `.chezmoidata/onepassword.yaml`. `ssh-load` reads the SSH key
+`1.0` asks `2.0` for each secret in `.chezmoidata/onepassword.yaml`
+that a deployed file embeds. The SSH key isn't one: `ssh-load` reads it
 later.
 
 ```mermaid
@@ -49,13 +49,15 @@ sequenceDiagram
 
 An authorization covers the terminal session and its child processes.
 It lapses after 10 idle minutes in that session, and after 12 hours at
-most. A failed add leaves the server unregistered. The Home Assistant
-and TrueNAS scripts also skip an empty file. TrueNAS reads its address
-from a file in this repository.
+most.
+
+A failed add leaves the server unregistered. The Home Assistant and
+TrueNAS scripts also skip an empty file. TrueNAS reads its address from
+a file in this repository.
 
 ## Call a tool
 
-Process `4.0`, for every tool call the model proposes.
+`4.0` follows this path for every tool call the model proposes.
 
 ```mermaid
 sequenceDiagram
@@ -99,15 +101,15 @@ sequenceDiagram
   end
 ```
 
-The PreToolUse guards are in the asset register's
-[WE-04](asset-register.md#we-04-claude-code-hooks). The draft guard
+The asset register's [WE-04](asset-register.md#we-04-claude-code-hooks)
+lists the PreToolUse guards. The draft guard
 covers creating and updating a pull request through the GitHub server.
 
 ## Sign a commit or connect to a remote host
 
-Process `6.0` or `9.0`, through `3.0`, and through `2.0` when the agent
-holds no key. `git` signs through `ssh-sign`. `ssh` runs `ssh-load`
-before each connection.
+`6.0` and `9.0` sign through `3.0`, which asks `2.0` for the key when
+the agent holds none. `git` signs through `ssh-sign`, and `ssh` runs
+`ssh-load` before each connection.
 
 ```mermaid
 sequenceDiagram
