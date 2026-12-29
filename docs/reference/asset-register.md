@@ -70,12 +70,14 @@ Privilege changes inside the host.
   child processes. The authorization expires after 10 idle minutes, and after
   12 hours at most.
 - WB-5: the shell sandbox lets an allowed command write only to the working
-  directories, the temporary directory, and the caches the settings list,
-  and reach only the domains they list. Commands in the sandbox's
+  directories and the paths the settings or Claude Code's defaults allow,
+  such as the temporary directory. A domain the settings list connects with
+  no prompt; any other prompts. Commands in the sandbox's
   `excludedCommands` (`docker`, `devcontainer`, `gh`, and `git fetch`,
   `ls-remote`, `pull`, and `push`) run outside it with the user account's
-  full reach. Hooks and local Model Context Protocol servers run outside it
-  too.
+  full reach. So do hooks, the status line, local Model Context Protocol
+  servers, and commands the operator types after `!`. Claude Code's
+  documentation says the shell sandbox isn't a security boundary.
 
 ## Assets
 
@@ -111,11 +113,12 @@ WA-26 are data stores, so they have no `Runs as`.
 - Description: interactive sessions, with the hooks in WE-04, a status line,
   and the servers under [Model Context Protocol
   servers](#model-context-protocol-servers). Runs shell commands in a
-  `bwrap` sandbox whose network goes through a proxy on a loopback port.
-  Updates itself
+  `bwrap` sandbox whose network goes through Claude Code's HTTP and SOCKS
+  proxies. Updates itself
 - Runs as: WP-2
 - Exposed to: WE-01, WE-05, WE-07, WE-08. Each session listens on a random
-  loopback port, and what that port accepts is `Unverified`
+  loopback port, and what that port accepts is `Unverified`. Where the
+  sandbox proxies listen is `Unverified`
 
 ### WA-05: TrueNAS server for Claude Code
 
