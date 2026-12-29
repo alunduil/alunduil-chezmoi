@@ -13,6 +13,9 @@
 .ssh/id_rsa.pub
 .ssh/ssh-agent
 
+# The retired Cloudflare API token.
+.config/cloudflare
+
 # The retired GPG config and secret-key export. The keyring stays so old
 # signatures still verify.
 .gnupg/gpg.conf

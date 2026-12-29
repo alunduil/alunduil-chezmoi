@@ -87,9 +87,9 @@ dropped from it stays on the host until a task removes it.
 
 ## Secrets live in the vault
 
-Apart from one age-encrypted Cloudflare token, the repo holds no
-secrets. It names items in the `chezmoi` 1Password vault, and apply
-reads them through the 1Password desktop app on the way into `$HOME`.
+The repo holds no secrets. It names items in the `chezmoi` 1Password
+vault, and apply reads them through the 1Password desktop app on the
+way into `$HOME`.
 The repo is public, so a rotation leaves nothing behind in its history.
 
 Rotation is an edit in the vault followed by an apply. Scripts that
@@ -109,8 +109,8 @@ On Crostini nothing else would keep the app alive, so a user service
 runs it without a window.
 
 A locked 1Password makes apply fail rather than write an empty
-secret. The one way to skip secrets is to set `CHEZMOI_NO_1PASSWORD`,
-which the checks and the first bootstrap pass do on purpose. An opt-out
+secret. The one way to skip secrets is to set `CHEZMOI_NO_1PASSWORD`.
+The checks set it, and the operator sets it for the first apply. An opt-out
 nobody sets by accident is safer than a default that degrades without
 notice.
 

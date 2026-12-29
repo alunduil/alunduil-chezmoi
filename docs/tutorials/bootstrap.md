@@ -1,6 +1,6 @@
 # Bootstrap
 
-Zero to a fully configured host. Requires a Debian/Crostini host, a 1Password account with access to the `chezmoi` vault, and the age key from a password manager.
+Zero to a fully configured host. Requires a Debian/Crostini host and a 1Password account with access to the `chezmoi` vault.
 
 mise installs every pinned tool, chezmoi included, at the versions and checksums in the repo's `mise.lock`, so it comes first. A throwaway mise from `mise.run` installs chezmoi, and the first apply replaces it with the mise pinned in `mise.lock`.
 
@@ -8,11 +8,6 @@ Apply runs twice. Secrets come from the 1Password desktop app, which the first a
 
 ```bash
 sudo apt-get install -y git curl
-
-# Decrypts the Cloudflare token, the one age-encrypted secret.
-mkdir -p ~/.config/chezmoi
-$EDITOR ~/.config/chezmoi/key.txt          # paste age key contents
-chmod 600 ~/.config/chezmoi/key.txt
 
 # First apply: installs everything, including 1Password; skips secrets.
 # Installs and runs the chezmoi pinned in the clone's mise.lock.

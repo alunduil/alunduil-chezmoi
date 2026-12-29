@@ -5,9 +5,9 @@
 # rewrites something on every apply, and chezmoi exits 0 regardless.
 #
 # The host is a privileged container booting systemd, so system and user units
-# enable as on a workstation. Secrets stay out: the first apply skips 1Password
-# on a real host too, and the encrypted files need an age key CI does not hold.
-# Needs docker and installs the whole workstation.
+# enable as on a workstation. The container has no 1Password vault, so as_user
+# sets CHEZMOI_NO_1PASSWORD for both applies. On a real host, the operator sets
+# it for the first apply only. Needs docker and installs the whole workstation.
 
 set -euo pipefail
 
@@ -114,15 +114,15 @@ as_user '
   curl -fsSL https://mise.run | MISE_INSTALL_PATH="$seed/mise" sh
   export PATH="$seed:$PATH"
   mise install chezmoi
-  mise exec chezmoi -- chezmoi init --apply --exclude=encrypted
+  mise exec chezmoi -- chezmoi init --apply
 '
 
 docker exec "$host" touch "$marker"
 
 log 'second apply'
 second_apply="$(as_user '
-  chezmoi apply --exclude=encrypted
-  chezmoi verify --exclude=scripts,encrypted
+  chezmoi apply
+  chezmoi verify --exclude=scripts
 ' | tee /dev/stderr)"
 
 log 'checking every shim runs the pinned mise'

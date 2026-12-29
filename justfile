@@ -67,7 +67,7 @@ check-python:
 check-themes:
     script/checks/theme-contrast
 
-# Apply round-trip (needs chezmoi + age on PATH).
+# Apply round-trip (needs chezmoi on PATH).
 check-chezmoi:
     script/checks/chezmoi-apply
 
@@ -75,7 +75,7 @@ check-chezmoi:
 check-chezmoi-templates:
     script/checks/chezmoi-template
 
-# Validate settings.json permission-rule grammar (needs chezmoi + age on PATH).
+# Validate settings.json permission-rule grammar (needs chezmoi on PATH).
 check-settings-permissions:
     script/checks/settings-permissions
 
