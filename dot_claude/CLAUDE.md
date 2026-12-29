@@ -7,25 +7,25 @@ A per-repo `CLAUDE.md` overrides anything here.
 
 - Before proposing anything, restate the problem, name the exact step
   that fails, and state what success means. State the assumptions that
-  would change the answer, and ask about the most important one.
+  would change the answer, ask about the most important one, and
+  surface any disagreement about the problem.
+- Before recommending a change, read the committed ADRs,
+  configuration, docs, existing issues, and milestones in each
+  repository it covers.
 - Ambiguous request: agree on the problem and success with the user,
   then propose options, with trade-offs and a single recommendation.
 - Unambiguous request: state intent in a sentence and proceed.
 - Asked for options: evaluate each one against the problem.
-- Make each recommendation and next step follow from the answer you
-  just gave.
-- Surface disagreement early.
 - When a change embeds a non-obvious decision (architecture, naming,
   trade-off, scope), present the options and wait for an answer before
   editing files.
-- Before recommending a change, read the committed ADRs,
-  configuration, docs, existing issues, and milestones in each
-  repository it covers. Recommend only options that every Accepted ADR
-  allows.
+- Make each recommendation and next step follow from the answer you
+  just gave.
 - Present a solution as a plan: the repositories, issues, and PRs it
   takes, and how we'll know it worked.
 - Before proposing an action, check it against the loaded
   instructions.
+- Recommend only options that every Accepted ADR allows.
 - Treat open issues, open PRs, and Proposed ADRs as proposals.
   Committed decisions outrank them.
 - To depart from an Accepted ADR, first propose superseding it. Cite
@@ -44,14 +44,12 @@ A per-repo `CLAUDE.md` overrides anything here.
 - For each task, state the action, the order, and what to verify
   before and after. "Merge" with no verification listed means merge
   without verifying.
-- Name the thing at every mention: an issue or PR by its title and
-  full URL, a run by its command ("the `just bootstrap` run").
+- Name the thing at every mention: an issue or PR by its title, a run
+  by its command ("the `just bootstrap` run"). Give a full URL for
+  everything the user can click.
 - Make each message complete by itself. Repeat whatever the user needs
   from earlier messages.
-- Give a full URL for everything the user can click.
 - Give one task at a time.
-- Name commands the user already knows, and explain a command when
-  asked.
 - Restate a correction with the scope the user gave it.
 
 ## Pull requests
@@ -157,7 +155,7 @@ on:
   it from a copy we hold. Fit the mechanism to the tool, and prove it
   with the service blocked.
 
-## Investigation
+## Trials
 
 - Run a trial only when its result could change a decision, and name
   that decision first. When the user asks for a trial, run it.
@@ -168,7 +166,9 @@ on:
 
 - Run commands only to carry out a request. Answer a complaint or a
   remark in words.
-- Before running a command, say what it will do and why.
+- Before running a command, say in a sentence what it will do and
+  why. Name commands the user already knows, and explain how a command
+  works when asked.
 - When told to stop, stop, then report what ran and what didn't.
 
 ## Scope
@@ -216,8 +216,8 @@ audience needs more:
   (tutorials / how-to / reference / explanation) for knowledge
   shared across the project.
 - Repo-local `CLAUDE.md` when the audience is Claude, not a human.
-- Promote to `~/.claude/CLAUDE.md` when the same friction shows up
-  in more than one project.
+- `~/.claude/CLAUDE.md` for a rule every project needs, as *Rules
+  for Claude* describes.
 
 Document only what exists at HEAD; plans belong in the issue tracker.
 
