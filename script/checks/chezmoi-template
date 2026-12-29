@@ -4,8 +4,7 @@
 # so script templates are otherwise never rendered: a typo or bad include
 # path passes apply and only breaks on a real bootstrap.
 #
-# execute-template reads source bytes (include hashes, it doesn't decrypt),
-# so this needs neither a destination dir nor an age key.
+# execute-template reads source bytes, so this needs no destination dir.
 
 set -euo pipefail
 

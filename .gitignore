@@ -6,7 +6,6 @@ __pycache__/
 .coverage
 coverage.xml
 coverage/
-key.txt
 .credentials.json
 **/id_rsa*
 **/id_ed25519*

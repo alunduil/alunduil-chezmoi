@@ -71,7 +71,7 @@ bats --recursive dot_local dot_claude etc script  # shell unit tests
 just check-python              # python unit tests (pytest via uv)
 script/checks/zellij-config    # zellij KDL validation (needs zellij)
 script/checks/theme-contrast   # theme colors meet WCAG AAA
-script/checks/chezmoi-apply    # apply round-trip (needs chezmoi + age)
+script/checks/chezmoi-apply    # apply round-trip (needs chezmoi)
 ```
 
 `script/checks/fresh-host` bootstraps a systemd container from scratch and

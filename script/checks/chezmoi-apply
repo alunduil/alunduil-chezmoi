@@ -11,7 +11,7 @@ trap 'rm -rf "$dest"' EXIT
 
 # Render without 1Password: no session, no approval prompt.
 export CHEZMOI_NO_1PASSWORD=1
-chezmoi apply --source="$SOURCE_DIR" --destination="$dest" --exclude=scripts,encrypted
+chezmoi apply --source="$SOURCE_DIR" --destination="$dest" --exclude=scripts
 
 fail=0
 while IFS= read -r cmd; do

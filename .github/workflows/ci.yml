@@ -131,16 +131,6 @@ jobs:
         with:
           tools: chezmoi
 
-      - name: Install age
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq age
-
-      - name: Generate ephemeral age key
-        run: |
-          mkdir -p ~/.config/chezmoi
-          age-keygen -o ~/.config/chezmoi/key.txt
-
       - name: Check apply
         run: script/checks/chezmoi-apply
 
