@@ -9,20 +9,23 @@ server a Claude Code session calls. Out of scope:
   home network stay external entities here.
 - The `ha-terminal` role, which deploys only the Claude Code
   configuration and a `.vimrc`.
-- `gcx`, `gcloud`, and `readwise`, which keep their own logins (WC-15,
-  WC-16, WC-20) in WA-24, including when a Claude Code session (`4.0`)
-  runs `gcx`.
-- beets and the services it queries, WD-22.
-- The desktop apps, WA-18, and the ChromeOS shares, WA-26.
+- `gcx` and `gcloud`, which keep their own logins (WC-15, WC-16) in
+  WA-24, and `readwise` (WC-20), including when a Claude Code session
+  (`4.0`) runs `gcx`.
+- beets and the services it queries (WD-22).
+- The desktop apps (WA-18) and the ChromeOS shares (WA-26).
 - Cleanup and activity recording: WA-11, WA-15's prune timer, and WA-17.
 - Package registries and container images reached during development
   work.
-- The skills that apply installs with `gcx agent skills install`.
-- What crosses a tailnet tunnel.
+- The skills the apply (`1.0`) installs with `gcx agent skills install`.
+- Tailscale's tunnel encryption and relaying. The diagrams draw the flows
+  a tunnel carries.
 - Installed software as a store. The diagrams show only where it comes
   from.
 
-Element IDs refer to the [asset register](asset-register.md). The register's
+Element IDs starting with `W` refer to the [asset
+register](asset-register.md). The others, such as D-09 and T-3, refer to
+the infrastructure register it links. The register's
 [Credentials](asset-register.md#credentials) gives each credential's
 scope, holder, and consumer. [Architecture](../explanation/architecture.md)
 explains why the host has this shape.
@@ -81,7 +84,7 @@ flowchart LR
   system -->|authorization request| anthropic
   anthropic -->|Claude login| system
   anthropic -->|completion and tool call| system
-  anthropic -->|remote prompt| system
+  anthropic -->|Remote Control prompt| system
   system -->|prompt, file content, and tool result| anthropic
   system -->|connector query| anthropic
   system -->|fetched page's hostname| anthropic
@@ -162,13 +165,16 @@ flowchart LR
 The workstation's processes and data stores sit across these trust
 boundaries:
 
-- The workstation container, WB-1, which ChromeOS controls.
+- The Crostini container, WB-1, which ChromeOS controls.
 - The user account, which the operator controls. Every process except
   the development container session (`5.0`) and the two root services
   (`11.0`, `12.0`) runs as one Linux user, so the apply (`1.0`) and a
   Claude Code session (`4.0`) reach the same stores.
 - root, WB-2. `sudo` asks for no password, so the user account controls
-  it. The apply (`1.0`) runs its Ansible playbook as root.
+  it. The apply (`1.0`) crosses it to run its Ansible playbook as root.
+  The diagram draws that crossing as the `tailscaled settings` flow. The
+  system packages the playbook installs are out of scope with other
+  installed software.
 - 1Password authorization, WB-3, which the operator controls. The
   1Password app (`2.0`) releases a secret only to a terminal session the
   operator has authorized.
@@ -181,13 +187,16 @@ boundaries:
   (WC-12).
 - Each external entity is its own boundary. The home network, T-2, holds
   TrueNAS and Home Assistant. The tailnet, T-3, lets every device connect
-  to every other (alunduil/alunduil-infrastructure#515).
+  to every other (alunduil/alunduil-infrastructure#515). The tailnet
+  service (`11.0`) forwards a peer's connection to the host's loopback
+  ports (WE-01), where the Claude Code session (`4.0`) and Alloy (`10.0`)
+  listen.
 
 ```mermaid
 flowchart TB
   user[Operator]
 
-  subgraph ws[Workstation container: ChromeOS]
+  subgraph ws[Crostini container: ChromeOS]
     subgraph acct[User account: the operator]
       apply(1.0 Apply the home and system layer)
       signer(3.0 Load and use the SSH key)
@@ -298,7 +307,7 @@ flowchart TB
   session -->|authorization request| anthropic
   anthropic -->|Claude login| session
   anthropic -->|completion and tool call| session
-  anthropic -->|remote prompt| session
+  anthropic -->|Remote Control prompt| session
   session -->|prompt, file content, and tool result| anthropic
   session -->|connector query| anthropic
   session -->|fetched page's hostname| anthropic
@@ -419,7 +428,7 @@ flowchart TB
 | --- | --- |
 | 1.0 Apply the home and system layer | WA-01 |
 | 2.0 Release 1Password secrets | WA-02 |
-| 3.0 Load and use the SSH key | WA-03, and `ssh-load` |
+| 3.0 Load and use the SSH key | WA-03, loaded by the operator's `ssh-load` command |
 | 4.0 Run a Claude Code session | WA-04, with WA-05, WE-08, and the hooks in WE-04 |
 | 5.0 Run a development container session | WA-06, in WA-15 |
 | 6.0 Run shell and developer tools | WA-13 |
@@ -430,7 +439,9 @@ flowchart TB
 | 11.0 Serve the tailnet | WA-14 |
 | 12.0 Install package updates | WA-16 |
 
-WA-05 doesn't verify TrueNAS's certificate (#1151).
+The TrueNAS server in the Claude Code session (`4.0`, WA-05) sends the
+authenticated storage query without verifying TrueNAS's certificate
+(#1151).
 
 | Store | Register ID | Holds | At rest |
 | --- | --- | --- | --- |
