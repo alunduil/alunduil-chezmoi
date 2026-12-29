@@ -230,8 +230,37 @@ jq --slurp '(.[0] // {}) as $live | $live + {
       "Bash(xargs* sudo*)"
     ]
   },
+  # The sandbox user namespace drops the docker group, and the gh token sits
+  # in the keyring behind D-Bus, which the sandbox blocks. Git remotes use
+  # SSH, which the sandbox has no DNS or keys for. So these run outside it.
   "sandbox": {
-    "allowUnsandboxedCommands": false
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "excludedCommands": [
+      "devcontainer:*",
+      "docker:*",
+      "gh:*",
+      "git fetch:*",
+      "git ls-remote:*",
+      "git pull:*",
+      "git push:*"
+    ],
+    "filesystem": {
+      "allowWrite": [
+        "~/.cache/prek",
+        "~/.cache/uv"
+      ]
+    },
+    "network": {
+      "allowedDomains": [
+        "*.githubusercontent.com",
+        "api.github.com",
+        "files.pythonhosted.org",
+        "github.com",
+        "pypi.org"
+      ]
+    }
   },
   "hooks": {
     "PreToolUse": [

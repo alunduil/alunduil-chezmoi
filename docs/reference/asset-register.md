@@ -61,7 +61,7 @@ Privilege changes inside the host.
 | WB-2 | root | WP-4 from the user account | Nothing: `sudo` asks for no password | Any process of the user account |
 | WB-3 | 1Password authorization | The vault in WA-02 from the user account | A dialog in WA-02 | A terminal session with a current authorization |
 | WB-4 | Development container | WP-5 from the user account | Docker | Writes to WA-06's two mounts |
-| WB-5 | Claude Code permissions | WP-2 from the rest of the user account | Permission rules and WE-04 | A command the rules allow |
+| WB-5 | Claude Code permissions | WP-2 from the rest of the user account | Permission rules, WE-04, and the shell sandbox | An excluded command the rules allow |
 
 - WB-2: the user account is also in the `docker` group, which grants root
   through WA-15.
@@ -69,8 +69,12 @@ Privilege changes inside the host.
   session](https://www.1password.dev/cli/app-integration-security/) and its
   child processes. The authorization expires after 10 idle minutes, and after
   12 hours at most.
-- WB-5: an allowed command has the user account's full reach, because no
-  operating system sandbox contains it.
+- WB-5: the shell sandbox lets an allowed command write only to the working
+  directories, the temporary directory, and the caches the settings list,
+  and reach only the domains they list. Commands in the sandbox's
+  `excludedCommands` (`docker`, `devcontainer`, `gh`, and git's network
+  commands) run outside it with the user account's full reach. Hooks and
+  local Model Context Protocol servers run outside it too.
 
 ## Assets
 
@@ -105,7 +109,9 @@ WA-26 are data stores, so they have no `Runs as`.
 
 - Description: interactive sessions, with the hooks in WE-04, a status line,
   and the servers under [Model Context Protocol
-  servers](#model-context-protocol-servers). Updates itself
+  servers](#model-context-protocol-servers). Runs shell commands in a
+  bubblewrap sandbox whose network goes through a proxy on a loopback port.
+  Updates itself
 - Runs as: WP-2
 - Exposed to: WE-01, WE-05, WE-07, WE-08. Each session listens on a random
   loopback port, and what that port accepts is `Unverified`
