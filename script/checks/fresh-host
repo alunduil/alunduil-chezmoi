@@ -5,9 +5,9 @@
 # rewrites something on every apply, and chezmoi exits 0 regardless.
 #
 # The host is a privileged container booting systemd, so system and user units
-# enable as on a workstation. as_user sets CHEZMOI_NO_1PASSWORD for both
-# applies, as the first bootstrap pass does on a real host. Needs docker and
-# installs the whole workstation.
+# enable as on a workstation. CI has no 1Password vault, so as_user sets
+# CHEZMOI_NO_1PASSWORD for both applies. On a real host, the operator sets it
+# for the first apply only. Needs docker and installs the whole workstation.
 
 set -euo pipefail
 
