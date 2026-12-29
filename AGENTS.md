@@ -48,8 +48,8 @@ effect on `apply` until committed and pulled into the apply clone. Use
   `docs/reference/asset-register.md` in the same PR.
 - `docs/reference/data-flow.md` records the workstation's data flow.
   Update it in the same PR that adds, removes, or reshapes an element it
-  shows: an MCP server, a credential, a Claude Code hook's job, a
-  telemetry sink.
+  shows, such as an MCP server, a credential, a Claude Code hook's job,
+  or a telemetry sink.
 - A new root file that isn't a chezmoi target gets a `.chezmoiignore`
   entry, or `apply` deploys it into `$HOME`.
 

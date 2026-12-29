@@ -180,11 +180,13 @@ boundary:
   development container session (`5.0`). The container mounts the
   worktree and its clone's Git directory, and receives one credential,
   the long-lived Claude token (WC-12).
-- The home network, T-2, holds TrueNAS and Home Assistant. The tailnet, T-3, lets every device connect
-  to every other (alunduil/alunduil-infrastructure#515). Unless
-  `shields-up` is on, the tailnet service (`11.0`) forwards a peer's connection to the host's loopback
-  ports (WE-01), where the Claude Code session (`4.0`) and Alloy (`10.0`)
-  listen.
+- The home network, T-2, which the operator controls. It holds TrueNAS
+  and Home Assistant.
+- The tailnet, T-3, which lets every device connect to every other
+  (alunduil/alunduil-infrastructure#515). The tailnet service (`11.0`)
+  forwards a peer's connection to the host's loopback ports (WE-01), where
+  the Claude Code session (`4.0`) and Alloy (`10.0`) listen. Tailscale's
+  `shields-up` setting refuses those incoming connections.
 
 ```mermaid
 flowchart TB
@@ -367,7 +369,7 @@ flowchart TB
   homeassistant -->|remote output| tools
   tools -->|tailnet login request| tailnetd
   mounts -->|Home Assistant file| tools
-  tools -->|UptimeRobot and Cloudflare tokens| session
+  tools -->|Codecov, UptimeRobot, and Cloudflare tokens| session
   tools -->|remote command to a tailnet host| tailnetd
   tailnetd -->|remote output| tools
   tailnetd -->|remote command to a tailnet host| peers
@@ -434,7 +436,7 @@ flowchart TB
 | 12.0 Install package updates | WA-16 |
 
 The shell (`6.0`) that starts a Claude Code session (`4.0`) passes it the
-UptimeRobot and Cloudflare tokens in its environment.
+Codecov, UptimeRobot, and Cloudflare tokens in its environment.
 
 The TrueNAS MCP server (WA-05) that the Claude Code session (`4.0`)
 starts sends the authenticated storage query without verifying TrueNAS's
