@@ -96,6 +96,12 @@ repos:
         pass_filenames: false
         files: ^(script/install/|\.chezmoiscripts/.*\.tmpl$|\.github/(workflows|actions)/)
 
+      - id: data-flow-views
+        name: data-flow-views
+        entry: script/checks/data-flow-views
+        language: system
+        files: ^docs/reference/data-flow\.md$
+
       - id: bootstrap-convergence
         name: bootstrap-convergence
         entry: script/checks/bootstrap-convergence

@@ -5,3 +5,7 @@
 default: true
 MD013: false
 MD041: false
+# MD033 no-inline-html: a collapsed block hides a diagram too dense to read
+# but kept as the source for the readable views drawn from it.
+MD033:
+  allowed_elements: [details, summary]

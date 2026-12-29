@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""Draw the data flow page's views from its Level 0 diagram.
+
+The block after `<!-- data-flow: level-0 -->` is the source. Each block
+after `<!-- data-flow: context -->` or `<!-- data-flow: boundary <id> -->`
+is rewritten from it:
+
+- context: the workstation as one process, with each external entity's
+  flows in one edge per direction.
+- boundary <id>: the subgraph <id>'s members and every flow that crosses
+  it, one edge per source and destination.
+
+Level 0 must obey the drawing rules: every flow touches a process, every
+process and store has an input and an output, and no flow repeats.
+Exits nonzero after rewriting a file or finding a broken rule.
+"""
+
+import re
+import sys
+from dataclasses import dataclass
+
+MARKER = re.compile(
+    r"(<!-- data-flow: (?P<view>[\w-]+)(?: (?P<arg>\w+))? -->\n```mermaid\n)"
+    r"(?P<body>.*?)(?=```)",
+    re.S,
+)
+SUBGRAPH = re.compile(r"subgraph (\w+)\[(.+)\]$")
+NODE = re.compile(r"(\w+)(\(|\[\(|\[)(.+?)[\])]+$")
+FLOW = re.compile(r"(\w+) -->\|([^|]+)\| (\w+)$")
+
+
+@dataclass(frozen=True)
+class Node:
+    kind: str  # "process", "store", or "entity"
+    label: str
+    boundaries: tuple[str, ...]
+
+
+@dataclass
+class Diagram:
+    nodes: dict[str, Node]
+    boundaries: dict[str, str]
+    flows: list[tuple[str, str, str]]
+
+
+def parse(source: str) -> Diagram:
+    nodes: dict[str, Node] = {}
+    boundaries: dict[str, str] = {}
+    flows: list[tuple[str, str, str]] = []
+    stack: list[str] = []
+    for line in source.splitlines():
+        text = line.strip()
+        if m := SUBGRAPH.match(text):
+            stack.append(m[1])
+            boundaries[m[1]] = m[2]
+        elif text == "end":
+            stack.pop()
+        elif m := FLOW.match(text):
+            flows.append((m[1], m[2], m[3]))
+        elif text != "flowchart TB" and (m := NODE.match(text)):
+            kind = {"(": "process", "[(": "store", "[": "entity"}[m[2]]
+            nodes[m[1]] = Node(kind, m[3], tuple(stack))
+    return Diagram(nodes, boundaries, flows)
+
+
+def problems(d: Diagram) -> list[str]:
+    found = []
+    for a, label, b in d.flows:
+        for end in (a, b):
+            if end not in d.nodes:
+                found.append(f"{label}: no node {end}")
+        if (
+            a in d.nodes
+            and b in d.nodes
+            and "process"
+            not in (
+                d.nodes[a].kind,
+                d.nodes[b].kind,
+            )
+        ):
+            found.append(f"{label}: {a} to {b} skips a process")
+    for i, node in d.nodes.items():
+        if node.kind == "entity":
+            continue
+        if not any(f[2] == i for f in d.flows):
+            found.append(f"{i}: no input")
+        if not any(f[0] == i for f in d.flows):
+            found.append(f"{i}: no output")
+    seen = set()
+    for f in d.flows:
+        if f in seen:
+            found.append(f"{f[1]}: {f[0]} to {f[2]} repeats")
+        seen.add(f)
+    return found
+
+
+def shape(i: str, node: Node) -> str:
+    if node.kind == "process":
+        return f"{i}({node.label})"
+    if node.kind == "store":
+        return f"{i}[({node.label})]"
+    return f"{i}[{node.label}]"
+
+
+def edges(flows: list[tuple[str, str, str]]) -> list[str]:
+    grouped: dict[tuple[str, str], list[str]] = {}
+    for a, label, b in flows:
+        grouped.setdefault((a, b), []).append(label)
+    return [f'  {a} -->|"{"<br>".join(ls)}"| {b}' for (a, b), ls in grouped.items()]
+
+
+def context(d: Diagram) -> str:
+    def outside(i: str) -> bool:
+        return d.nodes[i].kind == "entity"
+
+    flows: list[tuple[str, str, str]] = []
+    for a, label, b in d.flows:
+        if outside(a) != outside(b):
+            f = (a, label, "system") if outside(a) else ("system", label, b)
+            if f not in flows:
+                flows.append(f)
+    entities = [shape(i, n) for i, n in d.nodes.items() if n.kind == "entity"]
+    lines = ["flowchart LR", *(f"  {e}" for e in entities), "  system(0 Workstation)"]
+    return "\n".join([*lines, *edges(flows)]) + "\n"
+
+
+def boundary(d: Diagram, b: str) -> str:
+    if b not in d.boundaries:
+        raise ValueError(f"no boundary {b}")
+    inside = {i for i, n in d.nodes.items() if b in n.boundaries}
+    flows = [f for f in d.flows if (f[0] in inside) != (f[2] in inside)]
+    touched = {i for f in flows for i in (f[0], f[2])}
+    lines = ["flowchart LR"]
+    lines += [f"  {shape(i, n)}" for i, n in d.nodes.items() if i in touched - inside]
+    lines.append(f"  subgraph {b}[{d.boundaries[b]}]")
+    lines += [f"    {shape(i, n)}" for i, n in d.nodes.items() if i in touched & inside]
+    lines.append("  end")
+    return "\n".join([*lines, *edges(flows)]) + "\n"
+
+
+def rewrite(page: str) -> tuple[str, list[str]]:
+    blocks = list(MARKER.finditer(page))
+    sources = [m for m in blocks if m["view"] == "level-0"]
+    if len(sources) != 1:
+        return page, [f"want one level-0 block, found {len(sources)}"]
+    d = parse(sources[0]["body"])
+    found = problems(d)
+    if found:
+        return page, found
+
+    def view(m: re.Match[str]) -> str:
+        if m["view"] == "level-0":
+            return m[0]
+        if m["view"] == "context":
+            return m[1] + context(d)
+        if m["view"] == "boundary" and m["arg"]:
+            return m[1] + boundary(d, m["arg"])
+        raise ValueError(f"unknown view {m['view']}")
+
+    try:
+        return MARKER.sub(view, page), []
+    except ValueError as e:
+        return page, [str(e)]
+
+
+def main(paths: list[str]) -> int:
+    status = 0
+    for path in paths:
+        with open(path) as f:
+            page = f.read()
+        new, found = rewrite(page)
+        for p in found:
+            print(f"{path}: {p}", file=sys.stderr)
+        if found:
+            status = 1
+        elif new != page:
+            with open(path, "w") as f:
+                f.write(new)
+            print(f"{path}: rewrote the views", file=sys.stderr)
+            status = 1
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
