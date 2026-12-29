@@ -76,7 +76,7 @@ jobs:
       - uses: ./.github/actions/setup-kcov
 
       # kcov only traces scripts run from the checkout, so tests that copy their
-      # subject to a temp path first (gh_wrapper, pr_draft_guard) report as
+      # subject to a temp path first (gh_wrapper) report as
       # uncovered despite being tested.
       - name: Test
         run: |

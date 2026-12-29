@@ -219,9 +219,8 @@ Write concise technical prose by default: PR and issue bodies, docs,
 code comments. Lead with the point, then cut filler — restated
 headings, "this PR…"-style preamble, closing restatements.
 The `write-technical-prose` skill carries the register for documentation
-prose. Prose
-posted under alunduil's name to an external or contributor audience
-follows `voice.md` instead.
+prose. Prose posted under alunduil's name to an external or contributor
+audience follows `voice.md` instead.
 
 ## Tests
 
