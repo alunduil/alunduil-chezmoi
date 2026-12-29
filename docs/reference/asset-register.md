@@ -219,7 +219,7 @@ WA-26 are data stores, so they have no `Runs as`.
 
 ### WA-19: Apply clone
 
-- Description: the public copy of this repository that WA-01 reads
+- Description: the local clone of this public repository that WA-01 reads
 - Exposed to: WE-06
 
 ### WA-20: Service token files

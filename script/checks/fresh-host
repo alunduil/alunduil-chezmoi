@@ -5,9 +5,9 @@
 # rewrites something on every apply, and chezmoi exits 0 regardless.
 #
 # The host is a privileged container booting systemd, so system and user units
-# enable as on a workstation. Both applies set CHEZMOI_NO_1PASSWORD, as the
-# first apply on a real host does. Needs docker and installs the whole
-# workstation.
+# enable as on a workstation. as_user sets CHEZMOI_NO_1PASSWORD for both
+# applies, as the first bootstrap pass does on a real host. Needs docker and
+# installs the whole workstation.
 
 set -euo pipefail
 
