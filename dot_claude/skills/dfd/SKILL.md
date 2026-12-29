@@ -10,9 +10,8 @@ References:
 - <https://miro.com/diagramming/what-is-a-data-flow-diagram/> — components, levels, logical vs physical.
 - <https://www.visual-paradigm.com/guide/data-flow-diagram/what-is-data-flow-diagram/> — drawing rules, balancing.
 
-A DFD shows where data moves and what transforms it. Order and failure
-belong in sequence diagrams, object structure in UML; a DFD carries
-neither. Control signals are not data: list them under the diagram.
+A DFD shows where data moves and what transforms it. It carries neither
+call order nor object structure. Control signals are not data: list them under the diagram.
 
 ## Input
 
@@ -149,19 +148,13 @@ skill owns the mode test and the surrounding prose.
 Keep every level of one system's DFD in one file, each level under its
 own heading and separated by a rule, so balancing is checkable in a
 single read. The page opens with one sentence of scope, then an
-out-of-scope list, then links to its companions.
+out-of-scope list, then links to related pages. In prose, name a
+process or store beside its number.
 
-Answer each further question on its own reference page beside it,
-`data-flow-<topic>.md`, linking back to the level it extends:
-
-- Order and failure along a path: one sequence diagram per path.
-- Lookups across the diagram, such as each credential's source, holder,
-  and reach: a table.
-- The form data takes at each hop, and each rule applied in more than
-  one layer: a table.
-
-Leave reasons out of these pages and link the explanation that gives
-them.
+Write only what a reader understands faster from the page than from the
+code. A lookup across the diagram, such as each credential's source,
+holder, and reach, belongs in the asset register. Link the explanation
+that gives reasons rather than restating them.
 
 ## Procedure
 

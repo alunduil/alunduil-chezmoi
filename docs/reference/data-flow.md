@@ -10,7 +10,7 @@ server a Claude Code session calls. Out of scope:
 - The `ha-terminal` role, which deploys only the Claude Code
   configuration and a `.vimrc`.
 - `gcx` (WC-15), `gcloud` (WC-16), and `readwise` (WC-20), which keep
-  their own logins in WA-24. Sessions under `4.0` also run `gcx`.
+  their own logins in WA-24. Claude Code sessions (`4.0`) also run `gcx`.
 - beets and the services it queries, WD-22.
 - The desktop apps, WA-18, and the ChromeOS shares, WA-26.
 - Cleanup and activity recording: WA-11, WA-15's prune timer, and WA-17.
@@ -21,9 +21,7 @@ server a Claude Code session calls. Out of scope:
 - Installed software as a store. The diagrams show only where it comes
   from.
 
-Element IDs refer to the [asset register](asset-register.md).
-[Paths](data-flow-paths.md) orders a secret read, a tool call, and a
-signature, with the branches each can take. The register's
+Element IDs refer to the [asset register](asset-register.md). The register's
 [Credentials](asset-register.md#credentials) gives each credential's
 scope, holder, and consumer. [Architecture](../explanation/architecture.md)
 explains why the host has this shape.
@@ -159,17 +157,19 @@ The workstation runs twelve processes over ten data stores, across these
 trust boundaries:
 
 - The workstation container, WB-1, which ChromeOS controls.
-- The user account, which the operator controls. Processes `1.0` to
-  `4.0` and `6.0` to `10.0` run as one Linux user, so a bootstrap pass and
-  a model-driven session reach the same stores.
+- The user account, which the operator controls. Every process except
+  the development container session (`5.0`) and the two root services
+  (`11.0`, `12.0`) runs as one Linux user, so a bootstrap pass and a
+  model-driven session reach the same stores.
 - root, WB-2. `sudo` asks for no password, so the user account controls
-  it. `1.0` runs its Ansible playbook as root.
-- 1Password authorization, WB-3, which the operator controls. `2.0`
-  releases a secret only to a terminal session the operator has
+  it. The apply (`1.0`) runs its Ansible playbook as root.
+- 1Password authorization, WB-3, which the operator controls. The 1Password
+  app (`2.0`) releases a secret only to a terminal session the operator has
   authorized.
-- Claude Code permissions, WB-5, around `4.0`. The operator writes the
+- Claude Code permissions, WB-5, around the Claude Code session (`4.0`). The operator writes the
   rules. A command the rules allow runs with the user account's full reach.
-- The development container, WB-4, around `5.0`, which Docker controls.
+- The development container, WB-4, around the development container
+  session (`5.0`), which Docker controls.
   It mounts the worktree and receives one credential.
 - Each external entity is its own boundary. The home network, T-2, holds
   TrueNAS and Home Assistant. The tailnet, T-3, lets every device connect
@@ -430,13 +430,16 @@ flowchart TB
 Five control signals carry no data:
 
 - On the next apply, a change to any token, address, or user that a
-  registration script hashes re-registers that MCP server. A change to the Grafana
-  Cloud token restarts Alloy.
-- systemd timers start `8.0`, `10.0`'s process count, and `12.0`.
-  `homeassistant.target` starts `9.0` at login, and each mount retries
-  every 30 seconds until D8 holds the key.
-- The status bar under `7.0` reruns its commands every 30 to 60 seconds.
-- `8.0` stops and removes the development containers of the worktrees it
-  deletes.
+  registration script hashes re-registers that MCP server. A change to
+  the Grafana Cloud token restarts Alloy.
+- systemd timers start branch pruning (`8.0`), the process count under
+  telemetry (`10.0`), and package updates (`12.0`).
+  `homeassistant.target` starts the Home Assistant mounts (`9.0`) at
+  login, and each mount retries every 30 seconds until the agent holds
+  the SSH key (D8).
+- The Zellij status bar (`7.0`) reruns its commands every 30 to 60
+  seconds.
+- Branch pruning (`8.0`) stops and removes the development containers of
+  the worktrees it deletes.
 - The operator's authorization in the 1Password app gates each `secret
   reference` and `SSH key reference`.
