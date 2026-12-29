@@ -3,8 +3,6 @@
 # template or include fails CI. chezmoi-apply runs with --exclude=scripts,
 # so script templates are otherwise never rendered: a typo or bad include
 # path passes apply and only breaks on a real bootstrap.
-#
-# execute-template needs no destination dir.
 
 set -euo pipefail
 

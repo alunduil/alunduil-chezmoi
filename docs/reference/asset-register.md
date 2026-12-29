@@ -4,7 +4,7 @@ What the workstation runs, holds, and exposes, for threat modeling. The
 [infrastructure asset register](https://github.com/alunduil/alunduil-infrastructure/blob/main/docs/reference/asset-register.md)
 lists the workstation as A-06, `penguin`, and covers the rest of the estate.
 
-Verified 2026-12-28.
+Verified 2026-12-29.
 
 ## Scope
 
@@ -219,7 +219,7 @@ WA-26 are data stores, so they have no `Runs as`.
 
 ### WA-19: Apply clone
 
-- Description: the copy of this repository that WA-01 reads. Public
+- Description: the public copy of this repository that WA-01 reads
 - Exposed to: WE-06
 
 ### WA-20: Service token files
