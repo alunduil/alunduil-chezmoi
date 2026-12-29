@@ -151,7 +151,7 @@ which `ssh-load` reads into the OpenSSH agent for eight hours without
 writing it to disk.
 `.chezmoidata/onepassword.yaml` holds every vault reference. Setting
 `CHEZMOI_NO_1PASSWORD` renders every 1Password secret empty. The checks
-and the first bootstrap pass set it.
+set it, and the operator sets it for the first apply.
 
 | Secret | Source | Unlocks with |
 | ------ | ------ | ------------ |
