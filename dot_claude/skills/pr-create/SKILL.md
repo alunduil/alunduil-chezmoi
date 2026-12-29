@@ -109,13 +109,10 @@ ignores the request without push access.
 ## Watch until green
 
 After every push to the PR, watch it until every check passes and it
-merges cleanly with its base. Run the wait as a background Bash command
-(`run_in_background: true`). Right after a push no check runs exist
-yet, and a conflicting PR fires no `pull_request` workflows, so the loop
-waits for a workflow run on the head SHA and a known `mergeable` before
-reading zero pending as done. `gh event listen` wakes it on each
-finished check suite or a new conflict; its timeout catches events
-missed between reads and commit statuses, which send no event.
+merges cleanly with its base. Run the loop as a background Bash command
+(`run_in_background: true`). Zero pending checks isn't green: right
+after a push no check runs exist yet, and a conflicting PR fires no
+`pull_request` workflows.
 
 ```bash
 pr=<N>
@@ -153,12 +150,11 @@ api "commits/$sha/check-runs" --paginate --jq '.check_runs[] | {id, name, conclu
 api "commits/$sha/status" --jq '.statuses[] | {context, state}'
 ```
 
-`open/*` means GitHub is still computing `mergeable`, and `/*` means
-the read failed; both retry. Act on the printed result:
+Act on the result the loop prints:
 
 - **`settled`** → green when every check run is `success`, `neutral`,
-  or `skipped`, and every status is `success`, advisory ones such as
-  `codecov/patch` included. Fewer check runs than on the PR's previous
+  or `skipped`, and every status is `success`. Advisory checks such as
+  `codecov/patch` count. Fewer check runs than on the PR's previous
   head means workflows didn't fire: find out why before calling it
   green. A repo whose checks all run outside GitHub Actions never
   settles; read its checks directly. Fix any red check as below.
@@ -177,9 +173,9 @@ Fix a red check:
   the body if the outcome changed, and watch again. File what would
   have caught or prevented the failure, amending the issue that owns
   that automation.
-- Cause outside the PR's scope → reshape the PR so it goes green, or
-  record it as blocked by the issue that fixes the cause and end the
-  watch.
+- Cause outside the PR's scope → reshape the PR so it goes green.
+  Failing that, end the watch and record the PR as blocked by the issue
+  that fixes the cause.
 - Red `renovate/*` PR → leave its branch to Renovate. Carry the update
   over on the session's own branch as a draft PR, and close the
   Renovate PR with "Superseded by #N".
