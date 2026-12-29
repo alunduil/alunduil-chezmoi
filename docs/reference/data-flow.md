@@ -58,11 +58,12 @@ flowchart LR
 
   system(0 Workstation)
 
-  user -->|account password and authorization| system
+  user -->|account password| system
   user -->|prompt| system
-  system -->|session output and status line| user
   system -->|session output| user
-  user -->|shell command and login command| system
+  system -->|status line| user
+  user -->|shell command| system
+  user -->|login command| system
   system -->|command output| user
   user -->|decryption key| system
   system -->|status bar| user
@@ -81,11 +82,12 @@ flowchart LR
   github -->|pull request state| system
   system -->|authorization request| anthropic
   anthropic -->|Claude login| system
-  anthropic -->|completion, tool call, and remote prompt| system
-  system -->|prompt, file content, and tool result| anthropic
-  system -->|connector query and fetched hostname| anthropic
-  anthropic -->|connector result| system
   anthropic -->|completion and tool call| system
+  anthropic -->|remote prompt| system
+  system -->|prompt, file content, and tool result| anthropic
+  system -->|connector query| anthropic
+  system -->|fetched hostname| anthropic
+  anthropic -->|connector result| system
   system -->|metrics and error reports| datadog
   system -->|MCP health check| cloudflare
   cloudflare -->|health status| system
@@ -265,7 +267,7 @@ flowchart TB
   apply -->|MCP health check| nabucasa
   nabucasa -->|health status| apply
 
-  user -->|account password and authorization| broker
+  user -->|account password| broker
   onepassword -->|vault change| broker
   broker -->|vault change| onepassword
   broker -->|vault item| vault
@@ -278,7 +280,8 @@ flowchart TB
   signer -->|key request record| telemetry
 
   user -->|prompt| session
-  session -->|session output and status line| user
+  session -->|session output| user
+  session -->|status line| user
   claudeState -->|settings, server registry, login, and memory| session
   session -->|transcript, memory, and refreshed login| claudeState
   worktrees -->|file content| session
@@ -287,9 +290,11 @@ flowchart TB
   tools -->|command output| session
   session -->|authorization request| anthropic
   anthropic -->|Claude login| session
-  anthropic -->|completion, tool call, and remote prompt| session
+  anthropic -->|completion and tool call| session
+  anthropic -->|remote prompt| session
   session -->|prompt, file content, and tool result| anthropic
-  session -->|connector query and fetched hostname| anthropic
+  session -->|connector query| anthropic
+  session -->|fetched hostname| anthropic
   anthropic -->|connector result| session
   session -->|metrics and error reports| datadog
   session -->|web request| web
@@ -319,7 +324,8 @@ flowchart TB
   devSession -->|prompt, file content, and tool result| anthropic
   anthropic -->|completion and tool call| devSession
 
-  user -->|shell command and login command| tools
+  user -->|shell command| tools
+  user -->|login command| tools
   tools -->|command output| user
   user -->|decryption key| tools
   tools -->|decryption key| ageKey
@@ -394,20 +400,20 @@ flowchart TB
   upgrade -->|package request| packages
 ```
 
-| Process | Register ID | Runs as |
-| --- | --- | --- |
-| 1.0 Apply the home and system layer | WA-01 | WP-1, and WP-4 for the playbook |
-| 2.0 Release 1Password secrets | WA-02 | WP-1 or WP-3 |
-| 3.0 Load and use the SSH key | WA-03, and `ssh-load` | WP-1 to load, WP-3 to sign |
-| 4.0 Run a Claude Code session | WA-04, with WA-05 and the hooks in WE-04 | WP-2 |
-| 5.0 Run a development container session | WA-06, in WA-15 | WP-5 |
-| 6.0 Run shell and developer tools | WA-13 | WP-1, or WP-2 through `4.0` |
-| 7.0 Run Zellij and its status bar | WA-07 | WP-1 |
-| 8.0 Prune branches and worktrees | WA-10 | WP-3 |
-| 9.0 Mount Home Assistant directories | WA-12 | WP-3 |
-| 10.0 Ship host telemetry | WA-08, WA-09 | WP-3 |
-| 11.0 Serve the tailnet | WA-14 | WP-4 |
-| 12.0 Install package updates | WA-16 | WP-4 |
+| Process | Register ID |
+| --- | --- |
+| 1.0 Apply the home and system layer | WA-01 |
+| 2.0 Release 1Password secrets | WA-02 |
+| 3.0 Load and use the SSH key | WA-03, and `ssh-load` |
+| 4.0 Run a Claude Code session | WA-04, with WA-05 and the hooks in WE-04. WA-05 skips TrueNAS's certificate check (#1151) |
+| 5.0 Run a development container session | WA-06, in WA-15 |
+| 6.0 Run shell and developer tools | WA-13 |
+| 7.0 Run Zellij and its status bar | WA-07 |
+| 8.0 Prune branches and worktrees | WA-10 |
+| 9.0 Mount Home Assistant directories | WA-12 |
+| 10.0 Ship host telemetry | WA-08, WA-09 |
+| 11.0 Serve the tailnet | WA-14 |
+| 12.0 Install package updates | WA-16 |
 
 | Store | Register ID | Holds | At rest |
 | --- | --- | --- | --- |
@@ -435,6 +441,3 @@ Five control signals carry no data:
   deletes.
 - The operator's authorization in the 1Password app gates each `secret
   reference` and `SSH key reference`.
-
-`4.0` calls TrueNAS through `11.0` without verifying its certificate
-(#1151).
