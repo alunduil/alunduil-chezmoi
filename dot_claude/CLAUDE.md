@@ -269,6 +269,6 @@ approach makes Claude likelier to use it. A prohibition with no
 alternative, such as on fabrication or secret disclosure, stays
 negative.
 
-@pairing.md
+@pair-tabs.md
 @techwriting.md
 @voice.md
