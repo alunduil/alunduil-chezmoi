@@ -145,9 +145,10 @@ ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook --check --diff ansible/site.
 
 ## Secrets
 
-Every secret lives in the `chezmoi` 1Password vault. Apply reads each through the 1Password desktop app, except the SSH
-key, which `ssh-load` reads into the OpenSSH agent for eight hours without
-writing it to disk.
+Every secret lives in the `chezmoi` 1Password vault. Apply reads each
+through the 1Password desktop app, except the SSH key, which `ssh-load`
+reads into the OpenSSH agent for eight hours without writing it to
+disk.
 `.chezmoidata/onepassword.yaml` holds every vault reference. Setting
 `CHEZMOI_NO_1PASSWORD` renders every 1Password secret empty. The checks
 and the first bootstrap pass set it.

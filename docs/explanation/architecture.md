@@ -87,8 +87,9 @@ dropped from it stays on the host until a task removes it.
 
 ## Secrets live in the vault
 
-The repo holds no secrets. It names items in the `chezmoi` 1Password vault, and apply
-reads them through the 1Password desktop app on the way into `$HOME`.
+The repo holds no secrets. It names items in the `chezmoi` 1Password
+vault, and apply reads them through the 1Password desktop app on the
+way into `$HOME`.
 The repo is public, so a rotation leaves nothing behind in its history.
 
 Rotation is an edit in the vault followed by an apply. Scripts that
