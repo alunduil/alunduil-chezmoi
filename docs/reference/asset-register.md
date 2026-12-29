@@ -76,7 +76,9 @@ Privilege changes inside the host.
   `excludedCommands` (`docker`, `devcontainer`, `gh`, and `git fetch`,
   `ls-remote`, `pull`, and `push`) run outside it with the user account's
   full reach. So do hooks, the status line, local Model Context Protocol
-  servers, and commands the operator types after `!`. Claude Code's
+  servers, and commands the operator types after `!`. A sandboxed command
+  can change code that a hook later runs outside the sandbox, through the
+  worktree's pre-commit configuration or the `prek` cache. Claude Code's
   documentation says the shell sandbox isn't a security boundary.
 
 ## Assets
