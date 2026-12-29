@@ -403,8 +403,9 @@ The servers WA-01 registers for Claude Code.
 1Password, VS Code, and Keybase first install from a package file downloaded
 over HTTPS. That package adds the apt source.
 
-Whoever can merge to WD-25's default branch decides the skills and hooks that
-Claude Code sessions on the host load after the next update, with no apply.
+Whoever can merge to WD-25's default branch decides the skills and hooks of
+every Claude Code session on the host, with no apply. A session loads a merged
+change at its first start or `/reload-plugins` after WD-25's unattended update.
 
 ## Credentials
 
