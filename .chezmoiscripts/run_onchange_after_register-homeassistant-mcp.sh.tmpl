@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Registers Home Assistant's MCP Server with Claude Code through Nabu Casa's
-# Remote UI, which serves it over HTTPS from anywhere. The token is passed via
-# --header and ends up baked into ~/.claude.json.
+# Remote UI, which serves it over HTTPS from any network. Claude Code stores
+# the token in ~/.claude.json.
 #
 # Why run_onchange_after instead of a converging run_before pass:
 #   - _after_: ~/.config/homeassistant/ exists only once files are applied.

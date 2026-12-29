@@ -74,9 +74,9 @@ use_mise_shims() {
 # sources the deployed ~/.profile that puts it on PATH.
 use_local_bin() { PATH="$HOME/.local/bin:$PATH"; }
 
-# read_setting NAME LABEL FILE: print FILE, or log that NAME skips because
-# LABEL is missing and return 1. Apply leaves no file for a template that
-# renders empty, as a 1Password read does under CHEZMOI_NO_1PASSWORD.
+# read_setting NAME LABEL FILE: print FILE. If FILE is missing or empty, log
+# that NAME is skipping and return 1. Under CHEZMOI_NO_1PASSWORD a secret's
+# template renders empty, and apply writes no file for it.
 read_setting() {
   local name="$1" label="$2" file="$3"
   if [ ! -s "$file" ]; then

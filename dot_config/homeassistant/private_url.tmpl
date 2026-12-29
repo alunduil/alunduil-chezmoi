@@ -1,5 +1,5 @@
-{{- /* The integration's main /api/mcp. A per-set /api/mcp/<set> URL ignores
-     the Read-only option. */ -}}
+{{- /* Use the main /api/mcp: a per-set /api/mcp/<set> URL ignores the
+     integration's Read-only option. */ -}}
 {{- $host := includeTemplate "onepassword-read" .onepassword.homeassistant_host | trim -}}
 {{- if $host }}https://{{ $host }}/api/mcp
 {{ end -}}

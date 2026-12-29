@@ -615,8 +615,9 @@ host.
 ### WC-22: Home Assistant token for Claude Code
 
 - Kind: Home Assistant long-lived access token
-- Scope: its owner's privileges on A-02, administrator, since the MCP Server
-  requires one. The integration's Read-only option limits the tools it lists
+- Scope: its owner's privileges on A-02, which are an administrator's. The
+  MCP Server's Read-only option limits which tools Claude Code sees, not what
+  the token can do
 - Held in: WA-20, WA-21
 - Consumer: WA-04
 - Unattended: no
