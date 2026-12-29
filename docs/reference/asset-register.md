@@ -72,9 +72,10 @@ Privilege changes inside the host.
 - WB-5: the shell sandbox lets an allowed command write only to the working
   directories, the temporary directory, and the caches the settings list,
   and reach only the domains they list. Commands in the sandbox's
-  `excludedCommands` (`docker`, `devcontainer`, `gh`, and git's network
-  commands) run outside it with the user account's full reach. Hooks and
-  local Model Context Protocol servers run outside it too.
+  `excludedCommands` (`docker`, `devcontainer`, `gh`, and `git fetch`,
+  `ls-remote`, `pull`, and `push`) run outside it with the user account's
+  full reach. Hooks and local Model Context Protocol servers run outside it
+  too.
 
 ## Assets
 
@@ -110,7 +111,7 @@ WA-26 are data stores, so they have no `Runs as`.
 - Description: interactive sessions, with the hooks in WE-04, a status line,
   and the servers under [Model Context Protocol
   servers](#model-context-protocol-servers). Runs shell commands in a
-  bubblewrap sandbox whose network goes through a proxy on a loopback port.
+  `bwrap` sandbox whose network goes through a proxy on a loopback port.
   Updates itself
 - Runs as: WP-2
 - Exposed to: WE-01, WE-05, WE-07, WE-08. Each session listens on a random
