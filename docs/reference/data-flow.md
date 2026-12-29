@@ -66,16 +66,17 @@ flowchart LR
   onepassword -->|vault change| system
   system -->|vault change| onepassword
   github -->|chezmoi source| system
-  system -->|MCP health check| github
+  system -->|health request| github
   github -->|health status| system
-  system -->|authenticated repository query and write| github
+  system -->|authenticated repository query| github
+  system -->|repository write| github
   github -->|repository data| system
   system -->|authorization request| github
   github -->|gh OAuth token| system
-  system -->|signed commit and authenticated query| github
+  system -->|signed commit| github
   system -->|authenticated pull request query| github
-  github -->|pull request state and rate limit| system
   github -->|pull request state| system
+  github -->|rate limit| system
   system -->|authorization request| anthropic
   anthropic -->|Claude login| system
   anthropic -->|completion and tool call| system
@@ -86,24 +87,26 @@ flowchart LR
   system -->|usage metrics| anthropic
   anthropic -->|connector result| system
   system -->|metrics and error reports| datadog
-  system -->|MCP health check| cloudflare
+  system -->|health request| cloudflare
   cloudflare -->|health status| system
   system -->|authorization request| cloudflare
   cloudflare -->|OAuth grant| system
-  system -->|analytics and documentation query| cloudflare
-  cloudflare -->|analytics and documentation| system
-  system -->|MCP health check| context7
+  system -->|analytics query| cloudflare
+  system -->|documentation query| cloudflare
+  cloudflare -->|analytics| system
+  cloudflare -->|documentation| system
+  system -->|health request| context7
   context7 -->|health status| system
   system -->|documentation query| context7
   context7 -->|library documentation| system
-  system -->|MCP health check| uptimerobot
+  system -->|health request| uptimerobot
   uptimerobot -->|health status| system
   system -->|authenticated monitor query| uptimerobot
   uptimerobot -->|monitor and incident data| system
   system -->|authenticated coverage query| codecov
   codecov -->|coverage and test result data| system
   system -->|authenticated metrics and logs| grafana
-  system -->|MCP health check| nabucasa
+  system -->|health request| nabucasa
   nabucasa -->|health status| system
   system -->|authenticated Home Assistant tool call| nabucasa
   nabucasa -->|Home Assistant tool result| system
@@ -257,15 +260,15 @@ flowchart TB
   apply -->|tailscaled settings| tailnetd
   apply -->|package request| packages
   packages -->|package, pinned tool, and installer| apply
-  apply -->|MCP health check| github
+  apply -->|health request| github
   github -->|health status| apply
-  apply -->|MCP health check| cloudflare
+  apply -->|health request| cloudflare
   cloudflare -->|health status| apply
-  apply -->|MCP health check| context7
+  apply -->|health request| context7
   context7 -->|health status| apply
-  apply -->|MCP health check| uptimerobot
+  apply -->|health request| uptimerobot
   uptimerobot -->|health status| apply
-  apply -->|MCP health check| nabucasa
+  apply -->|health request| nabucasa
   nabucasa -->|health status| apply
 
   user -->|account password| broker
@@ -305,12 +308,15 @@ flowchart TB
   packages -->|Claude Code release| session
   session -->|plugin request| packages
   packages -->|skills and hooks| session
-  session -->|authenticated repository query and write| github
+  session -->|authenticated repository query| github
+  session -->|repository write| github
   github -->|repository data| session
   session -->|authorization request| cloudflare
   cloudflare -->|OAuth grant| session
-  session -->|analytics and documentation query| cloudflare
-  cloudflare -->|analytics and documentation| session
+  session -->|analytics query| cloudflare
+  session -->|documentation query| cloudflare
+  cloudflare -->|analytics| session
+  cloudflare -->|documentation| session
   session -->|documentation query| context7
   context7 -->|library documentation| session
   session -->|authenticated monitor query| uptimerobot
@@ -344,7 +350,8 @@ flowchart TB
   tools -->|checked-out file| worktrees
   tools -->|signing request| signer
   signer -->|SSH signature| tools
-  tools -->|signed commit and authenticated query| github
+  tools -->|signed commit| github
+  tools -->|authenticated repository query| github
   github -->|repository data| tools
   tools -->|authenticated coverage query| codecov
   codecov -->|coverage and test result data| tools
@@ -354,7 +361,7 @@ flowchart TB
   homeassistant -->|remote output| tools
   tools -->|tailnet login request| tailnetd
   mounts -->|Home Assistant file| tools
-  tools -->|exported Codecov, UptimeRobot, and Cloudflare tokens| session
+  tools -->|Codecov, UptimeRobot, and Cloudflare tokens| session
   tools -->|remote command to a tailnet host| tailnetd
   tailnetd -->|remote output| tools
   tailnetd -->|remote command to a tailnet host| peers
@@ -363,7 +370,8 @@ flowchart TB
   keyring -->|gh OAuth token| zellij
   worktrees -->|branch state| zellij
   zellij -->|authenticated pull request query| github
-  github -->|pull request state and rate limit| zellij
+  github -->|pull request state| zellij
+  github -->|rate limit| zellij
   zellij -->|plugin request| packages
   packages -->|status bar plugin| zellij
   zellij -->|status bar| user
