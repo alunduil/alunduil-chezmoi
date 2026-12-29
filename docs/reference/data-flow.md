@@ -3,277 +3,251 @@
 Which processes move data on a `workstation` host, which stores they
 read and write, and which trust boundary each flow crosses. That
 includes every Model Context Protocol (MCP) server a Claude Code
-session calls. Out of scope:
+session calls. Element names carry their ID in the [asset
+register](asset-register.md) in the tables under each level. Out of
+scope:
 
-- Cloud and home-network internals. GitHub, Cloudflare, and the home
+- Cloud and home-network internals. The infrastructure repository's
+  data flow diagram covers them. GitHub, Cloudflare, and the home
   network stay external entities here.
 - The `ha-terminal` role, which deploys only the Claude Code
   configuration and a `.vimrc`.
-- Flows from command-line tools the user drives by hand on their own
-  login: `gcx`, `readwise`, `keybase`, and `signal-cli`.
-- The Signal Desktop and Keybase background services.
-- claude.ai connectors beyond the Notion and Readwise ones the settings
-  allow.
-- Package registries reached during development work: npm, crates.io,
-  PyPI, and Docker registries.
+- Tools the operator drives by hand on their own login: `gcx` (WC-15),
+  `gcloud` (WC-16), `readwise` (WC-20), and the store they write, WA-24.
+- The desktop apps, WA-18, and the ChromeOS shares, WA-26.
+- Cleanup and activity recording: WA-11, WA-15's prune timer, and WA-17.
+- Package registries and container images reached during development
+  work.
 - `gcx agent skills install` during apply.
-- Apply reading the live Claude Code settings it merges into.
-- Unattended cleanup: `dev-cache-gc`, `docker-prune`, and
-  `systemd-tmpfiles-clean`.
-- The sysstat activity record and Alloy's local HTTP port.
 - What crosses a tailnet tunnel.
 - Installed software as a store. The diagrams show only where it comes
   from.
 
-Each credential's source, holder, and reach is in
-[Credentials](data-flow-credentials.md). The order of a secret read, a
-tool call, and a signature, and the branches each can take, is in
-[Paths](data-flow-paths.md). [Architecture](../explanation/architecture.md)
-explains why the host has this shape.
+The order of a secret read, a tool call, and a signature, and the
+branches each can take, is in [Paths](data-flow-paths.md). Each
+credential's scope, holder, and consumer is in the asset register's
+[Credentials](asset-register.md#credentials).
+[Architecture](../explanation/architecture.md) explains why the host has
+this shape.
 
 ---
 
 ## Context
 
-Sixteen external entities exchange data with the workstation.
+Seventeen external entities exchange data with the workstation.
 
 ```mermaid
 flowchart LR
-  user[User]
+  user[Operator]
   onepassword[1Password]
   github[GitHub]
   anthropic[Anthropic]
-  telemetry[Telemetry services]
-  cloudflare[Cloudflare MCP endpoints]
+  datadog[Datadog]
+  cloudflare[Cloudflare]
   context7[Context7]
-  uptimerobot[Uptime Robot]
+  uptimerobot[UptimeRobot]
   codecov[Codecov]
   grafana[Grafana Cloud]
-  truenas[TrueNAS appliance]
-  homeassistant[Home Assistant]
-  upstream[Package archives and installer hosts]
+  nabucasa[Nabu Casa]
+  packages[Package sources]
   web[Web hosts]
-  coordination[Tailscale coordination server]
-  tailnet[Tailnet peers]
+  tailscale[Tailscale]
+  truenas[TrueNAS]
+  homeassistant[Home Assistant]
+  peers[Peers on the tailnet]
 
   system(0 Workstation)
 
-  user -->|age identity| system
-  user -->|login command| system
-  user -->|account password| system
+  user -->|account password and authorization| system
   user -->|prompt| system
-  user -->|shell command| system
+  system -->|session output and status line| user
   system -->|session output| user
-  system -->|status line| user
-  system -->|status bar| user
+  user -->|shell command and login command| system
   system -->|command output| user
-
-  onepassword -->|vault item| system
-  system -->|authenticated vault sync| onepassword
-
+  user -->|decryption key| system
+  system -->|status bar| user
+  onepassword -->|vault change| system
+  system -->|vault change| onepassword
   github -->|chezmoi source| system
-  github -->|release binary and installer script| system
-  github -->|Zellij plugin| system
-  github -->|repository data| system
-  github -->|OAuth token| system
-  github -->|health status| system
-  system -->|authenticated repository query| github
-  system -->|authenticated repository write| github
-  system -->|signed commit and pull request| github
-  system -->|authorization request| github
   system -->|MCP health check| github
-
-  anthropic -->|completion and tool call| system
-  anthropic -->|connector document| system
-  anthropic -->|session credential| system
-  system -->|prompt, file content, and tool result| anthropic
-  system -->|connector query| anthropic
-  system -->|usage metrics| anthropic
-  system -->|WebFetch hostname| anthropic
+  github -->|health status| system
+  system -->|authenticated repository query and write| github
+  github -->|repository data| system
+  system -->|authorization request| github
+  github -->|gh OAuth token| system
+  system -->|signed commit and authenticated query| github
+  system -->|authenticated pull request query| github
+  github -->|pull request state and rate limit| system
+  github -->|pull request state| system
   system -->|authorization request| anthropic
-  system -->|usage metrics and error reports| telemetry
-
-  cloudflare -->|DNS and GraphQL analytics| system
-  cloudflare -->|documentation| system
-  cloudflare -->|OAuth grant| system
-  cloudflare -->|health status| system
-  system -->|authenticated analytics query| cloudflare
-  system -->|documentation query| cloudflare
-  system -->|authorization request| cloudflare
+  anthropic -->|Claude login| system
+  anthropic -->|completion, tool call, and remote prompt| system
+  system -->|prompt, file content, and tool result| anthropic
+  system -->|connector query and fetched hostname| anthropic
+  anthropic -->|connector result| system
+  anthropic -->|completion and tool call| system
+  system -->|metrics and error reports| datadog
   system -->|MCP health check| cloudflare
-  context7 -->|library documentation| system
-  context7 -->|health status| system
-  system -->|library documentation query| context7
+  cloudflare -->|health status| system
+  system -->|authorization request| cloudflare
+  cloudflare -->|OAuth grant| system
+  system -->|analytics and documentation query| cloudflare
+  cloudflare -->|analytics and documentation| system
   system -->|MCP health check| context7
-  uptimerobot -->|monitor and incident data| system
+  context7 -->|health status| system
+  system -->|documentation query| context7
+  context7 -->|library documentation| system
+  system -->|MCP health check| uptimerobot
   uptimerobot -->|health status| system
   system -->|authenticated monitor query| uptimerobot
-  system -->|MCP health check| uptimerobot
-  codecov -->|coverage and test result data| system
+  uptimerobot -->|monitor and incident data| system
   system -->|authenticated coverage query| codecov
-  system -->|authenticated host metrics and logs| grafana
-
-  truenas -->|pool, app, and alert data| system
-  system -->|authenticated storage query| truenas
-  homeassistant -->|remote output| system
-  system -->|remote command| homeassistant
-
-  upstream -->|package and installer script| system
-  upstream -->|package| system
-  upstream -->|Claude Code release| system
-  system -->|package request| upstream
-  system -->|update check| upstream
-
-  web -->|web page| system
+  codecov -->|coverage and test result data| system
+  system -->|authenticated metrics and logs| grafana
+  system -->|MCP health check| nabucasa
+  nabucasa -->|health status| system
+  system -->|authenticated Home Assistant tool call| nabucasa
+  nabucasa -->|Home Assistant tool result| system
+  system -->|package request| packages
+  packages -->|package, pinned tool, and installer| system
+  system -->|update check| packages
+  packages -->|Claude Code release| system
+  system -->|plugin request| packages
+  packages -->|status bar plugin| system
+  packages -->|package| system
   system -->|web request| web
-
-  coordination -->|peer public keys and addresses| system
-  system -->|node public key and address| coordination
-  tailnet -->|inbound peer connection| system
-  system -->|outbound peer connection| tailnet
+  web -->|web page| system
+  system -->|node public key and address| tailscale
+  tailscale -->|peer keys and addresses| system
+  system -->|authenticated storage query| truenas
+  truenas -->|pool, app, and alert data| system
+  system -->|remote command| homeassistant
+  homeassistant -->|remote output| system
+  system -->|file request| homeassistant
+  homeassistant -->|Home Assistant file| system
+  peers -->|forwarded request| system
+  system -->|forwarded response| peers
 ```
+
+| Entity | Register ID |
+| --- | --- |
+| Operator | WP-1 |
+| 1Password | WD-01 |
+| GitHub | D-09 |
+| Anthropic | WD-02 |
+| Datadog | WD-03 |
+| Cloudflare | D-08 |
+| Context7 | WD-04 |
+| UptimeRobot | D-04 |
+| Codecov | WD-05 |
+| Grafana Cloud | D-11 |
+| Nabu Casa | D-01 |
+| Package sources | WD-09 to WD-21 |
+| Web hosts | Reached through WE-05 |
+| Tailscale | D-10 |
+| TrueNAS | A-01 |
+| Home Assistant | A-02 |
+| Peers on the tailnet | T-3 |
 
 ---
 
 ## Level 0
 
-The workstation runs ten processes over eleven data stores, across these
+The workstation runs twelve processes over ten data stores, across these
 trust boundaries:
 
-- The workstation, a Crostini Linux container. Processes `1.0` to `7.0`
-  and `9.0` run as one user, so a bootstrap pass and a model-driven
-  session reach the same stores. Bootstrap passes and `tailscale up`
-  under `6.0` also run commands as root through `sudo`.
-- Root services inside the workstation: `8.0`, `10.0`, and D11.
-- The 1Password desktop app, inside the workstation. It holds the vault
-  cache and the SSH key, and releases a secret or a signature only after
-  the user authorizes the requester.
-- 1Password, Anthropic, GitHub, and Cloudflare, one boundary each.
-- Context7, Uptime Robot, Codecov, and Grafana Cloud, each a separate
-  third-party service.
-- The third-party logging and error-tracking services that receive
-  Claude Code telemetry.
-- The home network: the TrueNAS appliance and Home Assistant.
-- Package archives and installer hosts:
-  - Seven apt repositories the bootstrap adds, one of them Keybase's
-    unsigned repository, plus the Microsoft and Tailscale repositories
-    their own installers add.
-  - The npm registry and crates.io.
-  - The Tailscale, ghcup, and rustup install scripts, piped into a
-    shell, and the toolchains they fetch.
-  - The VS Code package.
-- Web hosts a session fetches with WebFetch.
-- The Tailscale coordination server.
-- Peers on the tailnet, the only path into the host that the host
-  didn't open.
+- The workstation container, WB-1, which ChromeOS controls.
+- The user account. Processes `1.0` and `3.0` to `10.0` run as one Linux
+  user, so a bootstrap pass and a model-driven session reach the same
+  stores.
+- root, WB-2. `sudo` asks for no password, so any process of the user
+  account crosses it. `1.0` runs its Ansible playbook as root.
+- 1Password authorization, WB-3. `2.0` releases a secret only to a
+  terminal session the operator has authorized.
+- Claude Code permissions, WB-5, around `4.0`. A command the rules allow
+  runs with the user account's full reach.
+- The development container, WB-4, around `5.0`. It mounts the
+  worktree and receives one credential.
+- Each external entity is its own boundary. The home network, T-2, and
+  the tailnet, T-3, each hold more than one.
 
 ```mermaid
 flowchart TB
-  user[User]
+  user[Operator]
 
-  subgraph ws[Workstation: user account]
-    apply(1.0 Apply the chezmoi source)
-    session(3.0 Run a Claude Code session)
-    tooling(4.0 Run developer tooling)
-    ship(5.0 Ship host telemetry)
-    setup(6.0 Set up credentials by hand)
-    maintain(7.0 Run scheduled maintenance)
-    statusBar(9.0 Run Zellij and its status bar)
+  subgraph ws[Workstation container: ChromeOS]
+    apply(1.0 Apply the home and system layer)
+    signer(3.0 Load and use the SSH key)
+    tools(6.0 Run shell and developer tools)
+    zellij(7.0 Run Zellij and its status bar)
+    prune(8.0 Prune branches and worktrees)
+    mounts(9.0 Mount Home Assistant directories)
+    ship(10.0 Ship host telemetry)
 
     clone[(D1 Apply clone)]
-    ageKey[(D2 age identity)]
-    tokens[(D3 Service tokens)]
-    registry[(D5 MCP registry)]
-    claudeConfig[(D6 Claude configuration)]
-    record[(D7 Session record)]
-    hostTelemetry[(D8 Host telemetry)]
-    logins[(D9 Login credentials)]
-    worktree[(D10 Working tree)]
+    ageKey[(D2 Decryption key)]
+    tokens[(D3 Service token files)]
+    claudeState[(D4 Claude Code state)]
+    worktrees[(D5 Clones and worktrees)]
+    keyring[(D6 Keyring)]
+    telemetry[(D7 Local telemetry)]
+    agentKey[(D8 Loaded SSH key)]
 
-    subgraph opapp[1Password desktop app: authorized by the user]
-      broker(2.0 Serve 1Password secrets)
-      vault[(D4 Vault cache)]
+    subgraph opapp[1Password authorization: the operator]
+      broker(2.0 Release 1Password secrets)
+      vault[(D9 Vault copy)]
     end
 
-    subgraph rootside[Workstation: root]
-      serveTailnet(8.0 Serve the tailnet)
-      upgrade(10.0 Install security updates)
-      nodeState[(D11 Tailscale state)]
+    subgraph perms[Claude Code permissions: permission rules and hooks]
+      session(4.0 Run a Claude Code session)
+    end
+
+    subgraph container[Development container: Docker]
+      devSession(5.0 Run a development container session)
+    end
+
+    subgraph rootside[root: any process of the user account]
+      tailnetd(11.0 Serve the tailnet)
+      upgrade(12.0 Install package updates)
+      nodeState[(D10 Tailscale state)]
     end
   end
 
-  subgraph op[1Password]
-    onepassword[1Password]
-  end
+  onepassword[1Password]
+  github[GitHub]
+  anthropic[Anthropic]
+  datadog[Datadog]
+  cloudflare[Cloudflare]
+  context7[Context7]
+  uptimerobot[UptimeRobot]
+  codecov[Codecov]
+  grafana[Grafana Cloud]
+  nabucasa[Nabu Casa]
+  packages[Package sources]
+  web[Web hosts]
+  tailscale[Tailscale]
 
-  subgraph gh[GitHub]
-    github[GitHub]
-  end
-
-  subgraph anth[Anthropic]
-    anthropic[Anthropic]
-  end
-
-  subgraph tel[Telemetry services]
-    telemetry[Telemetry services]
-  end
-
-  subgraph cf[Cloudflare]
-    cloudflare[Cloudflare MCP endpoints]
-  end
-
-  subgraph c7[Context7]
-    context7[Context7]
-  end
-
-  subgraph ur[Uptime Robot]
-    uptimerobot[Uptime Robot]
-  end
-
-  subgraph cc[Codecov]
-    codecov[Codecov]
-  end
-
-  subgraph gc[Grafana Cloud]
-    grafana[Grafana Cloud]
-  end
-
-  subgraph home[Home network]
-    truenas[TrueNAS appliance]
+  subgraph home[Home network: the operator]
+    truenas[TrueNAS]
     homeassistant[Home Assistant]
   end
 
-  subgraph dist[Package archives and installer hosts]
-    upstream[Package archives and installer hosts]
-  end
-
-  subgraph webHosts[Web hosts]
-    web[Web hosts]
-  end
-
-  subgraph ts[Tailscale]
-    coordination[Tailscale coordination server]
-  end
-
-  subgraph tn[Tailnet]
-    tailnet[Tailnet peers]
+  subgraph tailnet[The tailnet: two people's accounts]
+    peers[Peers on the tailnet]
   end
 
   github -->|chezmoi source| apply
-  github -->|release binary and installer script| apply
   apply -->|chezmoi source| clone
-  clone -->|source template and encrypted blob| apply
-  ageKey -->|age identity| apply
+  clone -->|source template and encrypted token| apply
+  ageKey -->|decryption key| apply
   apply -->|secret reference| broker
-  apply -->|agent key list| broker
   broker -->|secret value| apply
   apply -->|service token| tokens
   tokens -->|service token| apply
-  apply -->|MCP endpoint and credential| registry
-  registry -->|MCP endpoint and credential| apply
-  apply -->|Claude configuration| claudeConfig
-  apply -->|package request| upstream
-  upstream -->|package and installer script| apply
+  claudeState -->|current settings| apply
+  apply -->|settings and server registration| claudeState
+  apply -->|package request| packages
+  packages -->|package, pinned tool, and installer| apply
   apply -->|MCP health check| github
   github -->|health status| apply
   apply -->|MCP health check| cloudflare
@@ -282,136 +256,171 @@ flowchart TB
   context7 -->|health status| apply
   apply -->|MCP health check| uptimerobot
   uptimerobot -->|health status| apply
+  apply -->|MCP health check| nabucasa
+  nabucasa -->|health status| apply
 
-  user -->|account password| broker
-  onepassword -->|vault item| broker
-  broker -->|authenticated vault sync| onepassword
+  user -->|account password and authorization| broker
+  onepassword -->|vault change| broker
+  broker -->|vault change| onepassword
   broker -->|vault item| vault
   vault -->|vault item| broker
-  tooling -->|signing request| broker
-  broker -->|SSH signature| tooling
+
+  signer -->|SSH key reference| broker
+  broker -->|SSH key| signer
+  signer -->|SSH key| agentKey
+  agentKey -->|SSH key| signer
+  signer -->|key request record| telemetry
 
   user -->|prompt| session
-  session -->|session output| user
-  session -->|status line| user
-  registry -->|MCP endpoint and credential| session
-  claudeConfig -->|Claude configuration| session
-  record -->|transcript and memory| session
-  session -->|transcript and memory| record
-  logins -->|Anthropic session credential| session
-  logins -->|MCP OAuth grant| session
-  session -->|MCP OAuth grant| logins
-  worktree -->|file content| session
-  session -->|edited file| worktree
-  session -->|shell command| tooling
-  tooling -->|command output| session
-  session -->|session event| statusBar
-  anthropic -->|completion and tool call| session
-  anthropic -->|connector document| session
+  session -->|session output and status line| user
+  claudeState -->|settings, server registry, login, and memory| session
+  session -->|transcript, memory, and refreshed login| claudeState
+  worktrees -->|file content| session
+  session -->|edited file| worktrees
+  session -->|shell command| tools
+  tools -->|command output| session
+  session -->|authorization request| anthropic
+  anthropic -->|Claude login| session
+  anthropic -->|completion, tool call, and remote prompt| session
   session -->|prompt, file content, and tool result| anthropic
-  session -->|connector query| anthropic
-  session -->|usage metrics| anthropic
-  session -->|WebFetch hostname| anthropic
-  session -->|usage metrics and error reports| telemetry
+  session -->|connector query and fetched hostname| anthropic
+  anthropic -->|connector result| session
+  session -->|metrics and error reports| datadog
   session -->|web request| web
   web -->|web page| session
-  session -->|update check| upstream
-  upstream -->|Claude Code release| session
+  session -->|update check| packages
+  packages -->|Claude Code release| session
+  session -->|authenticated repository query and write| github
   github -->|repository data| session
-  session -->|authenticated repository query| github
-  session -->|authenticated repository write| github
   session -->|authorization request| cloudflare
   cloudflare -->|OAuth grant| session
-  cloudflare -->|DNS and GraphQL analytics| session
-  cloudflare -->|documentation| session
-  session -->|authenticated analytics query| cloudflare
-  session -->|documentation query| cloudflare
+  session -->|analytics and documentation query| cloudflare
+  cloudflare -->|analytics and documentation| session
+  session -->|documentation query| context7
   context7 -->|library documentation| session
-  session -->|library documentation query| context7
-  uptimerobot -->|monitor and incident data| session
   session -->|authenticated monitor query| uptimerobot
-  truenas -->|pool, app, and alert data| session
-  session -->|authenticated storage query| truenas
+  uptimerobot -->|monitor and incident data| session
+  session -->|authenticated Home Assistant tool call| nabucasa
+  nabucasa -->|Home Assistant tool result| session
+  session -->|authenticated storage query| tailnetd
+  tailnetd -->|pool, app, and alert data| session
 
-  user -->|shell command| tooling
-  tooling -->|command output| user
-  tokens -->|Codecov API token| tooling
-  tokens -->|Uptime Robot API token| tooling
-  tokens -->|Cloudflare API token| tooling
-  logins -->|gh OAuth token| tooling
-  worktree -->|file content| tooling
-  tooling -->|checked-out file| worktree
-  github -->|repository data| tooling
-  tooling -->|authenticated repository query| github
-  tooling -->|signed commit and pull request| github
-  codecov -->|coverage and test result data| tooling
-  tooling -->|authenticated coverage query| codecov
-  uptimerobot -->|monitor and incident data| tooling
-  tooling -->|authenticated monitor query| uptimerobot
-  homeassistant -->|remote output| tooling
-  tooling -->|remote command| homeassistant
+  user -->|prompt| devSession
+  devSession -->|session output| user
+  tokens -->|long-lived Claude token| devSession
+  worktrees -->|file content| devSession
+  devSession -->|edited file and commit| worktrees
+  devSession -->|prompt, file content, and tool result| anthropic
+  anthropic -->|completion and tool call| devSession
 
+  user -->|shell command and login command| tools
+  tools -->|command output| user
+  user -->|decryption key| tools
+  tools -->|decryption key| ageKey
+  tools -->|secret reference| broker
+  broker -->|secret value| tools
+  tokens -->|Codecov, UptimeRobot, and Cloudflare tokens| tools
+  keyring -->|gh OAuth token| tools
+  tools -->|gh OAuth token| keyring
+  tools -->|authorization request| github
+  github -->|gh OAuth token| tools
+  worktrees -->|file content| tools
+  tools -->|checked-out file| worktrees
+  tools -->|signing request| signer
+  signer -->|SSH signature| tools
+  tools -->|signed commit and authenticated query| github
+  github -->|repository data| tools
+  tools -->|authenticated coverage query| codecov
+  codecov -->|coverage and test result data| tools
+  tools -->|authenticated monitor query| uptimerobot
+  uptimerobot -->|monitor and incident data| tools
+  tools -->|remote command| homeassistant
+  homeassistant -->|remote output| tools
+  tools -->|tailnet login request| tailnetd
+  mounts -->|Home Assistant file| tools
+
+  keyring -->|gh OAuth token| zellij
+  worktrees -->|branch state| zellij
+  zellij -->|authenticated pull request query| github
+  github -->|pull request state and rate limit| zellij
+  zellij -->|plugin request| packages
+  packages -->|status bar plugin| zellij
+  zellij -->|status bar| user
+  zellij -->|Zellij log| telemetry
+
+  keyring -->|gh OAuth token| prune
+  worktrees -->|branch and worktree state| prune
+  prune -->|authenticated pull request query| github
+  github -->|pull request state| prune
+  prune -->|pruned branch and worktree| worktrees
+
+  mounts -->|signing request| signer
+  signer -->|SSH signature| mounts
+  mounts -->|file request| tailnetd
+  tailnetd -->|Home Assistant file| mounts
+
+  telemetry -->|journal entry, Zellij log, and process count| ship
+  ship -->|process count and unsent telemetry| telemetry
   tokens -->|Grafana Cloud token| ship
-  hostTelemetry -->|journal entry, zellij log, and process metric| ship
-  ship -->|authenticated host metrics and logs| grafana
+  ship -->|authenticated metrics and logs| grafana
+  tailnetd -->|forwarded request| ship
+  ship -->|forwarded response| tailnetd
 
-  user -->|age identity| setup
-  user -->|login command| setup
-  setup -->|age identity| ageKey
-  setup -->|authorization request| github
-  github -->|OAuth token| setup
-  setup -->|authorization request| anthropic
-  anthropic -->|session credential| setup
-  setup -->|login credential| logins
-  setup -->|tailnet login request| serveTailnet
+  tailnetd -->|node key| nodeState
+  nodeState -->|node key| tailnetd
+  tailnetd -->|node public key and address| tailscale
+  tailscale -->|peer keys and addresses| tailnetd
+  peers -->|forwarded request| tailnetd
+  tailnetd -->|forwarded response| peers
+  tailnetd -->|forwarded request| session
+  session -->|forwarded response| tailnetd
+  tailnetd -->|authenticated storage query| truenas
+  truenas -->|pool, app, and alert data| tailnetd
+  tailnetd -->|file request| homeassistant
+  homeassistant -->|Home Assistant file| tailnetd
 
-  logins -->|gh OAuth token| maintain
-  worktree -->|file content| maintain
-  github -->|repository data| maintain
-  maintain -->|authenticated repository query| github
-  maintain -->|pruned branch| worktree
-  maintain -->|process metric| hostTelemetry
-
-  serveTailnet -->|node key| nodeState
-  nodeState -->|node key| serveTailnet
-  serveTailnet -->|node public key and address| coordination
-  coordination -->|peer public keys and addresses| serveTailnet
-  tailnet -->|inbound peer connection| serveTailnet
-  serveTailnet -->|outbound peer connection| tailnet
-
-  github -->|Zellij plugin| statusBar
-  logins -->|gh OAuth token| statusBar
-  worktree -->|file content| statusBar
-  github -->|repository data| statusBar
-  statusBar -->|authenticated repository query| github
-  statusBar -->|status bar| user
-  statusBar -->|zellij log| hostTelemetry
-
-  upstream -->|package| upgrade
-  upgrade -->|package request| upstream
+  packages -->|package| upgrade
+  upgrade -->|package request| packages
 ```
 
-| Store | Holds | At rest |
+| Process | Register ID | Runs as |
 | --- | --- | --- |
-| D1 Apply clone | The chezmoi source at `~/.local/share/chezmoi`, cloned from GitHub | Plaintext, apart from the age-encrypted Cloudflare token |
-| D2 age identity | The key that decrypts the Cloudflare token, placed by hand at bootstrap | Unencrypted, mode 600 |
-| D3 Service tokens | Five tokens from 1Password and the Cloudflare token | Unencrypted, mode 600 |
-| D4 Vault cache | The 1Password vault, including the SSH key | Managed by 1Password, mode 600 |
-| D5 MCP registry | Claude Code's user-scope MCP configuration | Unencrypted, with the GitHub and Uptime Robot bearer tokens and the TrueNAS API key |
-| D6 Claude configuration | Settings, hooks, skills, the status line, and the user-level instruction files under `~/.claude/` | Plaintext |
-| D7 Session record | Transcripts and per-project memory | Plaintext, local to the host |
-| D8 Host telemetry | The journal, the Zellij server log, the Zellij diagnostic directory Alloy tails, the cgroup process-count textfile, and Alloy's write-ahead log | Unencrypted |
-| D9 Login credentials | What each login writes, including the Claude Code session and its MCP OAuth grants | Per tool |
-| D10 Working tree | The user's GitHub clones and their worktrees | Plaintext |
-| D11 Tailscale state | The node key and preferences | Root-owned |
+| 1.0 Apply the home and system layer | WA-01 | WP-1, and WP-4 for the playbook |
+| 2.0 Release 1Password secrets | WA-02 | WP-1 or WP-3 |
+| 3.0 Load and use the SSH key | WA-03, and `ssh-load` | WP-1 to load, WP-3 to sign |
+| 4.0 Run a Claude Code session | WA-04, with WA-05 and the hooks in WE-04 | WP-2 |
+| 5.0 Run a development container session | WA-06, in WA-15 | WP-5 |
+| 6.0 Run shell and developer tools | WA-13 | WP-1, or WP-2 through `4.0` |
+| 7.0 Run Zellij and its status bar | WA-07 | WP-1 |
+| 8.0 Prune branches and worktrees | WA-10 | WP-3 |
+| 9.0 Mount Home Assistant directories | WA-12 | WP-3 |
+| 10.0 Ship host telemetry | WA-08, WA-09 | WP-3 |
+| 11.0 Serve the tailnet | WA-14 | WP-4 |
+| 12.0 Install package updates | WA-16 | WP-4 |
 
-Four control signals carry no data:
+| Store | Register ID | Holds | At rest |
+| --- | --- | --- | --- |
+| D1 Apply clone | WA-19 | The chezmoi source, cloned from GitHub | Plaintext, apart from WC-04 |
+| D2 Decryption key | WC-03 | The age identity, placed by hand on a new host | Unencrypted, readable by the user account |
+| D3 Service token files | WA-20 | WC-04, WC-05, WC-07 to WC-10, WC-12, and WC-22 | Unencrypted, readable by the user account |
+| D4 Claude Code state | WA-21 | Settings, hooks, the server registry with its tokens, WC-11, WC-13, transcripts, and memory | Plaintext |
+| D5 Clones and worktrees | WA-22 | Repositories, their Git hooks, uncommitted work, and the trash of pruned worktrees | Plaintext |
+| D6 Keyring | WA-23 | WC-06 | Encrypted |
+| D7 Local telemetry | WA-25 | The journal, Zellij logs, the process count, and Alloy's unsent data | Unencrypted |
+| D8 Loaded SSH key | WC-02, in WA-03 | The signing key, for eight hours after `ssh-load` | In memory |
+| D9 Vault copy | WD-01's copy in WA-02 | Every vault in the account, including WC-02 | Encrypted by 1Password |
+| D10 Tailscale state | WC-14 | The node key and preferences | Readable by root |
 
-- A change to the GitHub, Uptime Robot, or TrueNAS secret, seen on the
-  next apply, re-registers that MCP server. A change to the Grafana
-  Cloud token restarts `alloy.service`.
-- systemd timers start every process under `7.0` and `10.0`.
-- zjstatus reruns the status-bar commands under `9.0` every 30 to 60
-  seconds.
-- The user's authorization in the 1Password app gates each
-  `secret reference` and `signing request`.
+Five control signals carry no data:
+
+- A change to a token or address a registration script hashes, seen on
+  the next apply, re-registers that MCP server. A change to the Grafana
+  Cloud token restarts Alloy.
+- systemd timers start `8.0`, `10.0`'s process count, and `12.0`.
+  `homeassistant.target` starts `9.0` at login, and each mount retries
+  every 30 seconds until D8 holds the key.
+- The status bar under `7.0` reruns its commands every 30 to 60 seconds.
+- `8.0` stops and removes the development containers of the worktrees it
+  deletes.
+- The operator's authorization in the 1Password app gates each `secret
+  reference` and `SSH key reference`.
