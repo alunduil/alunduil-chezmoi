@@ -26,6 +26,23 @@ teardown() {
   [[ "$stderr" == *"github: add failed, nothing registered"* ]]
 }
 
+@test "read_setting prints a non-empty file" {
+  printf 'value\n' >"$WORK/setting"
+  run --separate-stderr read_setting foo-mcp url "$WORK/setting"
+  [ "$status" -eq 0 ]
+  [ "$output" = value ]
+}
+
+@test "read_setting skips an empty or missing file, naming its label" {
+  : >"$WORK/empty"
+  for file in "$WORK/empty" "$WORK/missing"; do
+    run --separate-stderr read_setting foo-mcp "api key" "$file"
+    [ "$status" -eq 1 ]
+    [ -z "$output" ]
+    [[ "$stderr" == *"foo-mcp: api key missing or empty at $file, skipping"* ]]
+  done
+}
+
 # run_pass PASS FILE: run FILE as pass PASS with systemctl and claude failing.
 run_pass() {
   local tool

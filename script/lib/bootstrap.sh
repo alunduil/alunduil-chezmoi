@@ -74,6 +74,18 @@ use_mise_shims() {
 # sources the deployed ~/.profile that puts it on PATH.
 use_local_bin() { PATH="$HOME/.local/bin:$PATH"; }
 
+# read_setting NAME LABEL FILE: print FILE. If FILE is missing or empty, log
+# that NAME is skipping and return 1. Under CHEZMOI_NO_1PASSWORD a secret's
+# template renders empty, and apply writes no file for it.
+read_setting() {
+  local name="$1" label="$2" file="$3"
+  if [ ! -s "$file" ]; then
+    log "$name: $label missing or empty at $file, skipping"
+    return 1
+  fi
+  cat -- "$file"
+}
+
 # reregister_mcp NAME ARG...: replace NAME's user-scope registration with
 # `claude mcp add NAME ARG...`. The add refuses an existing name, so a failed
 # add leaves NAME unregistered.

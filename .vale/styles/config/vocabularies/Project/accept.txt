@@ -41,6 +41,7 @@ GitHub
 Google Cloud
 OpenPGP
 Model Context Protocol
+Nabu Casa
 numtide
 containerless
 (?i)devcontainers?

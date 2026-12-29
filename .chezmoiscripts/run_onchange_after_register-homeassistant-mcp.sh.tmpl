@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Registers Home Assistant's MCP Server with Claude Code through Nabu Casa's
+# Remote UI, which serves it over HTTPS from any network. Claude Code stores
+# the token in ~/.claude.json.
+#
+# Why run_onchange_after instead of a converging run_before pass:
+#   - _after_: ~/.config/homeassistant/ exists only once files are applied.
+#   - run_onchange, keyed on the hashes below: a change to either input reruns
+#     this script and replaces the stale entry in ~/.claude.json.
+# token-hash: {{ includeTemplate "onepassword-read" .onepassword.homeassistant | sha256sum }}
+# host-hash: {{ includeTemplate "onepassword-read" .onepassword.homeassistant_host | sha256sum }}
+
+set -euo pipefail
+
+# shellcheck source=script/lib/bootstrap.sh
+. "{{ .chezmoi.sourceDir }}/script/lib/bootstrap.sh"
+use_local_bin
+
+dir="$HOME/.config/homeassistant"
+url="$(read_setting home-assistant-mcp url "$dir/url")" || exit 0 # rerun-on: host-hash
+token="$(read_setting home-assistant-mcp token "$dir/token")" || exit 0 # rerun-on: token-hash
+
+reregister_mcp home-assistant --transport http "$url" \
+  --header "Authorization: Bearer ${token}"

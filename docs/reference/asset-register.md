@@ -4,7 +4,7 @@ What the workstation runs, holds, and exposes, for threat modeling. The
 [infrastructure asset register](https://github.com/alunduil/alunduil-infrastructure/blob/main/docs/reference/asset-register.md)
 lists the workstation as A-06, `penguin`, and covers the rest of the estate.
 
-Verified 2026-12-26.
+Verified 2026-12-28.
 
 ## Scope
 
@@ -348,6 +348,7 @@ Third parties the host relies on, and the data each receives.
 | WD-08 | Readwise | Queries from its command-line tool |
 | WD-22 | MusicBrainz and the other services beets queries | Album and track lookups, audio fingerprints |
 | WD-23 | Microsoft | VS Code's extension requests and telemetry (`Unverified`) |
+| D-01 | Nabu Casa | Claude Code's requests to A-02's Model Context Protocol Server, through E-03 |
 | D-02 | Google Drive | Files written to WA-26 |
 | D-04 | UptimeRobot | Monitor queries and changes |
 | D-07 | Google Cloud | Terraform state and secret reads, run by hand |
@@ -373,6 +374,7 @@ The servers WA-01 registers for Claude Code.
 | --- | --- | --- |
 | `github` | D-09 | WC-05 |
 | `truenas` | WA-05 | WC-07 |
+| `home-assistant` | A-02, through E-03 | WC-22 |
 | `uptimerobot` | D-04 | WC-08 |
 | `cloudflare-dns-analytics`, `cloudflare-graphql` | D-08 | WC-13 |
 | `cloudflare-docs` | D-08 | None |
@@ -609,6 +611,17 @@ host.
 - Consumer: none in this repository, which signs with WC-02
 - Unattended: no
 - Source: the operator
+
+### WC-22: Home Assistant token for Claude Code
+
+- Kind: Home Assistant long-lived access token
+- Scope: its owner's privileges on A-02, which are an administrator's. The
+  Read-only option of A-02's Model Context Protocol Server limits which tools
+  Claude Code sees, not what the token can do
+- Held in: WA-20, WA-21
+- Consumer: WA-04
+- Unattended: no
+- Source: 1Password
 
 ## Maintenance
 
