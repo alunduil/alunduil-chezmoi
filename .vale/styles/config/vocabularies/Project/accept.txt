@@ -112,7 +112,6 @@ basename
 # An SSH or software agent; Microsoft.Terms would swap in "personal digital
 # assistant".
 (?i)agents?
-(?i)plaintext
 (?i)unencrypted
 
 # Acronyms kept unexpanded. Listing them here also clears

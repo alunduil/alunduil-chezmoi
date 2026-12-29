@@ -24,7 +24,7 @@ Organised by [Diátaxis](https://diataxis.fr):
 - Reference
   - [Bootstrap rules](docs/reference/bootstrap-reference.md)—script prefixes, phases, install sources, secrets.
   - [Asset register](docs/reference/asset-register.md)—the workstation's assets, trust boundaries, entry points, external dependencies, and credentials.
-  - [Data flow](docs/reference/data-flow.md)—trust boundaries, where each credential flows, and every Model Context Protocol server the host talks to. alunduil/alunduil-infrastructure#143 tracks cloud and home-network flows.
+  - [Data flow](docs/reference/data-flow.md)—the workstation's trust boundaries, credential flows, and the services it exchanges data with, keyed to asset register IDs. alunduil/alunduil-infrastructure#143 tracks cloud and home-network flows.
 - Explanation
   - [Architecture](docs/explanation/architecture.md)—how a change travels from an edit to a configured host.
 
