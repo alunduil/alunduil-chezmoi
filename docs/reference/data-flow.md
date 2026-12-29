@@ -111,6 +111,7 @@ flowchart LR
   system -->|update check| packages
   packages -->|Claude Code release| system
   system -->|plugin request| packages
+  packages -->|skills and hooks| system
   packages -->|status bar plugin| system
   packages -->|package| system
   system -->|web request| web
@@ -142,7 +143,7 @@ flowchart LR
 | Codecov | WD-05 |
 | Grafana Cloud | D-11 |
 | Nabu Casa | D-01 |
-| Package sources | WD-09 to WD-21 |
+| Package sources | WD-09 to WD-21, WD-24, and WD-25 |
 | Web hosts | Reached through WE-05 |
 | Tailscale | D-10 |
 | TrueNAS | A-01 |
@@ -300,6 +301,8 @@ flowchart TB
   web -->|web page| session
   session -->|update check| packages
   packages -->|Claude Code release| session
+  session -->|plugin request| packages
+  packages -->|skills and hooks| session
   session -->|authenticated repository query and write| github
   github -->|repository data| session
   session -->|authorization request| cloudflare
@@ -419,27 +422,10 @@ flowchart TB
 | D1 Apply clone | WA-19 | The chezmoi source, cloned from GitHub | Plaintext, apart from WC-04 |
 | D2 Decryption key | WC-03 | The age identity, placed by hand on a new host | Unencrypted, readable by the user account |
 | D3 Service token files | WA-20 | WC-04, WC-05, WC-07 to WC-10, WC-12, and WC-22 | Unencrypted, readable by the user account |
-| D4 Claude Code state | WA-21 | Settings, hooks, skills, the server registry with its tokens, WC-11, WC-13, transcripts, and memory | Plaintext |
+| D4 Claude Code state | WA-21 | Settings, installed plugins, the server registry with its tokens, WC-11, WC-13, transcripts, and memory | Plaintext |
 | D5 Clones and worktrees | WA-22 | Repositories, their Git hooks, uncommitted work, and the trash of pruned worktrees | Plaintext |
 | D6 Keyring | WA-23 | WC-06 | Encrypted |
 | D7 Local telemetry | WA-25 | The journal, Zellij logs, the process count, and Alloy's unsent data | Unencrypted |
 | D8 Loaded SSH key | WC-02, in WA-03 | The signing key, for eight hours after `ssh-load` | In memory |
 | D9 Vault copy | In WA-02 | The vault from WD-01, including WC-02 | Encrypted by 1Password |
 | D10 Tailscale state | WC-14 | The node key and preferences | Readable by root |
-
-Five control signals carry no data:
-
-- On the next apply, a change to any token, address, or user that a
-  registration script hashes re-registers that MCP server. A change to
-  the Grafana Cloud token restarts Alloy.
-- systemd timers start branch pruning (`8.0`), the process count under
-  telemetry (`10.0`), and package updates (`12.0`).
-  `homeassistant.target` starts the Home Assistant mounts (`9.0`) at
-  login, and each mount retries every 30 seconds until the agent holds
-  the SSH key (D8).
-- The Zellij status bar (`7.0`) reruns its commands every 30 to 60
-  seconds.
-- Branch pruning (`8.0`) stops and removes the development containers of
-  the worktrees it deletes.
-- The operator's authorization in the 1Password app gates each `secret
-  reference` and `SSH key reference`.
