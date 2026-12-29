@@ -307,12 +307,12 @@ Each hook runs as the user account.
 
 | Hook | When | Effect |
 | --- | --- | --- |
-| `pr-draft-guard` | Before a pull request tool | Blocks a pull request that isn't a draft |
+| `require-draft-pr`, from WD-25 | Before a pull request tool | Blocks a pull request that isn't a draft |
 | `git-global-options-guard` | Before a `git` command | Applies the permission rules when options precede the subcommand |
 | `worktree-guard` | Before a shell command | Blocks `git worktree add` |
-| `hook-edit-guard` | After a file edit | Runs the pre-commit hooks of the edited file's repository |
+| `lint-on-edit`, from WD-25 | After a file edit, in a repository that enables the `prek` plugin | Runs the pre-commit hooks of the edited file's repository |
 
-Editing a file in a repository runs code that repository's hook
+Editing a file in such a repository runs code that repository's hook
 configuration chooses.
 
 ### WE-05: Content a session reads
@@ -398,6 +398,7 @@ The servers WA-01 registers for Claude Code.
 | WD-20 | Anthropic's installer | Claude Code | `Unverified` | Yes |
 | WD-21 | `mise.run` | The first mise on a new host | HTTPS alone | No |
 | WD-24 | VS Code's extension marketplace | Editor extensions | `Unverified` | `Unverified` |
+| WD-25 | GitHub repository `alunduil/agent-plugins` | Claude Code skills and hooks | None: tracks the default branch | `Unverified` |
 
 1Password, VS Code, and Keybase first install from a package file downloaded
 over HTTPS. That package adds the apt source.
