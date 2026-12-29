@@ -1,8 +1,8 @@
 # Data flow
 
-A `workstation` host's processes and stores, every flow between them and the
-outside, including each Model Context Protocol (MCP) server a Claude Code
-session calls, and the trust boundaries those flows cross. Out of scope:
+A `workstation` host's processes, stores, flows, and trust boundaries,
+including each Model Context Protocol (MCP) server a Claude Code session
+calls. Out of scope:
 
 - Cloud and home-network internals, which
   alunduil/alunduil-infrastructure#143 tracks. GitHub, Cloudflare, and the

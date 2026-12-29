@@ -8,8 +8,8 @@ only when its condition holds.
 ## Read a secret at apply
 
 Process `1.0`, through `2.0`, for every secret a deployed file embeds
-from `.chezmoidata/onepassword.yaml`. The SSH key is read later, by
-`ssh-load`.
+from `.chezmoidata/onepassword.yaml`. `ssh-load` reads the SSH key
+later.
 
 ```mermaid
 sequenceDiagram
@@ -103,7 +103,7 @@ The PreToolUse guards are in the asset register's
 [WE-04](asset-register.md#we-04-claude-code-hooks). The draft guard
 covers creating and updating a pull request through the GitHub server.
 
-## Sign a commit or open an SSH connection
+## Sign a commit or connect to a remote host
 
 Process `6.0` or `9.0`, through `3.0`, and through `2.0` when the agent
 holds no key. `git` signs through `ssh-sign`. `ssh` runs `ssh-load`
