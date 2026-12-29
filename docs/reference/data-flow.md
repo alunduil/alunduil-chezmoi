@@ -83,6 +83,7 @@ flowchart LR
   system -->|prompt, file content, and tool result| anthropic
   system -->|connector query| anthropic
   system -->|fetched hostname| anthropic
+  system -->|usage metrics| anthropic
   anthropic -->|connector result| system
   system -->|metrics and error reports| datadog
   system -->|MCP health check| cloudflare
@@ -144,7 +145,7 @@ flowchart LR
 | Grafana Cloud | D-11 |
 | Nabu Casa | D-01 |
 | Package sources | WD-09 to WD-21, WD-24, and WD-25 |
-| Web hosts | Reached through WE-05 |
+| Web hosts | T-1, through WE-05 |
 | Tailscale | D-10 |
 | TrueNAS | A-01 |
 | Home Assistant | A-02 |
@@ -295,6 +296,7 @@ flowchart TB
   session -->|prompt, file content, and tool result| anthropic
   session -->|connector query| anthropic
   session -->|fetched hostname| anthropic
+  session -->|usage metrics| anthropic
   anthropic -->|connector result| session
   session -->|metrics and error reports| datadog
   session -->|web request| web
