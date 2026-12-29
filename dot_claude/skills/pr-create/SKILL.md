@@ -119,57 +119,72 @@ missed between reads and commit statuses, which send no event.
 
 ```bash
 pr=<N>
-url=$(gh api "repos/:owner/:repo/pulls/$pr" --jq .html_url 2>/dev/null)
-result="timed out"
-while [ "$SECONDS" -lt 3600 ]; do
-  read -r sha mergeable state < <(gh api "repos/:owner/:repo/pulls/$pr" \
-    --jq '"\(.head.sha) \(.mergeable) \(.state)"' 2>/dev/null)
-  [ "$state" = open ] || { result="$state"; break; }
-  [ "$mergeable" = false ] && { result=conflict; break; }
-  [ "$mergeable" = null ] && { sleep 10; continue; }
-  runs=$(gh api "repos/:owner/:repo/actions/runs?head_sha=$sha" --jq .total_count 2>/dev/null)
-  pending=$(gh api --paginate "repos/:owner/:repo/commits/$sha/check-runs" \
-    --jq '.check_runs[] | select(.status != "completed") | .name' 2>/dev/null | wc -l)
-  pending_status=$(gh api "repos/:owner/:repo/commits/$sha/status" \
-    --jq '[.statuses[] | select(.state == "pending")] | length' 2>/dev/null)
-  [ "${runs:-0}" -gt 0 ] && [ "$pending" -eq 0 ] && [ "${pending_status:-1}" -eq 0 ] &&
-    { result=settled; break; }
-  gh event listen --resource "$url" --timeout 5m --event \
+api() { gh api "repos/:owner/:repo/$1" "${@:2}" 2>/dev/null; }
+pending() {
+  api "commits/$1/check-runs" --paginate \
+    --jq '.check_runs[] | select(.status != "completed") | .name' &&
+    api "commits/$1/status" --jq '.statuses[] | select(.state == "pending") | .context'
+}
+settled() {
+  local runs waiting
+  runs=$(api "actions/runs?head_sha=$1" --jq .total_count) && [ "$runs" -gt 0 ] &&
+    waiting=$(pending "$1") && [ -z "$waiting" ]
+}
+wait_for_event() {
+  gh event listen --resource "$1" --timeout 5m --event \
     com.github.pull_request.check_suite.status.changed.v1,com.github.pull_request.merge_conflict.v1 \
     >/dev/null 2>&1 || true
+}
+
+url=$(api "pulls/$pr" --jq .html_url)
+result="timed out"
+while [ "$SECONDS" -lt 3600 ]; do
+  read -r sha mergeable state < <(api "pulls/$pr" \
+    --jq '"\(.head.sha) \(.mergeable) \(.state)"')
+  case "$state/$mergeable" in
+    open/true) settled "$sha" && { result=settled; break; }; wait_for_event "$url" ;;
+    open/false) result=conflict; break ;;
+    open/* | /*) sleep 10 ;;
+    *) result=$state; break ;;
+  esac
 done
 echo "$result at $sha"
-gh api --paginate "repos/:owner/:repo/commits/$sha/check-runs" \
-  --jq '.check_runs[] | {id, name, conclusion, details_url}'
-gh api "repos/:owner/:repo/commits/$sha/status" --jq '.statuses[] | {context, state}'
+api "commits/$sha/check-runs" --paginate --jq '.check_runs[] | {id, name, conclusion, details_url}'
+api "commits/$sha/status" --jq '.statuses[] | {context, state}'
 ```
 
-`settled` is green when every check run is `success`, `neutral`, or
-`skipped`, and every status is `success`, advisory ones such as
-`codecov/patch` included. Fewer check runs than on the PR's previous
-head means workflows didn't fire: find out why before calling it green.
-A repo whose checks all run outside GitHub Actions never settles; read
-its checks directly.
+`open/*` means GitHub is still computing `mergeable`, and `/*` means
+the read failed; both retry. Act on the printed result:
 
+- **`settled`** → green when every check run is `success`, `neutral`,
+  or `skipped`, and every status is `success`, advisory ones such as
+  `codecov/patch` included. Fewer check runs than on the PR's previous
+  head means workflows didn't fire: find out why before calling it
+  green. A repo whose checks all run outside GitHub Actions never
+  settles; read its checks directly. Fix any red check as below.
 - **`conflict`** → `git fetch origin` and `git merge origin/<base>`
   into the branch, resolve, run the repo's sensors, push, watch again.
-- **Failed Actions check** → read the job log:
+- **`closed`** → end the watch.
+- **`timed out`** → stop and ask.
+
+Fix a red check:
+
+- Read the log. Actions check:
   `gh api repos/:owner/:repo/actions/jobs/<id>/logs | tail -200` (the
   check run's `id` is the job's). Other checks: read `details_url`.
-- **Fix the mechanism that made the check red**: when a generator
-  demands rows, fix the generator. Run the sensors, commit, push,
-  regenerate the body if the outcome changed, and watch again. File
-  what would have caught or prevented the failure, amending the issue
-  that owns that automation.
-- **Red for a cause outside the PR's scope** → reshape the PR so it
-  goes green, or record it as blocked by the issue that fixes the cause
-  and end the watch.
-- **Red `renovate/*` PR** → leave its branch to Renovate. Carry the
-  update over on the session's own branch as a draft PR, and close the
+- Fix the mechanism that made the check red: when a generator demands
+  rows, fix the generator. Run the sensors, commit, push, regenerate
+  the body if the outcome changed, and watch again. File what would
+  have caught or prevented the failure, amending the issue that owns
+  that automation.
+- Cause outside the PR's scope → reshape the PR so it goes green, or
+  record it as blocked by the issue that fixes the cause and end the
+  watch.
+- Red `renovate/*` PR → leave its branch to Renovate. Carry the update
+  over on the session's own branch as a draft PR, and close the
   Renovate PR with "Superseded by #N".
-- **Stop and ask** when the same check fails three times, the fix needs
-  a decision, or the loop reports `timed out`.
-- **`closed`** → end the watch.
+- Stop and ask when the same check fails three times or the fix needs
+  a decision.
 
 Every fix lands as a new commit on a normal push. The watch ends at
 green, reported in one line; the user marks the PR ready and merges it.
