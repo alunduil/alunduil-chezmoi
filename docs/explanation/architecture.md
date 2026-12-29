@@ -109,8 +109,8 @@ On Crostini nothing else would keep the app alive, so a user service
 runs it without a window.
 
 A locked 1Password makes apply fail rather than write an empty
-secret. The one way to skip secrets is to set `CHEZMOI_NO_1PASSWORD`,
-which the checks and the operator's first apply do on purpose. An opt-out
+secret. The one way to skip secrets is to set `CHEZMOI_NO_1PASSWORD`.
+The checks set it, and the operator sets it for the first apply. An opt-out
 nobody sets by accident is safer than a default that degrades without
 notice.
 
