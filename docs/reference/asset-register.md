@@ -398,10 +398,13 @@ The servers WA-01 registers for Claude Code.
 | WD-20 | Anthropic's installer | Claude Code | `Unverified` | Yes |
 | WD-21 | `mise.run` | The first mise on a new host | HTTPS alone | No |
 | WD-24 | VS Code's extension marketplace | Editor extensions | `Unverified` | `Unverified` |
-| WD-25 | GitHub repository `alunduil/agent-plugins` | Claude Code skills and hooks | Unpinned (tracks the default branch) | Yes |
+| WD-25 | GitHub repository `alunduil/agent-plugins` | Claude Code skills and hooks | Unpinned (tracks the default branch) | After each session's first message |
 
 1Password, VS Code, and Keybase first install from a package file downloaded
 over HTTPS. That package adds the apt source.
+
+Whoever can merge to WD-25's default branch changes the skills and hooks of
+every Claude Code session on the host, with no apply.
 
 ## Credentials
 
