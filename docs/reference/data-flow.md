@@ -1,19 +1,18 @@
 # Data flow
 
-Which processes move data on a `workstation` host, which stores they
-read and write, and which trust boundary each flow crosses. That
-includes every Model Context Protocol (MCP) server a Claude Code
-session calls. Element names carry their ID in the [asset
-register](asset-register.md) in the tables under each level. Out of
-scope:
+A `workstation` host's processes and stores, every flow between them and the
+outside, including each Model Context Protocol (MCP) server a Claude Code
+session calls, and the trust boundaries those flows cross. Out of scope:
 
-- Cloud and home-network internals. The infrastructure repository's
-  data flow diagram covers them. GitHub, Cloudflare, and the home
-  network stay external entities here.
+- Cloud and home-network internals, which
+  alunduil/alunduil-infrastructure#143 tracks. GitHub, Cloudflare, and the
+  home network stay external entities here.
 - The `ha-terminal` role, which deploys only the Claude Code
   configuration and a `.vimrc`.
-- Tools the operator drives by hand on their own login: `gcx` (WC-15),
-  `gcloud` (WC-16), `readwise` (WC-20), and the store they write, WA-24.
+- Command-line tools that keep their own login, and its store, WA-24:
+  `gcx` (WC-15), `gcloud` (WC-16), and `readwise` (WC-20). Sessions under
+  `4.0` also run `gcx`.
+- beets and the services it queries, WD-22.
 - The desktop apps, WA-18, and the ChromeOS shares, WA-26.
 - Cleanup and activity recording: WA-11, WA-15's prune timer, and WA-17.
 - Package registries and container images reached during development
@@ -23,7 +22,8 @@ scope:
 - Installed software as a store. The diagrams show only where it comes
   from.
 
-The order of a secret read, a tool call, and a signature, and the
+The tables under each level give every element's ID in the [asset
+register](asset-register.md). The order of a secret read, a tool call, and a signature, and the
 branches each can take, is in [Paths](data-flow-paths.md). Each
 credential's scope, holder, and consumer is in the asset register's
 [Credentials](asset-register.md#credentials).
@@ -54,7 +54,7 @@ flowchart LR
   tailscale[Tailscale]
   truenas[TrueNAS]
   homeassistant[Home Assistant]
-  peers[Peers on the tailnet]
+  peers[Tailnet peers]
 
   system(0 Workstation)
 
@@ -125,6 +125,8 @@ flowchart LR
   homeassistant -->|remote output| system
   system -->|file request| homeassistant
   homeassistant -->|Home Assistant file| system
+  system -->|remote command to a tailnet host| peers
+  peers -->|remote output| system
   peers -->|forwarded request| system
   system -->|forwarded response| peers
 ```
@@ -157,56 +159,59 @@ The workstation runs twelve processes over ten data stores, across these
 trust boundaries:
 
 - The workstation container, WB-1, which ChromeOS controls.
-- The user account. Processes `1.0` and `3.0` to `10.0` run as one Linux
-  user, so a bootstrap pass and a model-driven session reach the same
-  stores.
-- root, WB-2. `sudo` asks for no password, so any process of the user
-  account crosses it. `1.0` runs its Ansible playbook as root.
-- 1Password authorization, WB-3. `2.0` releases a secret only to a
+- The user account, which the operator controls. Processes `1.0` to
+  `4.0` and `6.0` to `10.0` run as one Linux user, so a bootstrap pass and
+  a model-driven session reach the same stores.
+- root, WB-2. `sudo` asks for no password, so the user account controls
+  it. `1.0` runs its Ansible playbook as root.
+- 1Password authorization, WB-3, which the operator controls. `2.0` releases a secret only to a
   terminal session the operator has authorized.
-- Claude Code permissions, WB-5, around `4.0`. A command the rules allow
-  runs with the user account's full reach.
-- The development container, WB-4, around `5.0`. It mounts the
-  worktree and receives one credential.
-- Each external entity is its own boundary. The home network, T-2, and
-  the tailnet, T-3, each hold more than one.
+- Claude Code permissions, WB-5, around `4.0`. The operator writes the
+  rules. A command they allow runs with the user account's full reach.
+- The development container, WB-4, around `5.0`, which Docker enforces.
+  It mounts the worktree and receives one credential.
+- Each external entity is its own boundary. The home network, T-2, holds
+  TrueNAS and Home Assistant. The tailnet, T-3, lets every device connect
+  to every other (alunduil/alunduil-infrastructure#515).
 
 ```mermaid
 flowchart TB
   user[Operator]
 
   subgraph ws[Workstation container: ChromeOS]
-    apply(1.0 Apply the home and system layer)
-    signer(3.0 Load and use the SSH key)
-    tools(6.0 Run shell and developer tools)
-    zellij(7.0 Run Zellij and its status bar)
-    prune(8.0 Prune branches and worktrees)
-    mounts(9.0 Mount Home Assistant directories)
-    ship(10.0 Ship host telemetry)
+    subgraph acct[User account: the operator]
+      apply(1.0 Apply the home and system layer)
+      signer(3.0 Load and use the SSH key)
+      tools(6.0 Run shell and developer tools)
+      zellij(7.0 Run Zellij and its status bar)
+      prune(8.0 Prune branches and worktrees)
+      mounts(9.0 Mount Home Assistant directories)
+      ship(10.0 Ship host telemetry)
 
-    clone[(D1 Apply clone)]
-    ageKey[(D2 Decryption key)]
-    tokens[(D3 Service token files)]
-    claudeState[(D4 Claude Code state)]
-    worktrees[(D5 Clones and worktrees)]
-    keyring[(D6 Keyring)]
-    telemetry[(D7 Local telemetry)]
-    agentKey[(D8 Loaded SSH key)]
+      clone[(D1 Apply clone)]
+      ageKey[(D2 Decryption key)]
+      tokens[(D3 Service token files)]
+      claudeState[(D4 Claude Code state)]
+      worktrees[(D5 Clones and worktrees)]
+      keyring[(D6 Keyring)]
+      telemetry[(D7 Local telemetry)]
+      agentKey[(D8 Loaded SSH key)]
 
-    subgraph opapp[1Password authorization: the operator]
-      broker(2.0 Release 1Password secrets)
-      vault[(D9 Vault copy)]
-    end
+      subgraph opapp[1Password authorization: the operator]
+        broker(2.0 Release 1Password secrets)
+        vault[(D9 Vault copy)]
+      end
 
-    subgraph perms[Claude Code permissions: permission rules and hooks]
-      session(4.0 Run a Claude Code session)
+      subgraph perms[Claude Code permissions: the operator's rules]
+        session(4.0 Run a Claude Code session)
+      end
     end
 
     subgraph container[Development container: Docker]
       devSession(5.0 Run a development container session)
     end
 
-    subgraph rootside[root: any process of the user account]
+    subgraph rootside[root: the user account, through sudo]
       tailnetd(11.0 Serve the tailnet)
       upgrade(12.0 Install package updates)
       nodeState[(D10 Tailscale state)]
@@ -232,8 +237,8 @@ flowchart TB
     homeassistant[Home Assistant]
   end
 
-  subgraph tailnet[The tailnet: two people's accounts]
-    peers[Peers on the tailnet]
+  subgraph tailnet[Tailnet: two people's accounts]
+    peers[Tailnet peers]
   end
 
   github -->|chezmoi source| apply
@@ -245,7 +250,8 @@ flowchart TB
   apply -->|service token| tokens
   tokens -->|service token| apply
   claudeState -->|current settings| apply
-  apply -->|settings and server registration| claudeState
+  apply -->|settings and server registration with tokens| claudeState
+  apply -->|tailscaled settings| tailnetd
   apply -->|package request| packages
   packages -->|package, pinned tool, and installer| apply
   apply -->|MCP health check| github
@@ -338,6 +344,11 @@ flowchart TB
   homeassistant -->|remote output| tools
   tools -->|tailnet login request| tailnetd
   mounts -->|Home Assistant file| tools
+  tools -->|exported Codecov, UptimeRobot, and Cloudflare tokens| session
+  tools -->|remote command to a tailnet host| tailnetd
+  tailnetd -->|remote output| tools
+  tailnetd -->|remote command to a tailnet host| peers
+  peers -->|remote output| tailnetd
 
   keyring -->|gh OAuth token| zellij
   worktrees -->|branch state| zellij
@@ -403,17 +414,17 @@ flowchart TB
 | D1 Apply clone | WA-19 | The chezmoi source, cloned from GitHub | Plaintext, apart from WC-04 |
 | D2 Decryption key | WC-03 | The age identity, placed by hand on a new host | Unencrypted, readable by the user account |
 | D3 Service token files | WA-20 | WC-04, WC-05, WC-07 to WC-10, WC-12, and WC-22 | Unencrypted, readable by the user account |
-| D4 Claude Code state | WA-21 | Settings, hooks, the server registry with its tokens, WC-11, WC-13, transcripts, and memory | Plaintext |
+| D4 Claude Code state | WA-21 | Settings, hooks, skills, the server registry with its tokens, WC-11, WC-13, transcripts, and memory | Plaintext |
 | D5 Clones and worktrees | WA-22 | Repositories, their Git hooks, uncommitted work, and the trash of pruned worktrees | Plaintext |
 | D6 Keyring | WA-23 | WC-06 | Encrypted |
 | D7 Local telemetry | WA-25 | The journal, Zellij logs, the process count, and Alloy's unsent data | Unencrypted |
 | D8 Loaded SSH key | WC-02, in WA-03 | The signing key, for eight hours after `ssh-load` | In memory |
-| D9 Vault copy | WD-01's copy in WA-02 | Every vault in the account, including WC-02 | Encrypted by 1Password |
+| D9 Vault copy | WD-01's copy in WA-02 | A local copy of the vault, including WC-02 | Encrypted by 1Password |
 | D10 Tailscale state | WC-14 | The node key and preferences | Readable by root |
 
 Five control signals carry no data:
 
-- A change to a token or address a registration script hashes, seen on
+- A change to a token, address, or user a registration script hashes, seen on
   the next apply, re-registers that MCP server. A change to the Grafana
   Cloud token restarts Alloy.
 - systemd timers start `8.0`, `10.0`'s process count, and `12.0`.
@@ -424,3 +435,6 @@ Five control signals carry no data:
   deletes.
 - The operator's authorization in the 1Password app gates each `secret
   reference` and `SSH key reference`.
+
+`4.0` calls TrueNAS through `11.0` without verifying its certificate
+(#1151).

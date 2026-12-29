@@ -49,8 +49,8 @@ effect on `apply` until committed and pulled into the apply clone. Use
 - `docs/reference/data-flow.md` and its `data-flow-*.md` companions
   record the workstation's data flow. Update them in the same PR that
   adds, removes, or reshapes an element they show: an MCP server, a
-  secret, a hook's job, a telemetry sink. The `dfd` skill carries the
-  rules.
+  secret, a Claude Code hook's job, a telemetry sink.
+  `dot_claude/skills/dfd/SKILL.md` carries the rules.
 - A new root file that isn't a chezmoi target gets a `.chezmoiignore`
   entry, or `apply` deploys it into `$HOME`.
 

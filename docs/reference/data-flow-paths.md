@@ -7,8 +7,9 @@ only when its condition holds.
 
 ## Read a secret at apply
 
-Process `1.0`, through `2.0`, for every reference in
-`.chezmoidata/onepassword.yaml`.
+Process `1.0`, through `2.0`, for every secret a deployed file embeds
+from `.chezmoidata/onepassword.yaml`. The SSH key is read later, by
+`ssh-load`.
 
 ```mermaid
 sequenceDiagram
@@ -31,13 +32,15 @@ sequenceDiagram
     end
     App-->>Op: secret value
     Op-->>Apply: secret value
-    Apply->>Tokens: service token
+    Apply->>Tokens: secret file
   end
   opt after every file, a script's hashed inputs changed or it never ran
     Apply->>Register: run the registration script
-    Register->>Tokens: read token
-    alt the token file is missing or empty
+    Register->>Tokens: read token and address
+    alt the token file is missing
       Note over Register: skips, leaving the registration unchanged
+    else claude, mise, or the server binary is missing
+      Note over Register: fails, leaving the registration unchanged
     else
       Register->>State: remove the server, then add it with the token
     end
@@ -46,7 +49,9 @@ sequenceDiagram
 
 An authorization covers the terminal session and its child processes.
 It lapses after 10 idle minutes in that session, and after 12 hours at
-most. A failed add leaves the server unregistered.
+most. A failed add leaves the server unregistered. The Home Assistant
+and TrueNAS scripts also skip an empty file. TrueNAS reads its address
+from a file in this repository.
 
 ## Call a tool
 
@@ -54,7 +59,7 @@ Process `4.0`, for every tool call the model proposes.
 
 ```mermaid
 sequenceDiagram
-  participant Model as Claude API
+  participant Model as Anthropic
   participant Session as Claude Code
   participant Pre as PreToolUse hooks
   participant Operator
@@ -72,20 +77,24 @@ sequenceDiagram
       Session->>Operator: permission prompt
       Operator-->>Session: decision
     end
-    Session->>Tool: allowed tool call
-    alt the tool succeeds
-      Tool-->>Session: tool result
-      Session->>Post: tool result
-      opt an edited file in a repository with a pre-commit configuration
-        Post->>Tree: run prek on the file, applying its fixes
-        opt prek fails
-          Post-->>Session: lint findings
+    alt a deny rule matches, or the operator denies
+      Session->>Model: denial as the tool error
+    else
+      Session->>Tool: allowed tool call
+      alt the tool succeeds
+        Tool-->>Session: tool result
+        Session->>Post: tool result
+        opt an edited file in a repository with a pre-commit configuration
+          Post->>Tree: run prek on the file, applying its fixes
+          opt prek fails
+            Post-->>Session: lint findings
+          end
         end
+        Session->>Model: tool result and any lint findings
+      else the tool fails
+        Tool-->>Session: error
+        Session->>Model: error
       end
-      Session->>Model: tool result and any lint findings
-    else the tool fails
-      Tool-->>Session: error
-      Session->>Model: error
     end
   end
 ```
@@ -110,22 +119,31 @@ sequenceDiagram
   participant Remote as GitHub or Home Assistant
 
   Client->>Load: load the key
-  alt the agent holds a key
-    Note over Load: does nothing
-  else no terminal is attached
-    Load-->>Client: error, and the agent stays empty
-  else
-    Load->>App: SSH key reference
-    opt the terminal session is not authorized
-      App->>Operator: authorization prompt, which also unlocks a locked app
-      Operator-->>App: authorization
+  opt the agent holds no key
+    alt no terminal is attached
+      Load-->>Client: error
+    else
+      Load->>App: SSH key reference
+      opt the terminal session is not authorized
+        App->>Operator: authorization prompt, which also unlocks a locked app
+        Operator-->>App: authorization
+      end
+      alt the read fails
+        App-->>Load: error
+        Load-->>Client: error
+      else
+        App-->>Load: SSH key
+        Load->>Agent: SSH key, for eight hours
+      end
     end
-    App-->>Load: SSH key
-    Load->>Agent: SSH key, for eight hours
   end
-  Client->>Agent: signing request
-  Agent-->>Client: SSH signature
-  Client->>Remote: signed commit, or authenticated session
+  alt the agent holds a key
+    Client->>Agent: signing request
+    Agent-->>Client: SSH signature
+    Client->>Remote: signed commit, or authenticated session
+  else
+    Note over Client: git stops, and ssh connects without the key and fails to authenticate
+  end
 ```
 
 Parallel callers wait on one lock, so the operator sees one dialog.
