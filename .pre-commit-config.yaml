@@ -30,9 +30,6 @@ repos:
         exclude: ^etc/default/sysstat$
       - id: mixed-line-ending
       - id: check-json
-        # malformed.json is intentionally invalid — a fixture for the
-        # pr-draft-guard hook's fail-closed-on-bad-input test.
-        exclude: ^dot_claude/hooks/fixtures/pr_draft_guard/malformed\.json$
       - id: check-yaml
         # .tmpl files are Go templates, not valid YAML until chezmoi renders.
         exclude: \.tmpl$

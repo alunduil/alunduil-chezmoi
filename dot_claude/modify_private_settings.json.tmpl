@@ -1,13 +1,26 @@
 #!/usr/bin/env bash
 # Manage ~/.claude/settings.json without re-syncing when a new key appears.
 # Claude rewrites this file in its own key order; chezmoi reads that live
-# copy on stdin and overwrites only the keys it owns (policy plus paths to
-# chezmoi-deployed scripts), leaving theme and enabledPlugins for Claude to
-# mutate at runtime. jq + preserves on-disk key order and appends new keys,
-# so chezmoi's target matches Claude's serialization regardless of insertion.
+# copy on stdin and overwrites only the keys it owns (policy and paths to
+# chezmoi-deployed scripts) and its own entries in enabledPlugins and
+# extraKnownMarketplaces, leaving theme for Claude to mutate at runtime. A
+# plugin enabled at runtime stays enabled, and chezmoi apply re-enables every
+# plugin listed here. jq's object addition (+) preserves
+# on-disk key order and appends new keys, so chezmoi's target matches
+# Claude's serialization regardless of insertion.
 set -euo pipefail
 
-jq --slurp '(.[0] // {}) + {
+jq --slurp '(.[0] // {}) as $live | $live + {
+  "enabledPlugins": (($live.enabledPlugins // {}) + {
+    "alunduil-workflow@alunduil": true,
+    "docs@alunduil": true,
+    "github@alunduil": true
+  }),
+  "extraKnownMarketplaces": (($live.extraKnownMarketplaces // {}) + {
+    "alunduil": {
+      "source": {"source": "github", "repo": "alunduil/agent-plugins"}
+    }
+  }),
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "env": {
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
@@ -223,15 +236,6 @@ jq --slurp '(.[0] // {}) + {
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "mcp__github__(create_pull_request(_with_copilot)?|update_pull_request)",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "{{ .chezmoi.homeDir }}/.claude/hooks/pr-draft-guard.sh"
-          }
-        ]
-      },
-      {
         "matcher": "Bash",
         "hooks": [
           {
@@ -243,17 +247,6 @@ jq --slurp '(.[0] // {}) + {
           {
             "type": "command",
             "command": "{{ .chezmoi.homeDir }}/.claude/hooks/worktree-guard.sh"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write|NotebookEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "{{ .chezmoi.homeDir }}/.claude/hooks/hook-edit-guard.sh"
           }
         ]
       }

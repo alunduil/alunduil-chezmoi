@@ -3,7 +3,8 @@
 # OAuth endpoint requires a pre-registered client, which Claude Code's dynamic
 # client registration flow doesn't satisfy -- so we use bearer-token auth via
 # a fine-grained PAT, mirroring the uptimerobot script in the same slot. Tools
-# land under mcp__github__*, which pr-draft-guard.sh keys on.
+# land under mcp__github__*. The alunduil-workflow plugin's require-draft-pr
+# hook matches the pull request tools under that prefix.
 #
 # Why run_onchange_after instead of a converging run_before pass:
 #   - _after_: ~/.config/github/token exists only once files are applied.
