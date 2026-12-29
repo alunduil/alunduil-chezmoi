@@ -110,7 +110,7 @@ runs it without a window.
 
 A locked 1Password makes apply fail rather than write an empty
 secret. The one way to skip secrets is to set `CHEZMOI_NO_1PASSWORD`,
-which the checks and the first bootstrap pass do on purpose. An opt-out
+which the checks and the operator's first apply do on purpose. An opt-out
 nobody sets by accident is safer than a default that degrades without
 notice.
 
