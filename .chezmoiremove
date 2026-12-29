@@ -49,3 +49,27 @@
 # The retired zellaude tab bar: its hook script and the layout that loaded it.
 .config/zellij/plugins
 .config/zellij/layouts/default.kdl
+
+# The pair-tab rules for Copilot CLI, which this host doesn't install.
+.copilot/copilot-instructions.md
+
+# Skills, hooks, and techwriting.md, which plugins from the
+# alunduil/agent-plugins marketplace replace.
+.claude/skills/adr
+.claude/skills/changelog
+.claude/skills/contributing
+.claude/skills/dfd
+.claude/skills/diataxis
+.claude/skills/issue-create
+.claude/skills/issue-links
+.claude/skills/issue-work
+.claude/skills/milestones
+.claude/skills/pr-create
+.claude/skills/pr-review
+.claude/skills/readme
+.claude/skills/renovate
+.claude/skills/threat-modeling
+.claude/skills/vale
+.claude/hooks/pr-draft-guard.sh
+.claude/hooks/hook-edit-guard.sh
+.claude/techwriting.md

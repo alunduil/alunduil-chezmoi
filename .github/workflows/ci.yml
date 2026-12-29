@@ -20,7 +20,7 @@ concurrency:
 jobs:
   fix-renovate-hooks:
     name: Fix hooks on the Renovate branch
-    uses: alunduil/renovate-config/.github/workflows/fix-renovate-hooks.yml@dad857233d50a8c2325eba4285034150d5370ae7 # main
+    uses: alunduil/renovate-config/.github/workflows/fix-renovate-hooks.yml@611dd057a02366fb4192e142d536f7ab4d997630 # main
     permissions:
       contents: read
       id-token: write
@@ -75,9 +75,9 @@ jobs:
 
       - uses: ./.github/actions/setup-kcov
 
-      # kcov only traces scripts run from the checkout, so tests that copy their
-      # subject to a temp path first (gh_wrapper, pr_draft_guard) report as
-      # uncovered despite being tested.
+      # kcov only traces scripts run from the checkout, so a script whose test
+      # copies it to a temp path first reports as uncovered despite being
+      # tested.
       - name: Test
         run: |
           BATS_LIB_PATH="$(mise where npm:bats-support)/node_modules:$(mise where npm:bats-assert)/node_modules" \

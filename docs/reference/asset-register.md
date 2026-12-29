@@ -107,8 +107,8 @@ WA-26 are data stores, so they have no `Runs as`.
   and the servers under [Model Context Protocol
   servers](#model-context-protocol-servers). Updates itself
 - Runs as: WP-2
-- Exposed to: WE-01, WE-05, WE-08. Each session listens on a random loopback
-  port, and what that port accepts is `Unverified`
+- Exposed to: WE-01, WE-05, WE-07, WE-08. Each session listens on a random
+  loopback port, and what that port accepts is `Unverified`
 
 ### WA-05: TrueNAS server for Claude Code
 
@@ -280,7 +280,7 @@ Interfaces where data or code arrives.
 | WE-04 | Claude Code hooks | WA-04 | WP-2 |
 | WE-05 | Content a Claude session reads | WA-04, WA-06, WA-22 | T-1 |
 | WE-06 | `main` of this repository | WA-01, WA-19 | A-09 |
-| WE-07 | [Package](#package-sources) updates and installers | WA-01, WA-16 | T-1 |
+| WE-07 | [Package](#package-sources) updates and installers | WA-01, WA-04, WA-16 | T-1 |
 | WE-08 | Claude Code Remote Control | WA-04 | Holders of the claude.ai account |
 | WE-09 | Messages, files, and editor extensions | WA-18 | T-1 |
 | WE-10 | Files in shared folders | WA-26 | WT-1, D-02 |
@@ -307,12 +307,12 @@ Each hook runs as the user account.
 
 | Hook | When | Effect |
 | --- | --- | --- |
-| `pr-draft-guard` | Before a pull request tool | Blocks a pull request that isn't a draft |
+| `require-draft-pr`, from WD-25 | Before a pull request tool | Blocks a pull request that isn't a draft |
 | `git-global-options-guard` | Before a `git` command | Applies the permission rules when options precede the subcommand |
 | `worktree-guard` | Before a shell command | Blocks `git worktree add` |
-| `hook-edit-guard` | After a file edit | Runs the pre-commit hooks of the edited file's repository |
+| `lint-on-edit`, from WD-25 | After a file edit, in a repository that enables the `prek` plugin | Runs the pre-commit hooks of the edited file's repository |
 
-Editing a file in a repository runs code that repository's hook
+`lint-on-edit` runs code that the edited repository's pre-commit
 configuration chooses.
 
 ### WE-05: Content a session reads
@@ -398,6 +398,7 @@ The servers WA-01 registers for Claude Code.
 | WD-20 | Anthropic's installer | Claude Code | `Unverified` | Yes |
 | WD-21 | `mise.run` | The first mise on a new host | HTTPS alone | No |
 | WD-24 | VS Code's extension marketplace | Editor extensions | `Unverified` | `Unverified` |
+| WD-25 | GitHub repository `alunduil/agent-plugins` | Claude Code skills and hooks | Unpinned (tracks the default branch) | `Unverified` |
 
 1Password, VS Code, and Keybase first install from a package file downloaded
 over HTTPS. That package adds the apt source.

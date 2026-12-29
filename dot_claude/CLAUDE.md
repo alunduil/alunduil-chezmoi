@@ -218,9 +218,9 @@ Never commit a pointer to where a secret lives, such as "token in
 Write concise technical prose by default: PR and issue bodies, docs,
 code comments. Lead with the point, then cut filler — restated
 headings, "this PR…"-style preamble, closing restatements.
-`techwriting.md` carries the register for documentation prose. Prose
-posted under alunduil's name to an external or contributor audience
-follows `voice.md` instead.
+Load the `docs:write-technical-prose` skill before writing documentation
+prose. Prose posted under alunduil's name to an external or contributor
+audience follows `voice.md` instead.
 
 ## Tests
 
@@ -306,5 +306,4 @@ alternative, such as on fabrication or secret disclosure, stays
 negative.
 
 @pair-tabs.md
-@techwriting.md
 @voice.md
