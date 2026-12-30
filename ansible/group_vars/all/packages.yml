@@ -1,9 +1,9 @@
 ---
 # Every apt package except Docker's, which geerlingguy.docker installs, and
 # OpenSSH on bookworm, which tasks/openssh.yml installs.
-# tasks/apt.yml first installs python3-debian, which its deb822_repository
-# tasks need. It then installs 1password, code, and keybase from upstream .deb
-# files, so each of those packages can add its own apt source.
+# tasks/apt.yml first installs python3-debian, which the deb822_repository
+# tasks in that file need. It then installs 1password, code, and keybase from
+# upstream .deb files, so each of those packages can add its own apt source.
 apt_packages:
   - gh
   - git-lfs

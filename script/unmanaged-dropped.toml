@@ -164,7 +164,7 @@ patterns = [
 
 [[dropped]]
 kind = "home"
-reason = "Holds only the native messaging host file that the 1Password package writes for each browser on install."
+reason = "Holds only the native messaging host files that the 1Password package writes for each browser on install."
 patterns = [
   ".config/BraveSoftware",
   ".config/chromium",
@@ -247,5 +247,5 @@ patterns = [".agents"]
 
 [[dropped]]
 kind = "home"
-reason = "chezmoi's state database, which a fresh apply rebuilds, and settings the repo retired."
+reason = "chezmoi's state database, which a fresh apply rebuilds, and files the repo retired."
 patterns = [".config/chezmoi"]
