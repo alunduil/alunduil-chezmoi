@@ -241,7 +241,6 @@ jq --slurp '(.[0] // {}) as $live | $live + {
         "hooks": [
           {
             "type": "command",
-            "if": "Bash(git *)",
             "command": "{{ .chezmoi.homeDir }}/.claude/hooks/git-global-options-guard.py",
             "onFailure": "block"
           },
