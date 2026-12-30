@@ -307,7 +307,7 @@ Each hook runs as the user account.
 | Hook | When | Effect |
 | --- | --- | --- |
 | `require-draft-pr`, from WD-25 | Before a pull request tool | Blocks a pull request that isn't a draft |
-| `git-global-options-guard` | Before a `git` command | Applies the permission rules when options precede the subcommand |
+| `git-global-options-guard` | Before a shell command | Applies the git deny and ask rules when global options precede the git subcommand |
 | `worktree-guard` | Before a shell command | Blocks `git worktree add` |
 | `lint-on-edit`, from WD-25 | After a file edit, in a repository that enables the `prek` plugin | Runs the pre-commit hooks of the edited file's repository |
 
