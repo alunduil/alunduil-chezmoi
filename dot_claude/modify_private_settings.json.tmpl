@@ -235,10 +235,12 @@ jq --slurp '(.[0] // {}) as $live | $live + {
     "failIfUnavailable": true,
     "allowUnsandboxedCommands": false,
     # These run outside the sandbox:
-    # docker and devcontainer: the sandbox user namespace drops the docker group.
-    # gh: its token is in the keyring, and the sandbox blocks D-Bus.
-    # git network commands: remotes use SSH, and the sandbox hides SSH keys, so
-    # SSH authentication fails.
+    # docker and devcontainer: the sandbox user namespace drops the docker
+    # group.
+    # gh: it reads its token from the keyring over D-Bus, which the sandbox
+    # blocks.
+    # git network commands: remotes use SSH, and SSH authentication fails inside
+    # the sandbox, even with the agent socket allowed.
     "excludedCommands": [
       "devcontainer:*",
       "docker:*",
