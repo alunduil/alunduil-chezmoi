@@ -33,11 +33,10 @@ if ! "$mise_bin" -C "$HOME" which truenas-mcp >/dev/null 2>&1; then
   exit 1
 fi
 
-# --insecure: the cert carries no IP SANs and the URL is an address, so
-# verification can never match the name. --tls-ca does not help a mismatch.
-#
-# TRUENAS_PROXY: away from home, only tailscaled can reach the LAN address.
-# The port matches etc/default/tailscaled.
+# TRUENAS_PROXY: on Crostini, tailscaled runs without a TUN device, so other
+# processes reach tailnet hosts only through its SOCKS5 proxy. truenas-mcp sends
+# the tailnet name to the proxy unresolved, and tailscaled resolves it. The port
+# matches etc/default/tailscaled.
 #
 # Claude Code starts the server in the session's checkout, whose mise.toml may
 # be untrusted; `-C $HOME` keeps mise from reading it. mise resolves the version
@@ -47,4 +46,4 @@ reregister_mcp truenas \
   -e "TRUENAS_API_KEY=${key}" \
   -e "TRUENAS_API_USER=${user}" \
   -e "TRUENAS_PROXY=socks5://localhost:1055" \
-  -- "$mise_bin" -C "$HOME" x -- truenas-mcp --insecure
+  -- "$mise_bin" -C "$HOME" x -- truenas-mcp

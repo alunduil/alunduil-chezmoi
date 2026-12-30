@@ -305,10 +305,6 @@ These processes and data stores make up the workstation.
 The shell (`6.0`) that starts a Claude Code session (`4.0`) passes it the
 Codecov and UptimeRobot tokens in its environment.
 
-The TrueNAS MCP server (WA-05) that the Claude Code session (`4.0`)
-starts sends the authenticated storage query without verifying TrueNAS's
-certificate (#1151).
-
 | Store | Register ID | Holds | At rest |
 | --- | --- | --- | --- |
 | D1 Apply clone | WA-19 | The chezmoi source, cloned from GitHub | Unencrypted, readable by the user account |
