@@ -1,6 +1,6 @@
 # Items script/unmanaged-inventory reports that a rebuild deliberately leaves
-# behind. kind is package or unit; each pattern is a glob matched against the
-# item as the script prints it.
+# behind. kind is one of the script's KINDS; each pattern is a glob matched
+# against the item as the script prints it.
 
 [[dropped]]
 kind = "package"
@@ -48,6 +48,11 @@ patterns = ["dnsutils"]
 
 [[dropped]]
 kind = "package"
+reason = "Transitional package; apt fetches over HTTPS itself."
+patterns = ["apt-transport-https"]
+
+[[dropped]]
+kind = "package"
 reason = "uv manages Python environments instead."
 patterns = [
   "python3-pip",
@@ -83,3 +88,164 @@ patterns = ["podman*"]
 kind = "unit"
 reason = "Ships with xdg-desktop-portal-gtk, which is dropped."
 patterns = ["xdg-desktop-portal-rewrite-launchers.service"]
+
+[[dropped]]
+kind = "home"
+reason = "Cache, history, or runtime state; its tool rebuilds it or starts without it."
+patterns = [
+  ".1password",
+  ".Xauthority",
+  ".bash_history",
+  ".cache",
+  ".config/QtProject.conf",
+  ".config/act",
+  ".config/astro",
+  ".config/cabal",
+  ".config/cni",
+  ".config/configstore",
+  ".config/ghc",
+  ".config/google-chrome-for-testing",
+  ".config/google-chrome-for-testing-headless",
+  ".config/matplotlib",
+  ".config/procps",
+  ".config/pulse",
+  ".config/turborepo",
+  ".config/vale",
+  ".config/zellij-diag",
+  ".ghc",
+  ".lesshst",
+  ".npm",
+  ".pki",
+  ".python_history",
+  ".sudo_as_admin_successful",
+  ".terraform.d",
+  ".vim",
+  ".viminfo",
+  ".wget-hsts",
+]
+
+[[dropped]]
+kind = "home"
+reason = "Desktop settings that start at their defaults."
+patterns = [
+  ".config/dconf",
+  ".config/gtk-2.0",
+  ".config/gtk-3.0",
+]
+
+[[dropped]]
+kind = "home"
+reason = "Toolchain that mise or ghcup reinstalls."
+patterns = [
+  ".cargo",
+  ".ghcup",
+  ".rustup",
+]
+
+[[dropped]]
+kind = "home"
+reason = "Tool state that the tool writes again during setup or sign-in."
+patterns = [
+  ".ansible",
+  ".claude.json",
+  ".config/.wrangler",
+  ".config/1Password",
+  ".config/Keybase",
+  ".config/anthropic",
+  ".config/gcloud",
+  ".config/gcx",
+  ".config/keybase",
+  ".config/mimeapps.list",
+  ".config/op",
+  ".config/tailscale",
+  ".docker",
+  ".gsutil",
+]
+
+[[dropped]]
+kind = "home"
+reason = "Holds only the native messaging host files that the 1Password package writes for each browser on install."
+patterns = [
+  ".config/BraveSoftware",
+  ".config/chromium",
+  ".config/google-chrome",
+  ".config/google-chrome-beta",
+  ".config/google-chrome-unstable",
+  ".config/microsoft-edge-dev",
+  ".config/vivaldi*",
+  ".mozilla",
+]
+
+[[dropped]]
+kind = "home"
+reason = "App data the Crostini container's .tini backup carries; the app recreates its settings."
+patterns = [
+  ".config/Signal",
+  ".config/calibre",
+]
+
+[[dropped]]
+kind = "home"
+reason = "Left behind by an app that is no longer installed."
+patterns = [
+  ".Immersed",
+  ".ImmersedConf",
+  ".android",
+  ".config/Chrysalis",
+  ".config/Docker Desktop",
+  ".config/go",
+  ".dotnet",
+  ".thunderbird",
+]
+
+[[dropped]]
+kind = "home"
+reason = "Belongs to a package this list drops."
+patterns = [
+  ".config/MusicBrainz",
+  ".config/rclone",
+]
+
+[[dropped]]
+kind = "home"
+reason = "claustre, installed by hand and unused since 2026-05."
+patterns = [".claustre"]
+
+[[dropped]]
+kind = "home"
+reason = "VS Code is unused."
+patterns = [
+  ".config/Code",
+  ".copilot",
+  ".vscode",
+]
+
+[[dropped]]
+kind = "home"
+reason = "Crostini or Debian writes it when the container is created."
+patterns = [
+  ".bash_logout",
+  ".config/cros-garcon.conf",
+  ".config/weston.ini",
+  ".sommelierrc",
+]
+
+[[dropped]]
+kind = "home"
+reason = "Crostini runs no XDG autostart, so these files have no effect."
+patterns = [".config/autostart"]
+
+[[dropped]]
+kind = "home"
+reason = "GnuPG state the repo retired; nothing in it needs to survive a rebuild."
+patterns = [".gnupg"]
+
+[[dropped]]
+kind = "home"
+reason = ".chezmoiscripts/run_after_install-gcx-skills.sh.tmpl writes it."
+patterns = [".agents"]
+
+[[dropped]]
+kind = "home"
+reason = "chezmoi's state database, which a fresh apply rebuilds, and files the repo retired."
+patterns = [".config/chezmoi"]

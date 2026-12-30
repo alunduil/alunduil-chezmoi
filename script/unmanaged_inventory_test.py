@@ -94,6 +94,18 @@ class UnmanagedUnitsTest(unittest.TestCase):
         self.assertEqual(units, {"stray.service", "loose.service"})
 
 
+class HomeEntriesTest(unittest.TestCase):
+    def test_keeps_only_top_level_dot_and_config_entries(self) -> None:
+        unmanaged = {
+            ".cache",
+            ".config/gcx",
+            ".config/gcx/config.yaml",
+            ".ssh/known_hosts",
+            "Projects",
+        }
+        self.assertEqual(ui.home_entries(unmanaged), {".cache", ".config/gcx"})
+
+
 class UndroppedTest(unittest.TestCase):
     dropped = ui.parse_dropped(
         """
