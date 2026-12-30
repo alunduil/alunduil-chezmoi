@@ -16,6 +16,11 @@
 # The retired Cloudflare API token.
 .config/cloudflare
 
+# The retired age identity and the config that pointed chezmoi at it. Every
+# setting in this config was for age.
+.config/chezmoi/key.txt
+.config/chezmoi/chezmoi.toml
+
 # The retired GPG config and secret-key export. The keyring stays so old
 # signatures still verify.
 .gnupg/gpg.conf
