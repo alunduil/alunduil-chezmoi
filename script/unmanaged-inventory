@@ -155,8 +155,8 @@ def unmanaged_units(
 
 
 def home_entries(unmanaged: Iterable[str]) -> set[str]:
-    """Dot entries in home and entries in ~/.config, from `chezmoi unmanaged`
-    paths relative to home."""
+    """Top-level dot entries in home and top-level entries in ~/.config, from
+    `chezmoi unmanaged` paths relative to home."""
     return {
         path
         for path in unmanaged

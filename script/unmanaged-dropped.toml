@@ -91,7 +91,7 @@ patterns = ["xdg-desktop-portal-rewrite-launchers.service"]
 
 [[dropped]]
 kind = "home"
-reason = "Cache, history, or runtime state that its tool rebuilds or starts empty."
+reason = "Cache, history, or runtime state; its tool rebuilds it or starts without it."
 patterns = [
   ".1password",
   ".Xauthority",
@@ -102,11 +102,8 @@ patterns = [
   ".config/astro",
   ".config/cni",
   ".config/configstore",
-  ".config/dconf",
   ".config/google-chrome-for-testing",
   ".config/google-chrome-for-testing-headless",
-  ".config/gtk-2.0",
-  ".config/gtk-3.0",
   ".config/matplotlib",
   ".config/mimeapps.list",
   ".config/procps",
@@ -123,6 +120,15 @@ patterns = [
   ".vim",
   ".viminfo",
   ".wget-hsts",
+]
+
+[[dropped]]
+kind = "home"
+reason = "Desktop settings that start at their defaults."
+patterns = [
+  ".config/dconf",
+  ".config/gtk-2.0",
+  ".config/gtk-3.0",
 ]
 
 [[dropped]]
@@ -158,7 +164,7 @@ patterns = [
 
 [[dropped]]
 kind = "home"
-reason = "Holds only the browser integration that 1Password writes into each browser's directory."
+reason = "Holds only the native messaging host file that 1Password writes for each browser when installed."
 patterns = [
   ".config/BraveSoftware",
   ".config/chromium",
@@ -172,7 +178,7 @@ patterns = [
 
 [[dropped]]
 kind = "home"
-reason = "App data the container backup carries; the app recreates its settings."
+reason = "App data the Crostini container's .tini backup carries; the app recreates its settings."
 patterns = [
   ".config/Signal",
   ".config/calibre",
@@ -226,7 +232,7 @@ patterns = [
 
 [[dropped]]
 kind = "home"
-reason = "Crostini runs no XDG autostart; 1password.service starts 1Password."
+reason = "Crostini runs no XDG autostart, so these files have no effect."
 patterns = [".config/autostart"]
 
 [[dropped]]
@@ -236,7 +242,7 @@ patterns = [".gnupg"]
 
 [[dropped]]
 kind = "home"
-reason = "run_after_install-gcx-skills writes it."
+reason = ".chezmoiscripts/run_after_install-gcx-skills.sh.tmpl writes it."
 patterns = [".agents"]
 
 [[dropped]]

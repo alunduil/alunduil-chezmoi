@@ -95,7 +95,7 @@ class UnmanagedUnitsTest(unittest.TestCase):
 
 
 class HomeEntriesTest(unittest.TestCase):
-    def test_keeps_dot_entries_and_config_entries(self) -> None:
+    def test_keeps_only_top_level_dot_and_config_entries(self) -> None:
         unmanaged = {
             ".cache",
             ".config/gcx",
