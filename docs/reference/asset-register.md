@@ -72,18 +72,23 @@ Privilege changes inside the host.
 - WB-5: the shell sandbox limits where an allowed shell command writes and
   which hosts it reaches. The command writes only to the working directories
   and to paths that the settings or Claude Code's defaults allow, such as the
-  temporary directory. Connections to the domains the settings list need no
-  prompt, and Claude Code asks before any other. These run outside the
-  sandbox, with the user account's full reach:
-  - `docker`, `devcontainer`, `gh`, and `git fetch`, `ls-remote`, `pull`,
-    and `push`, which the settings list in `excludedCommands`
+  temporary directory. Connections to domains listed in the settings need no
+  prompt, and Claude Code asks before connecting to any other domain. The
+  command reads every file the user account can, WA-20 included, except the
+  SSH, GnuPG, and Google Cloud credentials Claude Code hides by default.
+  These run outside the sandbox, with the user account's full reach:
+  - the commands in the settings' `excludedCommands`, such as `docker`,
+    `gh`, and `git push`
   - hooks, the status line, and local Model Context Protocol servers
   - commands the operator types after `!`
 
-  A sandboxed command can still change code that a hook later runs outside
-  the sandbox, through the worktree's pre-commit configuration or the `prek`
-  cache. Claude Code's documentation says the shell sandbox isn't a security
-  boundary.
+  A sandboxed command can still change code that runs outside the sandbox
+  later. A WE-04 hook, such as `lint-on-edit`, runs the worktree's
+  pre-commit configuration and the `prek` cache. Whether a sandboxed command
+  can write the Git `pre-push` hook that an excluded `git push` runs is
+  `Unverified`. Claude Code's [sandboxing
+  documentation](https://code.claude.com/docs/en/sandboxing) says the shell
+  sandbox isn't a security boundary.
 
 ## Assets
 
@@ -118,9 +123,9 @@ WA-26 are data stores, so they have no `Runs as`.
 
 - Description: interactive sessions, with the hooks in WE-04, a status line,
   and the servers under [Model Context Protocol
-  servers](#model-context-protocol-servers). Runs shell commands in a
-  `bwrap` sandbox whose network goes through Claude Code's HTTP and SOCKS
-  proxies. Updates itself
+  servers](#model-context-protocol-servers). Runs shell commands, except
+  those WB-5 lists, in a `bwrap` sandbox whose network goes through Claude
+  Code's HTTP and SOCKS proxies. Updates itself
 - Runs as: WP-2
 - Exposed to: WE-01, WE-05, WE-07, WE-08. Each session listens on a random
   loopback port, and what that port accepts is `Unverified`. Where the

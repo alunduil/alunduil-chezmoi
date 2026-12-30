@@ -230,9 +230,10 @@ jq --slurp '(.[0] // {}) as $live | $live + {
       "Bash(xargs* sudo*)"
     ]
   },
-  # The sandbox user namespace drops the docker group, and the gh token sits
-  # in the keyring behind D-Bus, which the sandbox blocks. Git remotes use
-  # SSH, which the sandbox has no DNS or keys for. So these run outside it.
+  # excludedCommands run outside the sandbox:
+  # docker and devcontainer: the sandbox user namespace drops the docker group.
+  # gh: its token is in the keyring, and the sandbox blocks D-Bus.
+  # git network commands: remotes use SSH, and the sandbox has no DNS or keys.
   "sandbox": {
     "enabled": true,
     "failIfUnavailable": true,
