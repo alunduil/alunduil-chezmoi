@@ -34,8 +34,8 @@ if ! "$mise_bin" -C "$HOME" which truenas-mcp >/dev/null 2>&1; then
 fi
 
 # TRUENAS_PROXY: penguin has no TUN device, so only tailscaled reaches the
-# tailnet name, and it resolves the name itself. The port matches
-# etc/default/tailscaled.
+# tailnet name. truenas-mcp sends the name to the proxy unresolved, and
+# tailscaled resolves it. The port matches etc/default/tailscaled.
 #
 # Claude Code starts the server in the session's checkout, whose mise.toml may
 # be untrusted; `-C $HOME` keeps mise from reading it. mise resolves the version
