@@ -33,9 +33,10 @@ if ! "$mise_bin" -C "$HOME" which truenas-mcp >/dev/null 2>&1; then
   exit 1
 fi
 
-# TRUENAS_PROXY: penguin has no TUN device, so only tailscaled can reach hosts
-# by their tailnet name. truenas-mcp sends the name to the proxy unresolved, and
-# tailscaled resolves it. The port matches etc/default/tailscaled.
+# TRUENAS_PROXY: on Crostini, tailscaled runs without a TUN device, so other
+# processes reach tailnet hosts only through its SOCKS5 proxy. truenas-mcp sends
+# the tailnet name to the proxy unresolved, and tailscaled resolves it. The port
+# matches etc/default/tailscaled.
 #
 # Claude Code starts the server in the session's checkout, whose mise.toml may
 # be untrusted; `-C $HOME` keeps mise from reading it. mise resolves the version
