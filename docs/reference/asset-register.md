@@ -61,7 +61,7 @@ Privilege changes inside the host.
 | WB-2 | root | WP-4 from the user account | Nothing: `sudo` asks for no password | Any process of the user account |
 | WB-3 | 1Password authorization | The vault in WA-02 from the user account | A dialog in WA-02 | A terminal session with a current authorization |
 | WB-4 | Development container | WP-5 from the user account | Docker | Writes to WA-06's two mounts |
-| WB-5 | Claude Code permissions | WP-2 from the rest of the user account | Permission rules, WE-04, and the shell sandbox | An excluded command the rules allow |
+| WB-5 | Claude Code permissions | WP-2 from the rest of the user account | Permission rules, WE-04, and the shell sandbox | An excluded command the rules allow, or a hook |
 
 - WB-2: the user account is also in the `docker` group, which grants root
   through WA-15.
@@ -69,17 +69,21 @@ Privilege changes inside the host.
   session](https://www.1password.dev/cli/app-integration-security/) and its
   child processes. The authorization expires after 10 idle minutes, and after
   12 hours at most.
-- WB-5: the shell sandbox lets an allowed command write only to the working
-  directories and the paths the settings or Claude Code's defaults allow,
-  such as the temporary directory. A domain the settings list connects with
-  no prompt; any other prompts. Commands in the sandbox's
-  `excludedCommands` (`docker`, `devcontainer`, `gh`, and `git fetch`,
-  `ls-remote`, `pull`, and `push`) run outside it with the user account's
-  full reach. So do hooks, the status line, local Model Context Protocol
-  servers, and commands the operator types after `!`. A sandboxed command
-  can change code that a hook later runs outside the sandbox, through the
-  worktree's pre-commit configuration or the `prek` cache. Claude Code's
-  documentation says the shell sandbox isn't a security boundary.
+- WB-5: the shell sandbox limits where an allowed shell command writes and
+  which hosts it reaches. The command writes only to the working directories
+  and to paths that the settings or Claude Code's defaults allow, such as the
+  temporary directory. Connections to the domains the settings list need no
+  prompt, and Claude Code asks before any other. These run outside the
+  sandbox, with the user account's full reach:
+  - `docker`, `devcontainer`, `gh`, and `git fetch`, `ls-remote`, `pull`,
+    and `push`, which the settings list in `excludedCommands`
+  - hooks, the status line, and local Model Context Protocol servers
+  - commands the operator types after `!`
+
+  A sandboxed command can still change code that a hook later runs outside
+  the sandbox, through the worktree's pre-commit configuration or the `prek`
+  cache. Claude Code's documentation says the shell sandbox isn't a security
+  boundary.
 
 ## Assets
 
