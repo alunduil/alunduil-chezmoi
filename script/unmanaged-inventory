@@ -9,9 +9,9 @@ Three kinds of item, one per output line as "<kind>\\t<item>":
   priorities. Everything a root depends on or recommends comes back with it.
 - unit: an enabled systemd unit, system or user, whose unit file neither the
   repo deploys nor a package in that closure ships.
-- home: a dot entry in the home directory or an entry in ~/.config, as a path
-  relative to home, that chezmoi doesn't manage and that holds no managed
-  file.
+- home: a top-level dot entry in home or a top-level entry in ~/.config that
+  chezmoi doesn't manage and that holds no managed file, printed as a path
+  relative to home.
 
 Items matching an entry in unmanaged-dropped.toml are left out, so empty
 output means every item is managed or recorded as dropped. Exits 1 while
