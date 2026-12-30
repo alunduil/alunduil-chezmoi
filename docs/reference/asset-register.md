@@ -113,8 +113,8 @@ WA-26 are data stores, so they have no `Runs as`.
 ### WA-05: TrueNAS server for Claude Code
 
 - Description: a local process each Claude Code session starts. It calls
-  A-01's API at its tailnet name through WA-14's proxy, and verifies A-01's
-  certificate
+  A-01's API by A-01's tailnet name through WA-14's proxy, and verifies
+  A-01's certificate
 - Runs as: WP-2
 - Exposed to: no inbound path
 
