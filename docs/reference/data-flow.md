@@ -311,7 +311,7 @@ certificate (#1151).
 
 | Store | Register ID | Holds | At rest |
 | --- | --- | --- | --- |
-| D1 Apply clone | WA-19 | The chezmoi source, cloned from GitHub | Unencrypted |
+| D1 Apply clone | WA-19 | The chezmoi source, cloned from GitHub | Unencrypted, readable by the user account |
 | D3 Service token files | WA-20 | WC-05, WC-07 to WC-10, WC-12, and WC-22 | Unencrypted, readable by the user account |
 | D4 Claude Code state | WA-21 | Settings, installed plugins, the server registry with its tokens, WC-11, WC-13, transcripts, and memory | Unencrypted, readable by the user account |
 | D5 Clones and worktrees | WA-22 | Repositories, their Git hooks, uncommitted work, and the trash of pruned worktrees | Unencrypted, readable by the user account |

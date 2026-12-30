@@ -16,8 +16,9 @@
 # The retired Cloudflare API token.
 .config/cloudflare
 
-# The retired age identity and the config that pointed chezmoi at it. Every
-# setting in this config was for age.
+# The retired age identity, and chezmoi's config, whose only settings
+# configured age. Drop the config entry before adding a .chezmoi.toml.tmpl,
+# or every apply deletes the config that template writes.
 .config/chezmoi/key.txt
 .config/chezmoi/chezmoi.toml
 
