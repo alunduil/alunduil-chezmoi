@@ -52,7 +52,7 @@ repos:
       - id: mypy
 
   - repo: https://github.com/errata-ai/vale
-    rev: v3.33.1
+    rev: v3.33.2
     hooks:
       - id: vale
         args: [--output=line, --minAlertLevel=error]
