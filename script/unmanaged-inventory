@@ -43,8 +43,6 @@ ROLE_PACKAGES = frozenset(
         "docker-compose-plugin",
     }
 )
-# What tasks/apt.yml installs before the apt list.
-PLAYBOOK_PACKAGES = frozenset({"python3-debian"})
 BASE_PACKAGES = frozenset({"cros-guest-tools"})
 BASE_PRIORITIES = frozenset({"required", "important"})
 
@@ -125,7 +123,6 @@ def kept_packages(apt: Iterable[str], packages: Mapping[str, Package]) -> set[st
     roots = (
         set(apt)
         | ROLE_PACKAGES
-        | PLAYBOOK_PACKAGES
         | BASE_PACKAGES
         | {p.name for p in packages.values() if p.priority in BASE_PRIORITIES}
     )

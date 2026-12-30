@@ -93,16 +93,18 @@ patterns = ["xdg-desktop-portal-rewrite-launchers.service"]
 kind = "home"
 reason = "Cache, history, or runtime state that its tool recreates."
 patterns = [
+  ".1password",
   ".Xauthority",
   ".bash_history",
   ".cache",
-  ".claude.json",
   ".config/QtProject.conf",
   ".config/act",
   ".config/astro",
   ".config/cni",
   ".config/configstore",
   ".config/dconf",
+  ".config/google-chrome-for-testing",
+  ".config/google-chrome-for-testing-headless",
   ".config/gtk-2.0",
   ".config/gtk-3.0",
   ".config/matplotlib",
@@ -137,11 +139,10 @@ patterns = [
 
 [[dropped]]
 kind = "home"
-reason = "Login or key that signing in recreates."
+reason = "Tool state that the tool recreates at setup."
 patterns = [
-  ".1password",
-  ".android",
   ".ansible",
+  ".claude.json",
   ".config/.wrangler",
   ".config/1Password",
   ".config/Keybase",
@@ -161,7 +162,9 @@ reason = "1Password's browser integration, which it writes into every browser's 
 patterns = [
   ".config/BraveSoftware",
   ".config/chromium",
-  ".config/google-chrome*",
+  ".config/google-chrome",
+  ".config/google-chrome-beta",
+  ".config/google-chrome-unstable",
   ".config/microsoft-edge-dev",
   ".config/vivaldi*",
   ".mozilla",
@@ -181,14 +184,20 @@ reason = "Left behind by an app that is no longer installed."
 patterns = [
   ".Immersed",
   ".ImmersedConf",
+  ".android",
   ".config/Chrysalis",
   ".config/Docker Desktop",
-  ".config/MusicBrainz",
   ".config/go",
-  ".config/rclone",
-  ".copilot",
   ".dotnet",
   ".thunderbird",
+]
+
+[[dropped]]
+kind = "home"
+reason = "Belongs to a package this list drops."
+patterns = [
+  ".config/MusicBrainz",
+  ".config/rclone",
 ]
 
 [[dropped]]
@@ -201,6 +210,7 @@ kind = "home"
 reason = "VS Code is unused."
 patterns = [
   ".config/Code",
+  ".copilot",
   ".vscode",
 ]
 
@@ -221,7 +231,7 @@ patterns = [".config/autostart"]
 
 [[dropped]]
 kind = "home"
-reason = "Holds the revoked signing key and a public keyring; key owners publish their public keys."
+reason = "Retired GnuPG keys and a public keyring; key owners publish their public keys."
 patterns = [".gnupg"]
 
 [[dropped]]
@@ -231,5 +241,5 @@ patterns = [".agents"]
 
 [[dropped]]
 kind = "home"
-reason = "Holds only the age settings the repo retired."
+reason = "chezmoi's script state, which a fresh apply rebuilds, and the age settings the repo retired."
 patterns = [".config/chezmoi"]

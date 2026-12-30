@@ -2,7 +2,8 @@
 # Every apt package except Docker's, which geerlingguy.docker installs, and
 # OpenSSH on bookworm, which tasks/openssh.yml installs.
 # tasks/apt.yml first installs 1password, code, and keybase from upstream .deb
-# files, so each package can add its own apt source.
+# files, so each package can add its own apt source, and python3-debian, which
+# its deb822_repository tasks need.
 apt_packages:
   - gh
   - git-lfs
@@ -82,6 +83,7 @@ apt_packages:
   # credentials in.
   - gnome-keyring
   - locales
+  - python3-debian
   - shellcheck
   - bind9-dnsutils
   - ipcalc
