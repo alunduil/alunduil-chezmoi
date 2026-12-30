@@ -237,7 +237,7 @@ patterns = [".config/autostart"]
 
 [[dropped]]
 kind = "home"
-reason = "GnuPG state the repo retired; key owners publish their public keys."
+reason = "GnuPG state the repo retired; nothing in it needs to survive a rebuild."
 patterns = [".gnupg"]
 
 [[dropped]]
