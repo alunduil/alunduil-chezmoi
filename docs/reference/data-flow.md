@@ -69,7 +69,7 @@ flowchart LR
   uptimerobot -->|"health status<br>monitor and incident data"| system
   system -->|"health request<br>authenticated Home Assistant tool call"| nabucasa
   nabucasa -->|"health status<br>Home Assistant tool result"| system
-  user -->|"account password<br>prompt<br>shell command<br>login command<br>decryption key"| system
+  user -->|"account password<br>prompt<br>shell command<br>login command"| system
   onepassword -->|"vault change"| system
   system -->|"vault change"| onepassword
   system -->|"session output<br>status line<br>command output<br>status bar"| user
@@ -261,7 +261,7 @@ flowchart LR
   worktrees -->|"file content"| session
   session -->|"edited file"| worktrees
   session -->|"shell command"| tools
-  tools -->|"command output<br>Codecov, UptimeRobot, and Cloudflare tokens"| session
+  tools -->|"command output<br>Codecov and UptimeRobot tokens"| session
   session -->|"authorization request<br>prompt, file content, and tool result<br>connector query<br>fetched page's hostname<br>usage metrics"| anthropic
   anthropic -->|"Claude login<br>completion and tool call<br>Remote Control prompt<br>connector result"| session
   session -->|"metrics and error reports"| datadog
@@ -303,7 +303,7 @@ These processes and data stores make up the workstation.
 | 12.0 Install package updates | WA-16 |
 
 The shell (`6.0`) that starts a Claude Code session (`4.0`) passes it the
-Codecov, UptimeRobot, and Cloudflare tokens in its environment.
+Codecov and UptimeRobot tokens in its environment.
 
 The TrueNAS MCP server (WA-05) that the Claude Code session (`4.0`)
 starts sends the authenticated storage query without verifying TrueNAS's
@@ -311,9 +311,8 @@ certificate (#1151).
 
 | Store | Register ID | Holds | At rest |
 | --- | --- | --- | --- |
-| D1 Apply clone | WA-19 | The chezmoi source, cloned from GitHub | Unencrypted, apart from WC-04 |
-| D2 Decryption key | WC-03 | The age identity, placed by hand on a new host | Unencrypted, readable by the user account |
-| D3 Service token files | WA-20 | WC-04, WC-05, WC-07 to WC-10, WC-12, and WC-22 | Unencrypted, readable by the user account |
+| D1 Apply clone | WA-19 | The chezmoi source, cloned from GitHub | Unencrypted, readable by the user account |
+| D3 Service token files | WA-20 | WC-05, WC-07 to WC-10, WC-12, and WC-22 | Unencrypted, readable by the user account |
 | D4 Claude Code state | WA-21 | Settings, installed plugins, the server registry with its tokens, WC-11, WC-13, transcripts, and memory | Unencrypted, readable by the user account |
 | D5 Clones and worktrees | WA-22 | Repositories, their Git hooks, uncommitted work, and the trash of pruned worktrees | Unencrypted, readable by the user account |
 | D6 Keyring | WA-23 | WC-06 | Encrypted |
@@ -341,7 +340,6 @@ flowchart TB
       ship(10.0 Ship host telemetry)
 
       clone[(D1 Apply clone)]
-      ageKey[(D2 Decryption key)]
       tokens[(D3 Service token files)]
       claudeState[(D4 Claude Code state)]
       worktrees[(D5 Clones and worktrees)]
@@ -395,8 +393,7 @@ flowchart TB
 
   github -->|chezmoi source| apply
   apply -->|chezmoi source| clone
-  clone -->|source template and encrypted token| apply
-  ageKey -->|decryption key| apply
+  clone -->|source template| apply
   apply -->|secret reference| broker
   broker -->|secret value| apply
   apply -->|service token| tokens
@@ -483,11 +480,9 @@ flowchart TB
   user -->|shell command| tools
   user -->|login command| tools
   tools -->|command output| user
-  user -->|decryption key| tools
-  tools -->|decryption key| ageKey
   tools -->|secret reference| broker
   broker -->|secret value| tools
-  tokens -->|Codecov, UptimeRobot, and Cloudflare tokens| tools
+  tokens -->|Codecov and UptimeRobot tokens| tools
   keyring -->|gh OAuth token| tools
   tools -->|gh OAuth token| keyring
   tools -->|authorization request| github
@@ -507,7 +502,7 @@ flowchart TB
   homeassistant -->|remote output| tools
   tools -->|tailnet login request| tailnetd
   mounts -->|Home Assistant file| tools
-  tools -->|Codecov, UptimeRobot, and Cloudflare tokens| session
+  tools -->|Codecov and UptimeRobot tokens| session
   tools -->|remote command to a tailnet host| tailnetd
   tailnetd -->|remote output| tools
   tailnetd -->|remote command to a tailnet host| peers
