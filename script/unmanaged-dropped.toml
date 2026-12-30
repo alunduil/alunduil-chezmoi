@@ -100,8 +100,10 @@ patterns = [
   ".config/QtProject.conf",
   ".config/act",
   ".config/astro",
+  ".config/cabal",
   ".config/cni",
   ".config/configstore",
+  ".config/ghc",
   ".config/google-chrome-for-testing",
   ".config/google-chrome-for-testing-headless",
   ".config/matplotlib",
@@ -110,6 +112,7 @@ patterns = [
   ".config/turborepo",
   ".config/vale",
   ".config/zellij-diag",
+  ".ghc",
   ".lesshst",
   ".npm",
   ".pki",
@@ -135,9 +138,6 @@ kind = "home"
 reason = "Toolchain that mise or ghcup reinstalls."
 patterns = [
   ".cargo",
-  ".config/cabal",
-  ".config/ghc",
-  ".ghc",
   ".ghcup",
   ".rustup",
 ]
