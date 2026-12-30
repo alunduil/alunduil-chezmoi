@@ -83,10 +83,10 @@ Privilege changes inside the host.
   - commands the operator types after `!`
 
   A sandboxed command can still change code that runs outside the sandbox
-  later. A WE-04 hook, such as `lint-on-edit`, runs the worktree's
-  pre-commit configuration and the `prek` cache. Whether a sandboxed command
-  can write the Git `pre-push` hook that an excluded `git push` runs is
-  `Unverified`. Claude Code's [sandboxing
+  later. It can write the worktree's pre-commit configuration and the `prek`
+  cache, and `lint-on-edit`, a WE-04 hook, runs code from both. Whether a
+  sandboxed command can write the Git `pre-push` hook that an excluded
+  `git push` runs is `Unverified`. Claude Code's [sandboxing
   documentation](https://code.claude.com/docs/en/sandboxing) says the shell
   sandbox isn't a security boundary.
 
@@ -115,7 +115,8 @@ WA-26 are data stores, so they have no `Runs as`.
 ### WA-03: Signing agent
 
 - Description: OpenSSH agent. `ssh-load` copies WC-02 into it from WA-02 for
-  eight hours, during which any process of the user account can sign
+  eight hours, during which any process of the user account outside WB-5's
+  sandbox can sign
 - Runs as: WP-3
 - Exposed to: no inbound path
 
@@ -308,8 +309,9 @@ Interfaces where data or code arrives.
 
 ### WE-01: Loopback ports
 
-No TCP port on the host listens beyond loopback. Unless `shields-up` is on,
-WA-14 still forwards inbound T-3 connections to those ports. `host-status` reports a
+No TCP port on the host listens beyond loopback, except possibly WA-04's
+sandbox proxies, which are `Unverified`. Unless `shields-up` is on, WA-14
+still forwards inbound T-3 connections to those ports. `host-status` reports a
 host with the setting off.
 
 With the setting off, a T-3 device can use WA-14's proxy to connect onward as
