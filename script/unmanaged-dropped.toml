@@ -105,7 +105,6 @@ patterns = [
   ".config/google-chrome-for-testing",
   ".config/google-chrome-for-testing-headless",
   ".config/matplotlib",
-  ".config/mimeapps.list",
   ".config/procps",
   ".config/pulse",
   ".config/turborepo",
@@ -156,6 +155,7 @@ patterns = [
   ".config/gcloud",
   ".config/gcx",
   ".config/keybase",
+  ".config/mimeapps.list",
   ".config/op",
   ".config/tailscale",
   ".docker",
@@ -164,7 +164,7 @@ patterns = [
 
 [[dropped]]
 kind = "home"
-reason = "Holds only the native messaging host file that 1Password writes for each browser when installed."
+reason = "Holds only the native messaging host file that the 1Password package writes for each browser on install."
 patterns = [
   ".config/BraveSoftware",
   ".config/chromium",
