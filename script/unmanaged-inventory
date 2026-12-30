@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """List what this host carries that the repo would not rebuild.
 
-Two kinds of item, one per output line as "<kind>\\t<item>":
+Three kinds of item, one per output line as "<kind>\\t<item>":
 
 - package: a manually installed apt package nothing declared pulls in. The
   roots are the playbook's apt list, the packages its roles install, the
@@ -9,6 +9,9 @@ Two kinds of item, one per output line as "<kind>\\t<item>":
   priorities. Everything a root depends on or recommends comes back with it.
 - unit: an enabled systemd unit, system or user, whose unit file neither the
   repo deploys nor a package in that closure ships.
+- home: a dot entry in the home directory or an entry in ~/.config, as a path
+  relative to home, that chezmoi neither manages nor contains managed files
+  under.
 
 Items matching an entry in unmanaged-dropped.toml are left out, so empty
 output means every item is managed or recorded as dropped. Exits 1 while
@@ -40,10 +43,12 @@ ROLE_PACKAGES = frozenset(
         "docker-compose-plugin",
     }
 )
+# What tasks/apt.yml installs before the apt list.
+PLAYBOOK_PACKAGES = frozenset({"python3-debian"})
 BASE_PACKAGES = frozenset({"cros-guest-tools"})
 BASE_PRIORITIES = frozenset({"required", "important"})
 
-KINDS = ("package", "unit")
+KINDS = ("package", "unit", "home")
 DPKG_FIELDS = ("Package", "db:Status-Status", "Priority", "Provides")
 DEPENDENCY_FIELDS = ("Pre-Depends", "Depends", "Recommends")
 
@@ -120,6 +125,7 @@ def kept_packages(apt: Iterable[str], packages: Mapping[str, Package]) -> set[st
     roots = (
         set(apt)
         | ROLE_PACKAGES
+        | PLAYBOOK_PACKAGES
         | BASE_PACKAGES
         | {p.name for p in packages.values() if p.priority in BASE_PRIORITIES}
     )
@@ -148,6 +154,17 @@ def unmanaged_units(
 ) -> set[str]:
     return {
         unit for unit in enabled - deployed if kept.isdisjoint(owners.get(unit, ()))
+    }
+
+
+def home_entries(unmanaged: Iterable[str]) -> set[str]:
+    """Dot entries in home and entries in ~/.config, from `chezmoi unmanaged`
+    paths relative to home."""
+    return {
+        path
+        for path in unmanaged
+        if path.startswith(".")
+        and ("/" not in path or (path.startswith(".config/") and path.count("/") == 1))
     }
 
 
@@ -208,6 +225,13 @@ def unit_owners(units: Iterable[str]) -> dict[str, set[str]]:
     return parse_owners(run("dpkg", "-S", *patterns, check=False))
 
 
+def unmanaged_home() -> set[str]:
+    output = run(
+        "chezmoi", "--source", str(ROOT), "unmanaged", "--path-style", "relative"
+    )
+    return home_entries(output.splitlines())
+
+
 def main() -> int:
     dropped = parse_dropped(DROPPED.read_text())
     kept = kept_packages(apt_list(), installed_packages())
@@ -216,6 +240,7 @@ def main() -> int:
     found = {
         "package": set(run("apt-mark", "showmanual").split()) - kept,
         "unit": unmanaged_units(enabled, deployed_units(), unit_owners(enabled), kept),
+        "home": unmanaged_home(),
     }
     lines = [
         f"{kind}\t{item}"

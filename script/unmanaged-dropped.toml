@@ -1,6 +1,6 @@
 # Items script/unmanaged-inventory reports that a rebuild deliberately leaves
-# behind. kind is package or unit; each pattern is a glob matched against the
-# item as the script prints it.
+# behind. kind is package, unit, or home; each pattern is a glob matched against
+# the item as the script prints it.
 
 [[dropped]]
 kind = "package"
@@ -48,6 +48,11 @@ patterns = ["dnsutils"]
 
 [[dropped]]
 kind = "package"
+reason = "Transitional package; apt fetches over HTTPS itself."
+patterns = ["apt-transport-https"]
+
+[[dropped]]
+kind = "package"
 reason = "uv manages Python environments instead."
 patterns = [
   "python3-pip",
@@ -83,3 +88,148 @@ patterns = ["podman*"]
 kind = "unit"
 reason = "Ships with xdg-desktop-portal-gtk, which is dropped."
 patterns = ["xdg-desktop-portal-rewrite-launchers.service"]
+
+[[dropped]]
+kind = "home"
+reason = "Cache, history, or runtime state that its tool recreates."
+patterns = [
+  ".Xauthority",
+  ".bash_history",
+  ".cache",
+  ".claude.json",
+  ".config/QtProject.conf",
+  ".config/act",
+  ".config/astro",
+  ".config/cni",
+  ".config/configstore",
+  ".config/dconf",
+  ".config/gtk-2.0",
+  ".config/gtk-3.0",
+  ".config/matplotlib",
+  ".config/mimeapps.list",
+  ".config/procps",
+  ".config/pulse",
+  ".config/turborepo",
+  ".config/vale",
+  ".config/zellij-diag",
+  ".lesshst",
+  ".npm",
+  ".pki",
+  ".python_history",
+  ".sudo_as_admin_successful",
+  ".terraform.d",
+  ".vim",
+  ".viminfo",
+  ".wget-hsts",
+]
+
+[[dropped]]
+kind = "home"
+reason = "Toolchain that mise or ghcup reinstalls."
+patterns = [
+  ".cargo",
+  ".config/cabal",
+  ".config/ghc",
+  ".ghc",
+  ".ghcup",
+  ".rustup",
+]
+
+[[dropped]]
+kind = "home"
+reason = "Login or key that signing in recreates."
+patterns = [
+  ".1password",
+  ".android",
+  ".ansible",
+  ".config/.wrangler",
+  ".config/1Password",
+  ".config/Keybase",
+  ".config/anthropic",
+  ".config/gcloud",
+  ".config/gcx",
+  ".config/keybase",
+  ".config/op",
+  ".config/tailscale",
+  ".docker",
+  ".gsutil",
+]
+
+[[dropped]]
+kind = "home"
+reason = "1Password's browser integration, which it writes into every browser's directory."
+patterns = [
+  ".config/BraveSoftware",
+  ".config/chromium",
+  ".config/google-chrome*",
+  ".config/microsoft-edge-dev",
+  ".config/vivaldi*",
+  ".mozilla",
+]
+
+[[dropped]]
+kind = "home"
+reason = "App data the container backup carries; the app recreates its settings."
+patterns = [
+  ".config/Signal",
+  ".config/calibre",
+]
+
+[[dropped]]
+kind = "home"
+reason = "Left behind by an app that is no longer installed."
+patterns = [
+  ".Immersed",
+  ".ImmersedConf",
+  ".config/Chrysalis",
+  ".config/Docker Desktop",
+  ".config/MusicBrainz",
+  ".config/go",
+  ".config/rclone",
+  ".copilot",
+  ".dotnet",
+  ".thunderbird",
+]
+
+[[dropped]]
+kind = "home"
+reason = "claustre, installed by hand and unused since 2026-05."
+patterns = [".claustre"]
+
+[[dropped]]
+kind = "home"
+reason = "VS Code is unused."
+patterns = [
+  ".config/Code",
+  ".vscode",
+]
+
+[[dropped]]
+kind = "home"
+reason = "Crostini or Debian writes it when the container is created."
+patterns = [
+  ".bash_logout",
+  ".config/cros-garcon.conf",
+  ".config/weston.ini",
+  ".sommelierrc",
+]
+
+[[dropped]]
+kind = "home"
+reason = "Crostini runs no XDG autostart; 1password.service starts 1Password."
+patterns = [".config/autostart"]
+
+[[dropped]]
+kind = "home"
+reason = "Holds the revoked signing key and a public keyring; key owners publish their public keys."
+patterns = [".gnupg"]
+
+[[dropped]]
+kind = "home"
+reason = "run_after_install-gcx-skills writes it."
+patterns = [".agents"]
+
+[[dropped]]
+kind = "home"
+reason = "Holds only the age settings the repo retired."
+patterns = [".config/chezmoi"]

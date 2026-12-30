@@ -3,6 +3,7 @@
 
 # rtk, a Claude Code Bash output filter.
 .claude/RTK.md
+.config/rtk
 .local/bin/rtk
 
 # The retired 1Password SSH agent's key filter.
