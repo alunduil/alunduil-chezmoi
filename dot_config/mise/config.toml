@@ -25,7 +25,7 @@ just = "1.60.0"
 lazygit = "0.69.0"
 "github:jdx/mise" = "v2026.12.19"
 # The glibc build needs a newer glibc than Debian bookworm ships.
-"github:lycheeverse/lychee" = { version = "0.24.2", version_prefix = "lychee-v", matching = "musl" }
+"github:lycheeverse/lychee" = { version = "0.25.0", version_prefix = "lychee-v", matching = "musl" }
 node = "26.15.1"
 "npm:@devcontainers/cli" = "0.93.0"
 "npm:@readwise/cli" = "0.5.11"
