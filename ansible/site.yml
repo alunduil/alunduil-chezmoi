@@ -34,13 +34,15 @@
         system_units:
           - tailscaled.service
 
-    # A root system unit, per ADR 0006: a mount under /mnt is host-wide, and
-    # root mounts FUSE with allow_other without a change to /etc/fuse.conf. The
-    # key has no passphrase, so a mount needs nobody to unlock it. Home
+    # ADR 0006 puts a host-wide mount under /mnt in a system unit. It runs as
+    # root rather than DynamicUser, because a non-root allow_other mount needs
+    # user_allow_other in /etc/fuse.conf, which every user's FUSE mounts share.
+    #
+    # The key has no passphrase, so a mount needs nobody to unlock it. Home
     # Assistant restricts the key to read-only SFTP.
     #
-    # afuse mounts on demand from userspace, because Crostini's kernel has no
-    # autofs for systemd automounts.
+    # Crostini's kernel has no autofs, which systemd automounts need, so afuse
+    # mounts on demand from userspace.
     - name: Install the Home Assistant mount command
       ansible.builtin.copy:
         src: "{{ etc_src }}/homeassistant/homeassistant-mount.sh"

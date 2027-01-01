@@ -5,7 +5,8 @@
 # their real paths first — the CI job installs them.
 #
 # Two scopes: user units under dot_config/systemd/user (verified --user) and
-# root units under etc/systemd/system (verified system-scope).
+# root units under etc/systemd/system (verified system-scope). docker-prune's
+# /usr/bin/docker is preinstalled on the CI runner.
 #
 # verify only *warns* (and still exits 0) on an unknown directive, so a warning
 # fails the check; a missing ExecStart already exits non-zero. System-scope

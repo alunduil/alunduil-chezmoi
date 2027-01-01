@@ -615,7 +615,7 @@ host.
 
 ### WC-23: Home Assistant mount key
 
-- Kind: SSH key pair, Ed25519, one per host, without a passphrase
+- Kind: SSH key pair, Ed25519, unique to this host, without a passphrase
 - Scope: read-only SFTP, through sudo on A-02, to every file there, including
   the Supervisor API token. A-02's `authorized_keys` forces
   `sudo /usr/lib/ssh/sftp-server -R` and sets `restrict`, so the key opens no
@@ -624,7 +624,7 @@ host.
 - Held in: the host's disk, readable by root
 - Consumer: WA-12
 - Unattended: yes
-- Source: `ssh-keygen`, run as root on each host
+- Source: `ssh-keygen`, run as root
 
 ## Maintenance
 
