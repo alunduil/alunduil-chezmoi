@@ -170,9 +170,9 @@ WA-26 are data stores, so they have no `Runs as`.
 
 - Description: read-only SSH mounts of A-02's configuration, backups, and app
   configuration under `/mnt/homeassistant`. `homeassistant-mounts.service`
-  runs `afuse`, which mounts a directory with WC-23 on first read and unmounts it
-  after 10 minutes idle. `afuse` mounts with `allow_other`, so every local
-  process can read them
+  runs `afuse`, which mounts a directory on first read and unmounts it after 10
+  minutes idle. Each mount authenticates with WC-23. `afuse` runs as root with
+  `allow_other`, so every local process can read the mounts
 - Runs as: WP-4
 - Exposed to: no inbound path
 
@@ -615,10 +615,11 @@ host.
 ### WC-23: Home Assistant mount key
 
 - Kind: SSH key pair, one per host, without a passphrase
-- Scope: read-only SFTP on A-02. A-02's `authorized_keys` forces
+- Scope: read-only SFTP, as root, to every file on A-02, including the
+  Supervisor API token. A-02's `authorized_keys` forces
   `sudo /usr/lib/ssh/sftp-server -R` and sets `restrict`, so the key opens no
-  shell
-- Held in: the host's disk, readable only by WP-4
+  shell. Only WA-12 limits which directories the host mounts
+- Held in: the host's disk, readable by root
 - Consumer: WA-12
 - Unattended: yes
 - Source: the operator generates it as root on each host
