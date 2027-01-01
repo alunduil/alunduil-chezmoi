@@ -267,10 +267,11 @@ state outside this checkout.
 - Use subagents to control context or parallelise work, provided
   their actions and findings remain recoverable. Have them report file
   paths, line numbers, and command output.
-- When the repository has `permissions.deny` rules, copy every one of
-  them verbatim into each subagent brief. State that every path a rule
-  names is off limits to Bash commands and scripts too: the subagent
-  must not open, search, or parse it with any tool.
+- Copy every `permissions.deny` rule from `~/.claude/settings.json`,
+  `.claude/settings.json`, and `.claude/settings.local.json` verbatim
+  into each subagent brief. State that every path a rule names is off
+  limits to Bash commands and scripts too: the subagent must not open,
+  search, or parse it with any tool.
 
 ## Rules for Claude
 
