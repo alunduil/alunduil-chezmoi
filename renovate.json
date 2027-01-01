@@ -21,11 +21,6 @@
       "matchManagers": ["mise"],
       "matchPackageNames": ["haskell/ghcup-hs"],
       "overrideDatasource": "github-releases"
-    },
-    {
-      "description": "CI never exercises these pins, so green CI shows only that the file parses",
-      "matchFileNames": ["dot_config/zellij/config.kdl"],
-      "automerge": false
     }
   ],
   "customDatasources": {

@@ -67,11 +67,12 @@ jobs:
           # bats-action curls api.github.com; auth raises the anonymous rate limit.
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      # mise_isolation_probe.bats runs the real just shim. mise refuses to
-      # install an npm package until the configured node is installed.
+      # mise_isolation_probe.bats runs the real just shim, and
+      # zellij-config.bats runs zellij. mise refuses to install an npm package
+      # until the configured node is installed.
       - uses: ./.github/actions/setup-mise
         with:
-          tools: node npm:bats-support npm:bats-assert just
+          tools: node npm:bats-support npm:bats-assert just zellij
 
       - uses: ./.github/actions/setup-kcov
 

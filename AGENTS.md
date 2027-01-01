@@ -74,7 +74,7 @@ Each runs in its own CI workflow and can be invoked alone:
 prek run --all-files           # shellcheck, shfmt, ruff, mypy, check-json
 bats --recursive dot_local dot_claude etc script  # shell unit tests
 just check-python              # python unit tests (pytest via uv)
-script/checks/zellij-config    # zellij KDL validation (needs zellij)
+script/checks/zellij-config    # zellij KDL validation and zjstatus plugin start (needs zellij and network access)
 script/checks/theme-contrast   # theme colors meet WCAG AAA
 script/checks/chezmoi-apply    # apply round-trip (needs chezmoi)
 ```

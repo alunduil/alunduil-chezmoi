@@ -10,3 +10,58 @@ cp dot_config/zellij/layouts/*.kdl "$config_dir/zellij/layouts/"
 cp dot_config/zellij/themes/*.kdl "$config_dir/zellij/themes/"
 
 ZELLIJ_CONFIG_DIR="$config_dir/zellij" zellij setup --check
+
+# Load zjstatus from its pinned URL in a detached session, so this check fails
+# on a Renovate bump whose release asset is missing or whose plugin this zellij
+# can't load or start. The check loads plugin-check.kdl, which runs no pane
+# commands, instead of pair.kdl, the layout zjstatus normally runs in, because
+# pair.kdl would start claude-pair on the host running the check.
+cat >"$config_dir/zellij/layouts/plugin-check.kdl" <<'EOF'
+layout {
+    pane
+    pane size=1 borderless=true {
+        plugin location="zjstatus"
+    }
+}
+EOF
+
+mkdir -p "$config_dir/tmp" "$config_dir/socket" "$config_dir/cache" "$config_dir/data"
+zellij_env=(
+  env -u ZELLIJ -u ZELLIJ_SESSION_NAME -u ZELLIJ_SESSION_ID -u ZELLIJ_PANE_ID
+  -u ZELLIJ_CONFIG_FILE
+  ZELLIJ_CONFIG_DIR="$config_dir/zellij"
+  ZELLIJ_SOCKET_DIR="$config_dir/socket"
+  TMPDIR="$config_dir/tmp"
+  XDG_CACHE_HOME="$config_dir/cache"
+  XDG_DATA_HOME="$config_dir/data"
+)
+trap '"${zellij_env[@]}" zellij kill-all-sessions --yes >/dev/null 2>&1 || true; rm -rf "$config_dir"' EXIT
+
+"${zellij_env[@]}" zellij --layout plugin-check attach --create-background plugin-check
+
+log_file="$config_dir/tmp/zellij-$(id -u)/zellij-log/zellij.log"
+# zellij caches a URL plugin under XDG_CACHE_HOME, logs a "Loaded plugin" line
+# with the cached path once the wasm compiles, and then starts the plugin.
+# zellij logs a failed compile or start as an ERROR from wasm_bridge.rs. A
+# missing release asset downloads as an HTML error page and fails to compile.
+# The check fails at the first such ERROR, and otherwise passes 3s after the
+# "Loaded plugin" line, so it misses a start that fails later than that.
+loaded_prefix="Loaded plugin '$config_dir/cache/zellij/"
+plugin_error='^ERROR .*/plugins/wasm_bridge\.rs:[0-9]+:'
+for _ in $(seq 60); do
+  if grep -qE "$plugin_error" "$log_file" 2>/dev/null; then
+    break
+  fi
+  if grep -qF "$loaded_prefix" "$log_file" 2>/dev/null; then
+    sleep 3
+    if ! grep -qE "$plugin_error" "$log_file"; then
+      exit 0
+    fi
+    break
+  fi
+  sleep 1
+done
+
+echo "zjstatus from its pinned URL didn't load or start; zellij log:" >&2
+cat "$log_file" >&2 || true
+exit 1
