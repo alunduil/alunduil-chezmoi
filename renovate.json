@@ -23,6 +23,12 @@
       "overrideDatasource": "github-releases"
     },
     {
+      "description": "mise installs lychee's musl build, because the glibc build needs a newer glibc than Debian bookworm ships. Some releases, such as 0.25.0, publish no musl build",
+      "matchManagers": ["mise"],
+      "matchPackageNames": ["lycheeverse/lychee"],
+      "overrideDatasource": "custom.github-releases-musl"
+    },
+    {
       "description": "CI never exercises these pins, so green CI shows only that the file parses",
       "matchFileNames": ["dot_config/zellij/config.kdl"],
       "automerge": false
@@ -35,6 +41,14 @@
       "format": "yaml",
       "transformTemplates": [
         "( $installable := function($v) { $exists($v.viArch.A_64.Linux_Debian) or $exists($v.viArch.A_64.Linux_UnknownLinux) }; { \"releases\": [$each(ghcupDownloads.{{packageName}}.toolVersions, function($v, $k) { $installable($v) ? { \"version\": $k, \"releaseTimestamp\": $v.viReleaseDay } })] } )"
+      ]
+    },
+    "github-releases-musl": {
+      "description": "GitHub releases of packageName that publish an x86_64 Linux musl build",
+      "defaultRegistryUrlTemplate": "https://api.github.com/repos/{{packageName}}/releases?per_page=100",
+      "format": "json",
+      "transformTemplates": [
+        "{ \"releases\": [$[$not(draft) and $count(assets[$contains(name, \"x86_64-unknown-linux-musl\")]) > 0].{ \"version\": tag_name, \"releaseTimestamp\": published_at }] }"
       ]
     }
   },
