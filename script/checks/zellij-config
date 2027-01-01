@@ -25,27 +25,34 @@ EOF
 
 mkdir -p "$config_dir/tmp" "$config_dir/socket" "$config_dir/cache" "$config_dir/data"
 zellij_env=(
-	env -u ZELLIJ -u ZELLIJ_SESSION_NAME -u ZELLIJ_SESSION_ID -u ZELLIJ_PANE_ID
-	ZELLIJ_CONFIG_DIR="$config_dir/zellij"
-	ZELLIJ_SOCKET_DIR="$config_dir/socket"
-	TMPDIR="$config_dir/tmp"
-	XDG_CACHE_HOME="$config_dir/cache"
-	XDG_DATA_HOME="$config_dir/data"
+  env -u ZELLIJ -u ZELLIJ_SESSION_NAME -u ZELLIJ_SESSION_ID -u ZELLIJ_PANE_ID
+  -u ZELLIJ_CONFIG_FILE
+  ZELLIJ_CONFIG_DIR="$config_dir/zellij"
+  ZELLIJ_SOCKET_DIR="$config_dir/socket"
+  TMPDIR="$config_dir/tmp"
+  XDG_CACHE_HOME="$config_dir/cache"
+  XDG_DATA_HOME="$config_dir/data"
 )
 trap '"${zellij_env[@]}" zellij kill-all-sessions --yes >/dev/null 2>&1 || true; rm -rf "$config_dir"' EXIT
 
 "${zellij_env[@]}" zellij --layout plugin-check attach --create-background plugin-check
 
 log="$config_dir/tmp/zellij-$(id -u)/zellij-log/zellij.log"
-# zellij caches a URL plugin under XDG_CACHE_HOME and logs that path on load.
+# zellij caches a URL plugin under XDG_CACHE_HOME and logs that path once the
+# wasm compiles. Starting the plugin comes after, so wait, then look for the
+# error a failed start logs.
 loaded="Loaded plugin '$config_dir/cache/zellij/"
 for _ in $(seq 60); do
-	if grep -qF "$loaded" "$log" 2>/dev/null; then
-		exit 0
-	fi
-	sleep 1
+  if grep -qF "$loaded" "$log" 2>/dev/null; then
+    sleep 3
+    if ! grep -q 'failed to load plugin' "$log"; then
+      exit 0
+    fi
+    break
+  fi
+  sleep 1
 done
 
-echo "zjstatus didn't load from its pinned URL within 60s; zellij log:" >&2
+echo "zjstatus didn't load from its pinned URL; zellij log:" >&2
 cat "$log" >&2 || true
 exit 1
