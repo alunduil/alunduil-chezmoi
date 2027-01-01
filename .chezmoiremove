@@ -64,6 +64,10 @@
 # The pair-tab rules for Copilot CLI, which this host doesn't install.
 .copilot/copilot-instructions.md
 
+# The user-level Home Assistant mounts, which system automounts replace.
+.config/systemd/user/homeassistant.target
+.config/systemd/user/homeassistant-mount@.service
+
 # Skills, hooks, and techwriting.md, which plugins from the
 # alunduil/agent-plugins marketplace replace.
 .claude/skills/adr

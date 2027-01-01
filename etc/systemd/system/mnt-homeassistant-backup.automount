@@ -1,0 +1,10 @@
+[Unit]
+Description=Mount homeassistant:/backup on first read
+
+[Automount]
+Where=/mnt/homeassistant/backup
+# Unmounting when idle also drops a dead connection, so the next read remounts.
+TimeoutIdleSec=10min
+
+[Install]
+WantedBy=remote-fs.target

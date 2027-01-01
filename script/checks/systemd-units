@@ -41,7 +41,8 @@ system_dir="etc/systemd/system"
 # empty set. Removing the last unit of a kind is a normal thing to do.
 shopt -s nullglob
 user_units=("$user_dir"/*.service "$user_dir"/*.target "$user_dir"/*.timer)
-system_units=("$system_dir"/*.service "$system_dir"/*.timer)
+system_units=("$system_dir"/*.service "$system_dir"/*.timer
+  "$system_dir"/*.mount "$system_dir"/*.automount)
 service_units=("$user_dir"/*.service "$system_dir"/*.service)
 shopt -u nullglob
 

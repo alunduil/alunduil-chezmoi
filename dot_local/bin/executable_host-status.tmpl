@@ -26,13 +26,15 @@ commands=(cabal claude docker ghc ghcup)
 
 system_units=(
     apt-daily.timer apt-daily-upgrade.timer docker-prune.timer
+    mnt-homeassistant-addon_configs.automount mnt-homeassistant-backup.automount
+    mnt-homeassistant-config.automount
     sysstat.service sysstat-collect.timer tailscaled.service
 )
 
 user_units=(
     alloy.service cgroup-pids-textfile.timer
     dev-cache-gc.timer git-poi-all.timer git-worktree-poi.timer
-    homeassistant.target ssh-agent.service systemd-tmpfiles-clean.timer
+    ssh-agent.service systemd-tmpfiles-clean.timer
 )
 
 report() {

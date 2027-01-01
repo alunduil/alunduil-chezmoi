@@ -34,6 +34,25 @@
         system_units:
           - tailscaled.service
 
+    # Root system units, per ADR 0006: a mount under /mnt is host-wide, and each
+    # host's key is root's own, held without a passphrase so a read needs no
+    # login. The box restricts the key to read-only SFTP.
+    - name: Mount Home Assistant's directories on first read
+      ansible.builtin.include_tasks: tasks/etc.yml
+      vars:
+        etc_files:
+          - ssh/ssh_config.d/homeassistant.conf
+          - systemd/system/mnt-homeassistant-config.mount
+          - systemd/system/mnt-homeassistant-config.automount
+          - systemd/system/mnt-homeassistant-backup.mount
+          - systemd/system/mnt-homeassistant-backup.automount
+          - systemd/system/mnt-homeassistant-addon_configs.mount
+          - systemd/system/mnt-homeassistant-addon_configs.automount
+        system_units:
+          - mnt-homeassistant-config.automount
+          - mnt-homeassistant-backup.automount
+          - mnt-homeassistant-addon_configs.automount
+
     - name: Install Docker
       ansible.builtin.import_role:
         name: geerlingguy.docker

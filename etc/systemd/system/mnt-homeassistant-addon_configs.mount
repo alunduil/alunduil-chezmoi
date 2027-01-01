@@ -1,0 +1,12 @@
+[Unit]
+Description=homeassistant:/addon_configs, read-only over SFTP
+Documentation=man:sshfs(1)
+
+[Mount]
+# The trailing slash makes sshfs follow the symlink homeassistant:/addon_configs.
+What=hassio@homeassistant.tail3af06.ts.net:/addon_configs/
+Where=/mnt/homeassistant/addon_configs
+Type=fuse.sshfs
+# ro here and sftp-server -R in the key's forced command on the box both refuse
+# writes. ConnectTimeout bounds a read while the box is unreachable.
+Options=ro,allow_other,uid=1000,gid=1000,reconnect,ServerAliveInterval=15,ServerAliveCountMax=3,ConnectTimeout=5,HostKeyAlias=homeassistant

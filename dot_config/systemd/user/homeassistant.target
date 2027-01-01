@@ -1,9 +1,0 @@
-[Unit]
-Description=Home Assistant mounts, read-only over SFTP
-# One mount per directory: homeassistant:/ also holds the Supervisor API token
-# and the SSH app's host keys, which a mount would show every process.
-# Wants= keeps the target up while a mount waits for the agent's key.
-Wants=homeassistant-mount@config.service homeassistant-mount@backup.service homeassistant-mount@addon_configs.service
-
-[Install]
-WantedBy=default.target
