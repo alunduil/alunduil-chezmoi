@@ -56,6 +56,6 @@ for _ in $(seq 60); do
   sleep 1
 done
 
-echo "zjstatus didn't load or start from its pinned URL; zellij log:" >&2
+echo "zjstatus from its pinned URL didn't load or start; zellij log:" >&2
 cat "$log" >&2 || true
 exit 1
