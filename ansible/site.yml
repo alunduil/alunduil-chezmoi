@@ -35,9 +35,10 @@
           - tailscaled.service
 
     # A root system unit, per ADR 0006: a mount under /mnt is host-wide, and
-    # each host's key is root's own, held without a passphrase so a read needs
-    # no login. The box restricts the key to read-only SFTP. afuse stands in for
-    # systemd automounts, because Crostini's kernel has no autofs.
+    # each host's key is root's own, held without a passphrase so a mount needs
+    # nobody to unlock it. Home Assistant restricts the key to read-only SFTP.
+    # afuse mounts on demand from userspace, because Crostini's kernel has no
+    # autofs for systemd automounts.
     - name: Install the Home Assistant mount command
       ansible.builtin.copy:
         src: "{{ etc_src }}/homeassistant/homeassistant-mount.sh"

@@ -170,8 +170,9 @@ WA-26 are data stores, so they have no `Runs as`.
 
 - Description: read-only SSH mounts of A-02's configuration, backups, and app
   configuration under `/mnt/homeassistant`. `homeassistant-mounts.service`
-  runs `afuse`, which mounts a directory on first read with WC-23 and unmounts it
-  after 10 minutes idle. Every local process can read them
+  runs `afuse`, which mounts a directory with WC-23 on first read and unmounts it
+  after 10 minutes idle. `afuse` mounts with `allow_other`, so every local
+  process can read them
 - Runs as: WP-4
 - Exposed to: no inbound path
 

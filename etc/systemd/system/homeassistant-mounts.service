@@ -5,13 +5,13 @@ After=tailscaled.service
 
 [Service]
 ExecStartPre=/usr/bin/mkdir -p /mnt/homeassistant
-# afuse mounts a directory on first read and unmounts it after 10 minutes idle.
-# It keeps each mount under /tmp/afuse-* and serves it through /mnt/homeassistant.
+# afuse keeps each mount under /tmp/afuse-* and serves it through
+# /mnt/homeassistant.
 ExecStart=/usr/bin/afuse -f /mnt/homeassistant -o allow_other,timeout=600 \
 	-o "mount_template=/usr/local/sbin/homeassistant-mount %%r %%m" \
 	-o "unmount_template=/usr/bin/umount -l %%m" \
 	-o "populate_root_command=/usr/local/sbin/homeassistant-mount --list"
-# Also runs after a crash, so a dead mount can't fail the next start.
+# The unmount also runs after a crash, so a dead mount can't fail the next start.
 ExecStopPost=-/usr/bin/umount -l /mnt/homeassistant
 Restart=on-failure
 

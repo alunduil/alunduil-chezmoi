@@ -21,7 +21,7 @@ if [[ " ${names[*]} " != *" $name "* ]]; then
 fi
 
 # The trailing slash makes sshfs follow the symlink homeassistant:/<name>. ro
-# here and sftp-server -R in the key's forced command on the box both refuse
-# writes. ConnectTimeout bounds a read while the box is unreachable.
+# here and sftp-server -R in the key's forced command on Home Assistant both
+# refuse writes. ConnectTimeout bounds a read while Home Assistant is unreachable.
 exec sshfs "hassio@homeassistant.tail3af06.ts.net:/$name/" "$mountpoint" \
   -o ro,uid=1000,gid=1000,reconnect,ServerAliveInterval=15,ServerAliveCountMax=3,ConnectTimeout=5,HostKeyAlias=homeassistant

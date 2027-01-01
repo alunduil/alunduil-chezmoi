@@ -126,7 +126,8 @@ and what crosses it without a prompt.
 - root, WB-2. `sudo` asks for no password, so it stops nothing that holds
   the user account. The apply (`1.0`) crosses it to run its Ansible
   playbook as root. The root view draws that crossing as the `tailscaled
-  settings` flow.
+  settings` flow. The operator crosses it from a shell (`6.0`) to generate
+  the mount key (D11).
 - 1Password authorization, WB-3, which the operator controls. The
   1Password app (`2.0`) releases a secret only to a terminal session the
   operator has authorized.
