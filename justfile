@@ -55,7 +55,7 @@ check-bats:
     BATS_LIB_PATH="${BATS_LIB_PATH:+$BATS_LIB_PATH:}$mise_libs" \
       bats --recursive dot_local dot_claude etc script
 
-# Zellij KDL validation and zjstatus plugin start (needs zellij on PATH, network).
+# Zellij KDL validation and zjstatus plugin start (needs zellij on PATH and network access).
 check-zellij:
     script/checks/zellij-config
 
