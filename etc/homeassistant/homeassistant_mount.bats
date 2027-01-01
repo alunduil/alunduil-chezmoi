@@ -9,7 +9,6 @@ setup() {
   printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$@"\n' >"$STUBS/sshfs"
   chmod +x "$STUBS/sshfs"
   PATH="$STUBS:$PATH"
-  export CREDENTIALS_DIRECTORY=/run/credentials/homeassistant-mounts.service
 }
 
 teardown() {
@@ -28,7 +27,7 @@ teardown() {
   assert_line --index 0 'hassio@homeassistant.tail3af06.ts.net:/config/'
   assert_line --index 1 /tmp/afuse-test/config
   assert_line --partial 'ro,'
-  assert_line 'IdentityFile=/run/credentials/homeassistant-mounts.service/homeassistant-key'
+  assert_line /etc/homeassistant/ssh_config
 }
 
 @test "refuses any other directory" {

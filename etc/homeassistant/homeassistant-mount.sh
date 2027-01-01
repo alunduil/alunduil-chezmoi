@@ -25,8 +25,7 @@ fi
 # and sftp-server -R in the key's forced command on Home Assistant refuse writes.
 # ConnectTimeout limits how long a first read blocks while Home Assistant is
 # unreachable. uid and gid show the files as owned by the operator's account
-# instead of the remote user's ids. afuse passes on $CREDENTIALS_DIRECTORY,
-# where homeassistant-mounts.service's LoadCredential= puts the key.
+# instead of the remote user's ids.
 exec sshfs "hassio@homeassistant.tail3af06.ts.net:/$name/" "$mountpoint" \
-  -o ro,uid=1000,gid=1000,reconnect,ServerAliveInterval=15,ServerAliveCountMax=3,ConnectTimeout=5,HostKeyAlias=homeassistant \
-  -o "IdentityFile=$CREDENTIALS_DIRECTORY/homeassistant-key"
+  -F /etc/homeassistant/ssh_config \
+  -o ro,uid=1000,gid=1000,reconnect,ServerAliveInterval=15,ServerAliveCountMax=3,ConnectTimeout=5,HostKeyAlias=homeassistant

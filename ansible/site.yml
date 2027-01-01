@@ -55,7 +55,7 @@
       ansible.builtin.include_tasks: tasks/etc.yml
       vars:
         etc_files:
-          - ssh/ssh_config.d/homeassistant.conf
+          - homeassistant/ssh_config
           - systemd/system/homeassistant-mounts.service
         system_units:
           - homeassistant-mounts.service
