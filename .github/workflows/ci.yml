@@ -204,7 +204,7 @@ jobs:
       - name: Install the packages the units run
         run: |
           sudo apt-get update
-          sudo apt-get install -y 1password afuse sshfs
+          sudo apt-get install -y 1password afuse
 
       - name: Verify units
         run: script/checks/systemd-units

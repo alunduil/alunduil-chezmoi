@@ -127,7 +127,7 @@ and what crosses it without a prompt.
   the user account. The apply (`1.0`) crosses it to run its Ansible
   playbook as root. The root view draws that crossing as the `tailscaled
   settings` flow. The operator crosses WB-2 from a shell (`6.0`) to generate
-  the mount key (D11).
+  the mount key (D11), drawn as the `mount key` flow.
 - 1Password authorization, WB-3, which the operator controls. The
   1Password app (`2.0`) releases a secret only to a terminal session the
   operator has authorized.

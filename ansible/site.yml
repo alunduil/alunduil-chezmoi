@@ -38,6 +38,7 @@
     # root mounts FUSE with allow_other without a change to /etc/fuse.conf. The
     # key has no passphrase, so a mount needs nobody to unlock it. Home
     # Assistant restricts the key to read-only SFTP.
+    #
     # afuse mounts on demand from userspace, because Crostini's kernel has no
     # autofs for systemd automounts.
     - name: Install the Home Assistant mount command
