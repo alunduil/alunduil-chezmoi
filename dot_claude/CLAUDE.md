@@ -266,8 +266,8 @@ state outside this checkout.
   `.claude/settings.json` and `.claude/settings.local.json`. Never use
   any tool, Bash commands and scripts included, to open, search, or
   parse a path that matches a rule. Exclude the matching paths from
-  every recursive search. When a task needs such a path, stop and tell
-  the user.
+  every recursive search. When a task needs a matching path, stop and
+  tell the user.
 
 ## Subagents
 
