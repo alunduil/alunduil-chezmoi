@@ -279,8 +279,8 @@ state outside this checkout.
   tool, Bash commands and scripts included, to read, search, or parse
   the contents of a path that matches a rule. State that the subagent
   must exclude the matching paths from every recursive search. State
-  that it must stop and report when a task needs the contents of a
-  matching path.
+  that the subagent must stop and report when a task needs the
+  contents of a matching path.
 
 ## Rules for Claude
 
