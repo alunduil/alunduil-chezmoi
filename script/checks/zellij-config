@@ -13,8 +13,9 @@ ZELLIJ_CONFIG_DIR="$config_dir/zellij" zellij setup --check
 
 # Load zjstatus from its pinned URL in a detached session, so this check fails
 # on a Renovate bump whose release asset is missing or whose plugin this zellij
-# can't load. This layout runs no pane commands, because loading pair.kdl would
-# start claude-pair on the host running the check.
+# can't load or start. The check loads this layout, which runs no pane
+# commands, instead of pair.kdl, the layout zjstatus normally runs in, because
+# pair.kdl would start claude-pair on the host running the check.
 cat >"$config_dir/zellij/layouts/plugin-check.kdl" <<'EOF'
 layout {
     pane
