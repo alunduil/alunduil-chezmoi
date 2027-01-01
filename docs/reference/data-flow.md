@@ -293,7 +293,7 @@ These processes and data stores make up the workstation.
 | --- | --- |
 | 1.0 Apply the home and system layer | WA-01 |
 | 2.0 Release 1Password secrets | WA-02 |
-| 3.0 Load and use the SSH key | WA-03, loaded by `ssh-load`, which every `ssh` connection runs |
+| 3.0 Load and use the SSH key | WA-03, loaded by `ssh-load`, which every `ssh` connection from the user account runs |
 | 4.0 Run a Claude Code session | WA-04, with WA-05, WE-08, and the hooks in WE-04 |
 | 5.0 Run a development container session | WA-06, in WA-15 |
 | 6.0 Run shell and developer tools | WA-13 |

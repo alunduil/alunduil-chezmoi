@@ -34,9 +34,10 @@
         system_units:
           - tailscaled.service
 
-    # ADR 0006 puts a host-wide mount under /mnt in a system unit. It runs as
-    # root rather than DynamicUser, because a non-root allow_other mount needs
-    # user_allow_other in /etc/fuse.conf, which every user's FUSE mounts share.
+    # A mount under /mnt is host-wide state, which ADR 0006 puts in a system
+    # unit. The unit runs as root rather than DynamicUser, because a non-root
+    # allow_other mount needs user_allow_other in /etc/fuse.conf, which every
+    # user's FUSE mounts share.
     #
     # The key has no passphrase, so a mount needs nobody to unlock it. Home
     # Assistant restricts the key to read-only SFTP.
