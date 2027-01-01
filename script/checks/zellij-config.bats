@@ -2,8 +2,8 @@
 bats_require_minimum_version 1.5.0
 
 # Each test points the zjstatus URL at a local server, so the check's failure
-# paths run without the network. The real URL passing is the zellij-config CI
-# job's own run.
+# paths run without the network. The Validate zellij config CI job runs the
+# check against the real URL.
 
 setup() {
   bats_load_library bats-support

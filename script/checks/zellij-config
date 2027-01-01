@@ -43,8 +43,9 @@ log_file="$config_dir/tmp/zellij-$(id -u)/zellij-log/zellij.log"
 # zellij caches a URL plugin under XDG_CACHE_HOME, logs a "Loaded plugin" line
 # with the cached path once the wasm compiles, and then starts the plugin. The
 # check waits 3s after that line and fails if zellij logged a plugin error. A
-# start that fails later passes. zellij logs a failed download, compile, or
-# start as an ERROR from wasm_bridge.rs, so the check fails on the first one.
+# start that fails later passes. zellij logs a failed compile or start as an
+# ERROR from wasm_bridge.rs, so the check fails at the first such ERROR without
+# waiting out the 3s.
 loaded_prefix="Loaded plugin '$config_dir/cache/zellij/"
 plugin_error='^ERROR .*/plugins/wasm_bridge\.rs:[0-9]+:'
 for _ in $(seq 60); do
