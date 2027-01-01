@@ -169,9 +169,9 @@ WA-26 are data stores, so they have no `Runs as`.
 ### WA-12: Home Assistant directory mounts
 
 - Description: read-only SSH mounts of A-02's configuration, backups, and app
-  configuration under `/mnt/homeassistant`, one `.automount` unit each. A
-  mount starts on first read, authenticates with WC-23, and unmounts after 10
-  minutes idle. Every local process can read them
+  configuration under `/mnt/homeassistant`. `homeassistant-mounts.service`
+  runs afuse, which mounts a directory on first read with WC-23 and unmounts it
+  after 10 minutes idle. Every local process can read them
 - Runs as: WP-4
 - Exposed to: no inbound path
 

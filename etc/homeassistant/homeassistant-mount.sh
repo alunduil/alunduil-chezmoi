@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# afuse's mount command: `homeassistant-mount <name> <mountpoint>` mounts
+# homeassistant:/<name>/ read-only at <mountpoint>, and `homeassistant-mount
+# --list` prints the names /mnt/homeassistant lists. Only these names mount:
+# homeassistant:/ also holds the Supervisor API token and the SSH app's host
+# keys.
+
+set -euo pipefail
+
+names=(config backup addon_configs)
+
+if [[ "${1:-}" == --list ]]; then
+  printf '%s\n' "${names[@]}"
+  exit
+fi
+
+name=$1 mountpoint=$2
+if [[ " ${names[*]} " != *" $name "* ]]; then
+  printf 'homeassistant-mount: %s is not a Home Assistant mount\n' "$name" >&2
+  exit 1
+fi
+
+# The trailing slash makes sshfs follow the symlink homeassistant:/<name>. ro
+# here and sftp-server -R in the key's forced command on the box both refuse
+# writes. ConnectTimeout bounds a read while the box is unreachable.
+exec sshfs "hassio@homeassistant.tail3af06.ts.net:/$name/" "$mountpoint" \
+  -o ro,uid=1000,gid=1000,reconnect,ServerAliveInterval=15,ServerAliveCountMax=3,ConnectTimeout=5,HostKeyAlias=homeassistant

@@ -26,9 +26,7 @@ commands=(cabal claude docker ghc ghcup)
 
 system_units=(
     apt-daily.timer apt-daily-upgrade.timer docker-prune.timer
-    mnt-homeassistant-addon_configs.automount mnt-homeassistant-backup.automount
-    mnt-homeassistant-config.automount
-    sysstat.service sysstat-collect.timer tailscaled.service
+    homeassistant-mounts.service sysstat.service sysstat-collect.timer tailscaled.service
 )
 
 user_units=(
