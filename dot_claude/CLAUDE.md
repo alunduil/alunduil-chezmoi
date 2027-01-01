@@ -272,7 +272,7 @@ state outside this checkout.
   `.claude/settings.local.json` verbatim into each subagent brief.
   State that the subagent must not open, search, or parse a path a
   rule names with any tool, Bash commands and scripts included. Also
-  state that the subagent's recursive searches must exclude that path.
+  state that every recursive search must exclude that path.
 
 ## Rules for Claude
 
