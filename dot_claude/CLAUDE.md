@@ -263,11 +263,11 @@ state outside this checkout.
   key's fingerprint and let them decide.
 - At session start, read the `permissions.deny` rules in
   `~/.claude/settings.json` and in the repository's
-  `.claude/settings.json` and `.claude/settings.local.json`. Never use
-  any tool, Bash commands and scripts included, to open, search, or
-  parse a path that matches a rule. Exclude the matching paths from
-  every recursive search. When a task needs a matching path, stop and
-  tell the user.
+  `.claude/settings.json` and `.claude/settings.local.json`. Never
+  read, search, or parse the contents of a path that matches a rule,
+  with any tool, Bash commands and scripts included. Exclude the
+  matching paths from every recursive search. When a task needs those
+  contents, stop and tell the user.
 
 ## Subagents
 
@@ -275,10 +275,11 @@ state outside this checkout.
   their actions and findings remain recoverable. Have them report file
   paths, line numbers, and command output.
 - Copy the `permissions.deny` rules read at session start verbatim
-  into each subagent brief. State that the subagent must not use any
-  tool, Bash commands and scripts included, to open, search, or parse
-  a path that matches a rule. State that the subagent must exclude the
-  matching paths from every recursive search.
+  into each subagent brief. State that the subagent must not read,
+  search, or parse the contents of a path that matches a rule, with
+  any tool, Bash commands and scripts included. State that the
+  subagent must exclude the matching paths from every recursive
+  search.
 
 ## Rules for Claude
 
