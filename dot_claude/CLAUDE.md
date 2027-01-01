@@ -261,22 +261,23 @@ state outside this checkout.
   `StrictHostKeyChecking=accept-new`, no writing `~/.ssh/known_hosts`,
   no importing GPG keys, no changing token scopes. Show the user the
   key's fingerprint and let them decide.
-- Read the `permissions.deny` rules in `~/.claude/settings.json` and
-  in the repository's `.claude/settings.json` and
-  `.claude/settings.local.json`. Never use any tool, Bash commands and
-  scripts included, to open, search, or parse a path that matches a
-  rule. Exclude the matching paths from every recursive search.
+- At session start, read the `permissions.deny` rules in
+  `~/.claude/settings.json` and in the repository's
+  `.claude/settings.json` and `.claude/settings.local.json`. Never use
+  any tool, Bash commands and scripts included, to open, search, or
+  parse a path that matches a rule. Exclude the matching paths from
+  every recursive search.
 
 ## Subagents
 
 - Use subagents to control context or parallelise work, provided
   their actions and findings remain recoverable. Have them report file
   paths, line numbers, and command output.
-- Copy the session's `permissions.deny` rules verbatim into each
-  subagent brief. State that the subagent must not use any tool, Bash
-  commands and scripts included, to open, search, or parse a path that
-  matches a rule. State that every recursive search must exclude the
-  matching paths.
+- Copy the `permissions.deny` rules read at session start verbatim
+  into each subagent brief. State that the subagent must not use any
+  tool, Bash commands and scripts included, to open, search, or parse
+  a path that matches a rule. State that the subagent must exclude the
+  matching paths from every recursive search.
 
 ## Rules for Claude
 
