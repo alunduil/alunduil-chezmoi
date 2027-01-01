@@ -71,7 +71,7 @@ jobs:
       # install an npm package until the configured node is installed.
       - uses: ./.github/actions/setup-mise
         with:
-          tools: node npm:bats-support npm:bats-assert just
+          tools: node npm:bats-support npm:bats-assert just zellij
 
       - uses: ./.github/actions/setup-kcov
 

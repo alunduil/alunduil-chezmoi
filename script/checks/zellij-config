@@ -42,13 +42,18 @@ trap '"${zellij_env[@]}" zellij kill-all-sessions --yes >/dev/null 2>&1 || true;
 log_file="$config_dir/tmp/zellij-$(id -u)/zellij-log/zellij.log"
 # zellij caches a URL plugin under XDG_CACHE_HOME, logs a "Loaded plugin" line
 # with the cached path once the wasm compiles, and then starts the plugin. The
-# check waits 3s after that line and fails if zellij logged a failed start. A
-# start that fails later passes.
+# check waits 3s after that line and fails if zellij logged a plugin error. A
+# start that fails later passes. zellij logs a failed download, compile, or
+# start as an ERROR from wasm_bridge.rs, so the check fails on the first one.
 loaded_prefix="Loaded plugin '$config_dir/cache/zellij/"
+plugin_error='^ERROR .*/plugins/wasm_bridge\.rs:[0-9]+:'
 for _ in $(seq 60); do
+  if grep -qE "$plugin_error" "$log_file" 2>/dev/null; then
+    break
+  fi
   if grep -qF "$loaded_prefix" "$log_file" 2>/dev/null; then
     sleep 3
-    if ! grep -q 'failed to load plugin' "$log_file"; then
+    if ! grep -qE "$plugin_error" "$log_file"; then
       exit 0
     fi
     break
