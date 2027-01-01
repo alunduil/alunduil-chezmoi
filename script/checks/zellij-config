@@ -12,8 +12,9 @@ cp dot_config/zellij/themes/*.kdl "$config_dir/zellij/themes/"
 ZELLIJ_CONFIG_DIR="$config_dir/zellij" zellij setup --check
 
 # Load zjstatus from its pinned URL in a detached session, so a Renovate bump
-# fails here when the release asset is missing or this zellij can't load it.
-# The layout runs no pane commands: pair.kdl would start claude-pair.
+# fails here when the release asset is missing or this zellij can't load the
+# plugin. The layout runs no pane commands: pair.kdl would start claude-pair on
+# the host running the check.
 cat >"$config_dir/zellij/layouts/plugin-check.kdl" <<'EOF'
 layout {
     pane
@@ -38,12 +39,12 @@ trap '"${zellij_env[@]}" zellij kill-all-sessions --yes >/dev/null 2>&1 || true;
 "${zellij_env[@]}" zellij --layout plugin-check attach --create-background plugin-check
 
 log="$config_dir/tmp/zellij-$(id -u)/zellij-log/zellij.log"
-# zellij caches a URL plugin under XDG_CACHE_HOME and logs that path once the
-# wasm compiles. Starting the plugin comes after, so wait, then look for the
-# error a failed start logs.
-loaded="Loaded plugin '$config_dir/cache/zellij/"
+# zellij caches a URL plugin under XDG_CACHE_HOME, logs that path once the
+# wasm compiles, and then starts the plugin. The check waits 3s after that line
+# and fails if zellij logged a failed start. A start that fails later passes.
+loaded_line="Loaded plugin '$config_dir/cache/zellij/"
 for _ in $(seq 60); do
-  if grep -qF "$loaded" "$log" 2>/dev/null; then
+  if grep -qF "$loaded_line" "$log" 2>/dev/null; then
     sleep 3
     if ! grep -q 'failed to load plugin' "$log"; then
       exit 0
