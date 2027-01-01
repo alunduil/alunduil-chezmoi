@@ -619,8 +619,8 @@ host.
 - Scope: read-only SFTP, as root, to every file on A-02, including the
   Supervisor API token. A-02's `authorized_keys` forces
   `sudo /usr/lib/ssh/sftp-server -R` and sets `restrict`, so the key opens no
-  shell. Nothing on A-02 limits which directories the key reads; only WA-12's
-  list of three directories does
+  shell. WA-12 mounts only three directories. Any process that crosses WB-2
+  can use the key to read the rest of A-02
 - Held in: the host's disk, readable by root
 - Consumer: WA-12
 - Unattended: yes

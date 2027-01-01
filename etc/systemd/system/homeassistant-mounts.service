@@ -2,8 +2,8 @@
 Description=Mount Home Assistant's directories under /mnt/homeassistant on first read
 Documentation=man:afuse(1) man:sshfs(1)
 After=tailscaled.service
-# The operator generates the key by hand on each host. Until then, the service
-# is skipped rather than failed.
+# The operator generates the key by hand on each host. Until then, systemd
+# skips the service.
 ConditionPathExists=/root/.ssh/homeassistant
 
 [Service]

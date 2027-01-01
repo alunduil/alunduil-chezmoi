@@ -34,9 +34,10 @@
         system_units:
           - tailscaled.service
 
-    # A root system unit, per ADR 0006: a mount under /mnt is host-wide. Each
-    # host's key is root's own and has no passphrase, so a mount needs nobody to
-    # unlock it. Home Assistant restricts the key to read-only SFTP.
+    # A root system unit, per ADR 0006: a mount under /mnt is host-wide, and
+    # root mounts FUSE with allow_other without a change to /etc/fuse.conf. The
+    # key has no passphrase, so a mount needs nobody to unlock it. Home
+    # Assistant restricts the key to read-only SFTP.
     # afuse mounts on demand from userspace, because Crostini's kernel has no
     # autofs for systemd automounts.
     - name: Install the Home Assistant mount command
