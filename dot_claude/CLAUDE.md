@@ -270,9 +270,10 @@ state outside this checkout.
 - Copy every `permissions.deny` rule from `~/.claude/settings.json`
   and from the repository's `.claude/settings.json` and
   `.claude/settings.local.json` verbatim into each subagent brief.
-  State that the subagent must not open, search, or parse a path a
-  rule names with any tool, Bash commands and scripts included. Also
-  state that every recursive search must exclude that path.
+  State that the subagent must not use any tool, Bash commands and
+  scripts included, to open, search, or parse a path that matches a
+  rule. State that every recursive search must exclude the matching
+  paths.
 
 ## Rules for Claude
 
