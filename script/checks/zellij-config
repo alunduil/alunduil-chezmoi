@@ -45,7 +45,7 @@ log_file="$config_dir/tmp/zellij-$(id -u)/zellij-log/zellij.log"
 # zellij logs a failed compile or start as an ERROR from wasm_bridge.rs. A
 # missing release asset downloads as an HTML error page and fails to compile.
 # The check fails at the first such ERROR, and otherwise passes 3s after the
-# "Loaded plugin" line, so a start that fails after the 3s passes.
+# "Loaded plugin" line, so it misses a start that fails later than that.
 loaded_prefix="Loaded plugin '$config_dir/cache/zellij/"
 plugin_error='^ERROR .*/plugins/wasm_bridge\.rs:[0-9]+:'
 for _ in $(seq 60); do
