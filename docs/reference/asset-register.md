@@ -4,7 +4,7 @@ What the workstation runs, holds, and exposes, for threat modeling. The
 [infrastructure asset register](https://github.com/alunduil/alunduil-infrastructure/blob/main/docs/reference/asset-register.md)
 lists the workstation as A-06, `penguin`, and covers the rest of the estate.
 
-Verified 2026-12-29.
+Verified 2027-01-01.
 
 ## Scope
 
@@ -169,9 +169,10 @@ WA-26 are data stores, so they have no `Runs as`.
 ### WA-12: Home Assistant directory mounts
 
 - Description: read-only SSH mounts of A-02's configuration, backups, and app
-  configuration. `homeassistant.target` starts them at login. Each retries
-  every 30 seconds until WA-03 holds the SSH key
-- Runs as: WP-3
+  configuration under `/mnt/homeassistant`, one `.automount` unit each. A
+  mount starts on first read, authenticates with WC-23, and unmounts after 10
+  minutes idle. Every local process can read them
+- Runs as: WP-4
 - Exposed to: no inbound path
 
 ### WA-13: Shell and developer tools
@@ -435,7 +436,7 @@ host.
 - Scope: pushes to every repository the GitHub account can write, commit and
   tag signatures, and a shell on A-02
 - Held in: WA-02, and WA-03 in memory
-- Consumer: Git, `ssh`, and WA-12
+- Consumer: Git and `ssh`
 - Unattended: only while WA-03 holds it
 - Source: 1Password
 
@@ -609,6 +610,17 @@ host.
 - Consumer: WA-04
 - Unattended: no
 - Source: 1Password
+
+### WC-23: Home Assistant mount key
+
+- Kind: SSH key pair, one per host, without a passphrase
+- Scope: read-only SFTP on A-02. A-02's `authorized_keys` forces
+  `sudo /usr/lib/ssh/sftp-server -R` and sets `restrict`, so the key opens no
+  shell
+- Held in: the host's disk, readable only by WP-4
+- Consumer: WA-12
+- Unattended: yes
+- Source: the operator generates it as root on each host
 
 ## Maintenance
 
