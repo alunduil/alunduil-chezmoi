@@ -187,7 +187,8 @@ WA-26 are data stores, so they have no `Runs as`.
 ### WA-14: Tailscale
 
 - Description: joins the host to T-3. It runs without a network device, so
-  programs reach T-3 through its SOCKS proxy on loopback port 1055. The proxy
+  programs reach T-3 through its SOCKS proxy on loopback port 1055. `ssh`
+  reaches tailnet hosts through `tailscale nc` instead. The proxy
   also reaches T-2, through A-01's subnet route. Tailscale SSH and serve are
   off
 - Runs as: WP-4
@@ -614,15 +615,16 @@ host.
 
 ### WC-23: Home Assistant mount key
 
-- Kind: SSH key pair, one per host, without a passphrase
+- Kind: SSH key pair, Ed25519, one per host, without a passphrase
 - Scope: read-only SFTP, as root, to every file on A-02, including the
   Supervisor API token. A-02's `authorized_keys` forces
   `sudo /usr/lib/ssh/sftp-server -R` and sets `restrict`, so the key opens no
-  shell. Only WA-12 limits which directories the host mounts
+  shell. Nothing on A-02 limits which directories the key reads; only WA-12's
+  list of three directories does
 - Held in: the host's disk, readable by root
 - Consumer: WA-12
 - Unattended: yes
-- Source: the operator generates it as root on each host
+- Source: `ssh-keygen`, run as root on each host
 
 ## Maintenance
 
