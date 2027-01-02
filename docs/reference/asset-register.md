@@ -470,8 +470,8 @@ host.
 
 ### WC-08: UptimeRobot token
 
-- Kind: UptimeRobot API key
-- Scope: `Unverified`
+- Kind: UptimeRobot read-only API key
+- Scope: every `GET` endpoint, on every monitor in the account
 - Held in: WA-20, WA-21
 - Consumer: WA-04, and the `uptimerobot` tool in WA-13
 - Unattended: no
