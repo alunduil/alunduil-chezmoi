@@ -37,7 +37,7 @@
     # A mount under /mnt is host-wide state, which ADR 0006 assigns to a system
     # unit. The unit runs as root rather than DynamicUser, because a non-root
     # allow_other mount needs user_allow_other in /etc/fuse.conf, a setting that
-    # every user's FUSE mounts share.
+    # every user's Filesystem in Userspace (FUSE) mounts share.
     #
     # The key has no passphrase, so a mount needs nobody to unlock it. Home
     # Assistant restricts the key to read-only SSH File Transfer Protocol (SFTP)
