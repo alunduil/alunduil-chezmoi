@@ -14,7 +14,8 @@ jq --slurp '(.[0] // {}) as $live | $live + {
   "enabledPlugins": (($live.enabledPlugins // {}) + {
     "alunduil-workflow@alunduil": true,
     "docs@alunduil": true,
-    "github@alunduil": true
+    "github@alunduil": true,
+    "refactoring@alunduil": true
   }),
   "extraKnownMarketplaces": (($live.extraKnownMarketplaces // {}) + {
     "alunduil": {
