@@ -120,13 +120,14 @@ and what crosses it without a prompt.
 
 - The Crostini container, WB-1, which ChromeOS controls.
 - The user account, which the operator controls. Every process except
-  the development container session (`5.0`) and the two root services
-  (`11.0`, `12.0`) runs as one Linux user, so the apply (`1.0`) and a
+  the development container session (`5.0`) and the three root services
+  (`9.0`, `11.0`, `12.0`) runs as one Linux user, so the apply (`1.0`) and a
   Claude Code session (`4.0`) reach the same stores.
 - root, WB-2. `sudo` asks for no password, so it stops nothing that holds
   the user account. The apply (`1.0`) crosses it to run its Ansible
   playbook as root. The root view draws that crossing as the `tailscaled
-  settings` flow.
+  settings` flow. The operator crosses WB-2 from a shell (`6.0`) to generate
+  the mount key (D11), drawn as the `mount key` flow.
 - 1Password authorization, WB-3, which the operator controls. The
   1Password app (`2.0`) releases a secret only to a terminal session the
   operator has authorized.
@@ -154,7 +155,6 @@ Each view draws one boundary and every flow that crosses it.
 flowchart LR
   apply(1.0 Apply the home and system layer)
   tools(6.0 Run shell and developer tools)
-  mounts(9.0 Mount Home Assistant directories)
   ship(10.0 Ship host telemetry)
   session(4.0 Run a Claude Code session)
   packages[Package sources]
@@ -163,18 +163,20 @@ flowchart LR
   homeassistant[Home Assistant]
   peers[Peers on the tailnet]
   subgraph rootside[root: the user account, through sudo]
+    mounts(9.0 Mount Home Assistant directories)
     tailnetd(11.0 Serve the tailnet)
     upgrade(12.0 Install package updates)
+    mountKey[(D11 Mount key)]
   end
   apply -->|"tailscaled settings"| tailnetd
   session -->|"authenticated storage query<br>forwarded response"| tailnetd
   tailnetd -->|"pool, app, and alert data<br>forwarded request"| session
   tools -->|"tailnet login request<br>remote command to a tailnet host"| tailnetd
+  mounts -->|"Home Assistant file"| tools
   tailnetd -->|"remote output"| tools
   tailnetd -->|"remote command to a tailnet host<br>forwarded response"| peers
   peers -->|"remote output<br>forwarded request"| tailnetd
-  mounts -->|"file request"| tailnetd
-  tailnetd -->|"Home Assistant file"| mounts
+  tools -->|"mount key"| mountKey
   tailnetd -->|"forwarded request"| ship
   ship -->|"forwarded response"| tailnetd
   tailnetd -->|"node public key and address"| tailscale
@@ -291,7 +293,7 @@ These processes and data stores make up the workstation.
 | --- | --- |
 | 1.0 Apply the home and system layer | WA-01 |
 | 2.0 Release 1Password secrets | WA-02 |
-| 3.0 Load and use the SSH key | WA-03, loaded by `ssh-load`, which every `ssh` connection runs |
+| 3.0 Load and use the SSH key | WA-03, loaded by `ssh-load`, which every `ssh` connection from the user account runs |
 | 4.0 Run a Claude Code session | WA-04, with WA-05, WE-08, and the hooks in WE-04 |
 | 5.0 Run a development container session | WA-06, in WA-15 |
 | 6.0 Run shell and developer tools | WA-13 |
@@ -316,6 +318,7 @@ Codecov and UptimeRobot tokens in its environment.
 | D8 Loaded SSH key | WC-02, in WA-03 | The signing key, for eight hours after `ssh-load` runs | In memory |
 | D9 Vault copy | In WA-02 | The vault from WD-01, including WC-02 | Encrypted by 1Password |
 | D10 Tailscale state | WC-14 | The node key and preferences | Readable by root |
+| D11 Mount key | WC-23 | The key the Home Assistant mounts authenticate with | Unencrypted, readable by root |
 
 <details>
 <summary>The Level 0 diagram, every flow at once</summary>
@@ -332,7 +335,6 @@ flowchart TB
       tools(6.0 Run shell and developer tools)
       zellij(7.0 Run Zellij and its status bar)
       prune(8.0 Prune branches and worktrees)
-      mounts(9.0 Mount Home Assistant directories)
       ship(10.0 Ship host telemetry)
 
       clone[(D1 Apply clone)]
@@ -358,9 +360,11 @@ flowchart TB
     end
 
     subgraph rootside[root: the user account, through sudo]
+      mounts(9.0 Mount Home Assistant directories)
       tailnetd(11.0 Serve the tailnet)
       upgrade(12.0 Install package updates)
       nodeState[(D10 Tailscale state)]
+      mountKey[(D11 Mount key)]
     end
   end
 
@@ -520,8 +524,8 @@ flowchart TB
   github -->|pull request state| prune
   prune -->|pruned branch and worktree| worktrees
 
-  mounts -->|signing request| signer
-  signer -->|SSH signature| mounts
+  tools -->|mount key| mountKey
+  mountKey -->|mount key| mounts
   mounts -->|file request| tailnetd
   tailnetd -->|Home Assistant file| mounts
 

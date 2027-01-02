@@ -34,6 +34,33 @@
         system_units:
           - tailscaled.service
 
+    # A mount under /mnt is host-wide state, which ADR 0006 assigns to a system
+    # unit. The unit runs as root rather than DynamicUser, because a non-root
+    # allow_other mount needs user_allow_other in /etc/fuse.conf, a setting that
+    # every user's Filesystem in Userspace (FUSE) mounts share.
+    #
+    # The key has no passphrase, so a mount needs nobody to unlock it. Home
+    # Assistant restricts the key to read-only SSH File Transfer Protocol (SFTP)
+    # access.
+    #
+    # Crostini's kernel has no autofs, which systemd automounts need, so afuse
+    # mounts on demand from userspace.
+    - name: Install the Home Assistant mount command
+      ansible.builtin.copy:
+        src: "{{ etc_src }}/homeassistant/homeassistant-mount.sh"
+        dest: /usr/local/sbin/homeassistant-mount
+        mode: "0755"
+        backup: true
+
+    - name: Mount Home Assistant's directories on first read
+      ansible.builtin.include_tasks: tasks/etc.yml
+      vars:
+        etc_files:
+          - homeassistant/ssh_config
+          - systemd/system/homeassistant-mounts.service
+        system_units:
+          - homeassistant-mounts.service
+
     - name: Install Docker
       ansible.builtin.import_role:
         name: geerlingguy.docker

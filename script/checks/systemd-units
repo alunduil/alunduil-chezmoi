@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Validate the systemd units with `systemd-analyze verify`: every directive must
-# be known and every ExecStart binary must resolve. verify resolves %h/%S
-# against the calling user, so the binaries the units reference must exist at
-# their real paths first — the CI job installs them.
+# be known, every ExecStart binary must resolve, and every man page that
+# Documentation= names must exist. verify resolves %h/%S against the calling
+# user, so the binaries and man pages the units reference must exist at their
+# real paths first — the CI job installs them.
 #
 # Two scopes: user units under dot_config/systemd/user (verified --user) and
-# root units under etc/systemd/system (verified system-scope). docker-prune is
-# the only system unit; its /usr/bin/docker is preinstalled on the CI runner.
+# root units under etc/systemd/system (verified system-scope). docker-prune's
+# /usr/bin/docker is preinstalled on the CI runner.
 #
 # verify only *warns* (and still exits 0) on an unknown directive, so a warning
 # fails the check; a missing ExecStart already exits non-zero. System-scope

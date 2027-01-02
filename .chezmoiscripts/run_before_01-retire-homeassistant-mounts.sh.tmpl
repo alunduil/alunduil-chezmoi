@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Disables and stops the user-level Home Assistant mounts that a system service
+# replaces, before apply deletes their unit files.
+
+set -euo pipefail
+
+# shellcheck source=script/lib/bootstrap.sh
+. "{{ .chezmoi.sourceDir }}/script/lib/bootstrap.sh"
+
+if has_user_manager && systemctl --user is-enabled --quiet homeassistant.target 2>/dev/null; then
+  log "homeassistant: retiring the user mounts"
+  systemctl --user disable --now homeassistant.target
+fi

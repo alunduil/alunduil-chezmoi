@@ -4,7 +4,7 @@ What the workstation runs, holds, and exposes, for threat modeling. The
 [infrastructure asset register](https://github.com/alunduil/alunduil-infrastructure/blob/main/docs/reference/asset-register.md)
 lists the workstation as A-06, `penguin`, and covers the rest of the estate.
 
-Verified 2026-12-29.
+Verified 2027-01-01.
 
 ## Scope
 
@@ -169,9 +169,11 @@ WA-26 are data stores, so they have no `Runs as`.
 ### WA-12: Home Assistant directory mounts
 
 - Description: read-only SSH mounts of A-02's configuration, backups, and app
-  configuration. `homeassistant.target` starts them at login. Each retries
-  every 30 seconds until WA-03 holds the SSH key
-- Runs as: WP-3
+  configuration under `/mnt/homeassistant`. `homeassistant-mounts.service`
+  runs `afuse`, which mounts a directory on first read and unmounts it after 10
+  minutes idle. Each mount authenticates with WC-23. `afuse` runs as root with
+  `allow_other`, so every local process can read the mounts
+- Runs as: WP-4
 - Exposed to: no inbound path
 
 ### WA-13: Shell and developer tools
@@ -186,7 +188,8 @@ WA-26 are data stores, so they have no `Runs as`.
 
 - Description: joins the host to T-3. It runs without a network device, so
   programs reach T-3 through its SOCKS proxy on loopback port 1055. The proxy
-  also reaches T-2, through A-01's subnet route. Tailscale SSH and serve are
+  also reaches T-2, through A-01's subnet route. `ssh` reaches tailnet hosts
+  through `tailscale nc` instead. Tailscale SSH and serve are
   off
 - Runs as: WP-4
 - Exposed to: WE-01, WE-02
@@ -435,7 +438,7 @@ host.
 - Scope: pushes to every repository the GitHub account can write, commit and
   tag signatures, and a shell on A-02
 - Held in: WA-02, and WA-03 in memory
-- Consumer: Git, `ssh`, and WA-12
+- Consumer: Git and `ssh`
 - Unattended: only while WA-03 holds it
 - Source: 1Password
 
@@ -610,6 +613,20 @@ host.
 - Consumer: WA-04
 - Unattended: no
 - Source: 1Password
+
+### WC-23: Home Assistant mount key
+
+- Kind: SSH key pair, Ed25519, unique to this host, without a passphrase
+- Scope: read-only SSH File Transfer Protocol (SFTP) access, through sudo on
+  A-02, to every file there, including the Supervisor API token. A-02's
+  `authorized_keys` forces `sudo /usr/lib/ssh/sftp-server -R` and sets
+  `restrict`, so the key opens no shell. WA-12 mounts only three directories.
+  Any process of the user account can cross WB-2 and use the key to read the
+  rest of A-02
+- Held in: the host's disk, readable by root
+- Consumer: WA-12
+- Unattended: yes
+- Source: `ssh-keygen`, run as root
 
 ## Maintenance
 

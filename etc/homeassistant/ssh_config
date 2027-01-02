@@ -1,0 +1,11 @@
+# ssh settings for the Home Assistant mounts only: homeassistant-mount passes
+# this file to sshfs with -F, so no other ssh on the host reads it. On Crostini,
+# tailscaled runs without a TUN device, so tailnet names neither resolve nor
+# route; tailscale nc connects through tailscaled.
+Host homeassistant.tail3af06.ts.net
+	ProxyCommand tailscale nc %h %p
+	IdentityFile /etc/credstore/homeassistant-key
+	# Allows only post-quantum key exchange, as private_dot_ssh/config does: -F
+	# replaces that file. The classical algorithms are removed by name because
+	# OpenSSH before 9.9 rejects a list that includes ML-KEM.
+	KexAlgorithms -curve25519-*,ecdh-*,diffie-hellman-*
