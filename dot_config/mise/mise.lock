@@ -25,14 +25,14 @@ backend = "cargo:cargo-cache"
 specifiers = ["0.8.3"]
 
 [[tools.chezmoi]]
-version = "2.75.0"
+version = "2.75.1"
 backend = "aqua:twpayne/chezmoi"
-specifiers = ["2.75.0"]
+specifiers = ["2.75.1"]
 
 [tools.chezmoi."platforms.linux-x64"]
-checksum = "sha256:b98d9f3b398399417924a8f999b36a3bad6f970d0758897f7299abf437e18f84"
-url = "https://github.com/twpayne/chezmoi/releases/download/v2.75.0/chezmoi_2.75.0_linux-glibc_amd64.tar.gz"
-url_api = "https://api.github.com/repos/twpayne/chezmoi/releases/assets/852919254"
+checksum = "sha256:f7bd1fc238c8d5d21f7f1e9de4b9c81408f45f4b7856e001fa5185b19cf5ef26"
+url = "https://github.com/twpayne/chezmoi/releases/download/v2.75.1/chezmoi_2.75.1_linux-glibc_amd64.tar.gz"
+url_api = "https://api.github.com/repos/twpayne/chezmoi/releases/assets/967816972"
 provenance = "cosign"
 
 [[tools.ghcup]]
