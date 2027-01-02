@@ -4,11 +4,11 @@ Documentation=man:afuse(1) man:sshfs(1)
 After=tailscaled.service
 
 [Service]
-# The operator generates the key by hand on each host, as WC-23 in
-# docs/reference/asset-register.md describes. Until then, each mount fails to
-# authenticate. ADR 0006 asks for LoadCredential=, but Crostini's system manager
-# passes no credentials to its units, so ssh reads the key through
-# /etc/homeassistant/ssh_config.
+# The operator generates the Home Assistant mount key by hand on each host, as
+# WC-23 in docs/reference/asset-register.md describes. Until then, each mount
+# fails to authenticate. ADR 0006 asks for LoadCredential=, but Crostini's
+# system manager passes no credentials to its units, so ssh reads the key
+# through /etc/homeassistant/ssh_config.
 ExecStartPre=/usr/bin/mkdir -p /mnt/homeassistant
 # afuse keeps each mount under /tmp/afuse-* and serves it through
 # /mnt/homeassistant.
