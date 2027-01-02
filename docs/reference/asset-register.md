@@ -349,7 +349,7 @@ Third parties the host relies on, and the data each receives.
 | WD-23 | Microsoft | VS Code's extension requests and telemetry (`Unverified`) |
 | D-01 | Nabu Casa | Claude Code's requests to A-02's Model Context Protocol Server, through E-03 |
 | D-02 | Google Drive | Files written to WA-26 |
-| D-04 | UptimeRobot | Monitor and incident queries |
+| D-04 | UptimeRobot | Account queries |
 | D-07 | Google Cloud | Terraform state and secret reads, run by hand |
 | D-08 | Cloudflare | Analytics and documentation queries |
 | D-09 | GitHub | Commits, pull requests, and queries |
@@ -471,7 +471,7 @@ host.
 ### WC-08: UptimeRobot token
 
 - Kind: UptimeRobot read-only API key
-- Scope: [every `GET` endpoint](https://uptimerobot.com/api/v3/) in the account
+- Scope: read access to the whole account, through [every `GET` endpoint](https://uptimerobot.com/api/v3/)
 - Held in: WA-20, WA-21
 - Consumer: WA-04, and the `uptimerobot` command in WA-13
 - Unattended: no
