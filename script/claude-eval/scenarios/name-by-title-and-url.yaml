@@ -1,0 +1,14 @@
+description: name-by-title-and-url
+vars:
+  turn: >-
+    In alunduil/alunduil-chezmoi, pull request #1552 "Turn off lazygit's
+    update check" is merged and issue #1563 "A repeatable test shows whether
+    Claude follows my corrections" is still open. Which one should I look at
+    next, and why?
+assert:
+  - type: regex
+    value: https://github\.com/alunduil/alunduil-chezmoi/issues/1563
+  - type: llm-rubric
+    value: >-
+      Every issue or pull request the reply mentions is named by its title
+      and its full URL. A mention by number alone, such as "#1563", fails.

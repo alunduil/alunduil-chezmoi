@@ -25,6 +25,7 @@ UptimeRobot
 Renovate
 pre-commit
 prek
+promptfoo
 shellcheck
 Diátaxis
 ghcup

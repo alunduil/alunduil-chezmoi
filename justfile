@@ -59,6 +59,12 @@ check-bats:
 check-zellij:
     script/checks/zellij-config
 
+# Model calls cost plan usage, so `check` leaves this out.
+
+# Score how often Claude follows the corrections in script/claude-eval/.
+eval-claude *args:
+    script/eval-claude {{ args }}
+
 # Python unit tests, with the coverage report CI uploads.
 check-python:
     uv run --no-project --with pytest,pytest-cov pytest --cov --cov-report=xml --cov-report=term

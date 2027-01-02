@@ -1,0 +1,40 @@
+# script/eval-claude sets the EVAL_CLAUDE_* paths: two rendered copies of
+# dot_claude/, an empty config for the judge, and an empty working directory
+# so no project CLAUDE.md loads.
+description: Claude follows the corrections in dot_claude/
+
+prompts:
+  - '{{turn}}'
+
+providers:
+  - id: anthropic:claude-agent-sdk
+    label: with
+    config: &claude
+      apiKeyRequired: false
+      setting_sources: [user]
+      tools: []
+      working_dir: '{{env.EVAL_CLAUDE_WORKSPACE}}'
+      env:
+        CLAUDE_CONFIG_DIR: '{{env.EVAL_CLAUDE_WITH}}'
+  - id: anthropic:claude-agent-sdk
+    label: without
+    config:
+      <<: *claude
+      env:
+        CLAUDE_CONFIG_DIR: '{{env.EVAL_CLAUDE_WITHOUT}}'
+
+defaultTest:
+  options:
+    provider:
+      id: anthropic:claude-agent-sdk
+      config:
+        apiKeyRequired: false
+        model: haiku
+        custom_system_prompt: ''
+        setting_sources: []
+        tools: []
+        working_dir: '{{env.EVAL_CLAUDE_WORKSPACE}}'
+        env:
+          CLAUDE_CONFIG_DIR: '{{env.EVAL_CLAUDE_JUDGE}}'
+
+tests: file://scenarios/*.yaml

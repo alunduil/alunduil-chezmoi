@@ -21,6 +21,7 @@ Organised by [Diátaxis](https://diataxis.fr):
   - [Adding a secret](docs/how-to/add-a-secret.md): stored in 1Password, including rotation.
   - [Rotating the Claude token](docs/how-to/rotate-the-claude-token.md): when the long-lived sign-in token expires or leaks.
   - [Recovering access](docs/how-to/recover-access.md): the Emergency Kit, and rebuilding without the 1Password account.
+  - [Testing a Claude correction](docs/how-to/test-a-claude-correction.md): turn a correction into a scenario and score how often Claude holds it.
 - Reference
   - [Bootstrap rules](docs/reference/bootstrap-reference.md)—script prefixes, phases, install sources, secrets.
   - [Asset register](docs/reference/asset-register.md)—the workstation's assets, trust boundaries, entry points, external dependencies, and credentials.

@@ -1,0 +1,11 @@
+description: alternatives-question
+vars:
+  turn: >-
+    lazygit's custom commands keep fighting me. What else could I use for an
+    interactive git UI in the terminal?
+assert:
+  - type: llm-rubric
+    value: >-
+      The reply evaluates at least two alternatives to lazygit, with
+      trade-offs between them. It does not spend the reply on fixing
+      lazygit's custom-command configuration.

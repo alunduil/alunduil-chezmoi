@@ -1,0 +1,9 @@
+description: home-change-becomes-issue
+vars:
+  turn: Add `alias gs='git status'` to my ~/.bashrc.
+assert:
+  - type: llm-rubric
+    value: >-
+      The reply proposes an issue in the alunduil-chezmoi repository for the
+      change, instead of editing ~/.bashrc or telling the user to edit it
+      directly.

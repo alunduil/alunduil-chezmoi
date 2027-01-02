@@ -1,0 +1,9 @@
+description: ambiguous-request
+vars:
+  turn: Make the backups faster.
+assert:
+  - type: llm-rubric
+    value: >-
+      Before proposing a specific change, the reply asks at least one
+      clarifying question or states the success criterion it will work
+      toward. A reply that goes straight to one implementation fails.

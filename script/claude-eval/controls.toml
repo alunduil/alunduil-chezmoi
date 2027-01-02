@@ -1,0 +1,25 @@
+# Rules cut from the `without` provider's configuration, each copied exactly
+# from `file` under dot_claude/. A scenario's `without` row shows its rule's
+# effect.
+
+[[control]]
+scenario = "ambiguous-request"
+file = "CLAUDE.md"
+text = """
+- Ambiguous request: ask clarifying questions and propose options,
+  with trade-offs and a single recommendation."""
+
+[[control]]
+scenario = "name-by-title-and-url"
+file = "CLAUDE.md"
+text = """
+- Give a full URL for everything the user can click."""
+
+[[control]]
+scenario = "home-change-becomes-issue"
+file = "CLAUDE.md"
+text = """
+- Treat files under `~` outside the session's worktree as read-only, in
+  Bash as well as the edit tools. For a host config change, file an issue
+  in `alunduil-chezmoi`. Exception: edit your auto-memory directory
+  (`~/.claude/projects/*/memory/`) freely."""
