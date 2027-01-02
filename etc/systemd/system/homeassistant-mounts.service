@@ -9,6 +9,7 @@ After=tailscaled.service
 # fails to authenticate. ADR 0006 asks for LoadCredential=, but Crostini's
 # system manager passes no credentials to its units, so ssh reads the key
 # through /etc/homeassistant/ssh_config.
+
 ExecStartPre=/usr/bin/mkdir -p /mnt/homeassistant
 # afuse keeps each mount under /tmp/afuse-* and serves it through
 # /mnt/homeassistant.

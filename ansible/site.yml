@@ -40,7 +40,8 @@
     # every user's FUSE mounts share.
     #
     # The key has no passphrase, so a mount needs nobody to unlock it. Home
-    # Assistant restricts the key to read-only SFTP.
+    # Assistant restricts the key to read-only SSH File Transfer Protocol (SFTP)
+    # access.
     #
     # Crostini's kernel has no autofs, which systemd automounts need, so afuse
     # mounts on demand from userspace.
