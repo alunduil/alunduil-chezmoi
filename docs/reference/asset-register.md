@@ -471,7 +471,8 @@ host.
 ### WC-08: UptimeRobot token
 
 - Kind: UptimeRobot read-only API key
-- Scope: read access to the whole account, through [every `GET` endpoint](https://uptimerobot.com/api/v3/)
+- Scope: read access to the whole account, through [every `GET`
+  endpoint](https://uptimerobot.com/api/v3/)
 - Held in: WA-20, WA-21
 - Consumer: WA-04, and the `uptimerobot` command in WA-13
 - Unattended: no
