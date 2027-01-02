@@ -61,7 +61,7 @@ Privilege changes inside the host.
 | WB-2 | root | WP-4 from the user account | Nothing: `sudo` asks for no password | Any process of the user account |
 | WB-3 | 1Password authorization | The vault in WA-02 from the user account | A dialog in WA-02 | A terminal session with a current authorization |
 | WB-4 | Development container | WP-5 from the user account | Docker | Writes to WA-06's two mounts |
-| WB-5 | Claude Code permissions | WP-2 from the rest of the user account | Permission rules and WE-04 | A command the rules allow |
+| WB-5 | Claude Code permissions | WP-2 from the rest of the user account | Permission rules, WE-04, and the shell sandbox | An excluded command the rules allow, or a hook |
 
 - WB-2: the user account is also in the `docker` group, which grants root
   through WA-15.
@@ -69,8 +69,29 @@ Privilege changes inside the host.
   session](https://www.1password.dev/cli/app-integration-security/) and its
   child processes. The authorization expires after 10 idle minutes, and after
   12 hours at most.
-- WB-5: an allowed command has the user account's full reach, because no
-  operating system sandbox contains it.
+- WB-5: the shell sandbox limits where an allowed shell command writes and
+  which domains it reaches. The command writes only to the working directories
+  and to paths that the settings or Claude Code's defaults allow, such as the
+  temporary directory. Connections to domains listed in the settings need no
+  prompt, and Claude Code asks before connecting to any other domain. The
+  command reads every file the user account can, WA-20 included, except the
+  SSH, GnuPG, and Google Cloud credentials Claude Code hides by default.
+  The following run outside the sandbox, with the user account's full reach:
+  - the commands in the settings' `excludedCommands`, such as `docker`,
+    `gh`, and `git push`
+  - hooks, the status line, and local Model Context Protocol servers
+  - commands the operator types after `!`
+
+  A sandboxed command can still change code that runs outside the sandbox
+  later. It can write the worktree's pre-commit configuration and the `prek`
+  cache, and `lint-on-edit`, a WE-04 hook, runs code from both. Whether a
+  sandboxed command can write the Git `pre-push` hook that an excluded
+  `git push` runs is `Unverified`. A sandboxed command can also write the
+  worktree's development container configuration, which an excluded
+  `devcontainer` or `docker` command then builds and runs with the root
+  access the `docker` group grants through WA-15. Claude Code's [sandboxing
+  documentation](https://code.claude.com/docs/en/sandboxing) says the shell
+  sandbox isn't a security boundary.
 
 ## Assets
 
@@ -97,7 +118,8 @@ WA-26 are data stores, so they have no `Runs as`.
 ### WA-03: Signing agent
 
 - Description: OpenSSH agent. `ssh-load` copies WC-02 into it from WA-02 for
-  eight hours, during which any process of the user account can sign
+  eight hours, during which any process of the user account outside WB-5's
+  sandbox can sign
 - Runs as: WP-3
 - Exposed to: no inbound path
 
@@ -105,10 +127,13 @@ WA-26 are data stores, so they have no `Runs as`.
 
 - Description: interactive sessions, with the hooks in WE-04, a status line,
   and the servers under [Model Context Protocol
-  servers](#model-context-protocol-servers). Updates itself
+  servers](#model-context-protocol-servers). Runs shell commands, except
+  those WB-5 lists, in a `bwrap` sandbox whose network goes through Claude
+  Code's HTTP and SOCKS proxies. Updates itself
 - Runs as: WP-2
 - Exposed to: WE-01, WE-05, WE-07, WE-08. Each session listens on a random
-  loopback port, and what that port accepts is `Unverified`
+  loopback port, and what that port accepts is `Unverified`. Where the
+  sandbox proxies listen is `Unverified`
 
 ### WA-05: TrueNAS server for Claude Code
 
@@ -286,8 +311,9 @@ Interfaces where data or code arrives.
 
 ### WE-01: Loopback ports
 
-No TCP port on the host listens beyond loopback. Unless `shields-up` is on,
-WA-14 still forwards inbound T-3 connections to those ports. `host-status` reports a
+No TCP port on the host listens beyond loopback. Whether WA-04's sandbox
+proxies do is `Unverified`. Unless `shields-up` is on, WA-14 still forwards
+inbound T-3 connections to loopback ports. `host-status` reports a
 host with the setting off.
 
 With the setting off, a T-3 device can use WA-14's proxy to connect onward as

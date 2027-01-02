@@ -271,7 +271,40 @@ jq --slurp '(.[0] // {}) as $live | $live + {
     ]
   },
   "sandbox": {
-    "allowUnsandboxedCommands": false
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    # These run outside the sandbox:
+    # docker and devcontainer: the sandbox user namespace drops the docker
+    # group.
+    # gh: it reads its token from the keyring over D-Bus, which the sandbox
+    # blocks.
+    # git network commands: remotes use SSH, and SSH authentication fails inside
+    # the sandbox, even with the agent socket allowed.
+    "excludedCommands": [
+      "devcontainer:*",
+      "docker:*",
+      "gh:*",
+      "git fetch:*",
+      "git ls-remote:*",
+      "git pull:*",
+      "git push:*"
+    ],
+    "filesystem": {
+      "allowWrite": [
+        "~/.cache/prek",
+        "~/.cache/uv"
+      ]
+    },
+    "network": {
+      "allowedDomains": [
+        "*.githubusercontent.com",
+        "api.github.com",
+        "files.pythonhosted.org",
+        "github.com",
+        "pypi.org"
+      ]
+    }
   },
   "hooks": {
     "PreToolUse": [
